@@ -13,4 +13,7 @@
     <string name="import_no_space">Niet genoeg vrije opslag op de telefoon.</string>
     <string name="import_failed">Importeren mislukt: %1$s</string>
     <string name="map_empty_hint">Nog geen kaart. Importeer een kaartbestand (.pmtiles) met de knop linksboven.</string>
+    <string name="orientation_north_up">Kaart met noord boven. Tik om de kaart mee te draaien met je wandelrichting.</string>
+    <string name="orientation_heading_up">Kaart draait mee met je wandelrichting. Tik voor noord boven.</string>
+    <string name="orientation_no_compass">Deze telefoon heeft geen kompas.</string>
 </resources>

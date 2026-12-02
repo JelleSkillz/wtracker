@@ -13,5 +13,9 @@
     <string name="import_no_space">Not enough free storage on the phone.</string>
     <string name="import_failed">Import failed: %1$s</string>
     <string name="map_empty_hint">No map yet. Import a map file (.pmtiles) with the button at the top left.</string>
+    <string name="compass_north" translatable="false">N</string>
     <string name="map_attribution" translatable="false">© OpenStreetMap, Protomaps</string>
+    <string name="orientation_north_up">Map with north up. Tap to turn the map with your walking direction.</string>
+    <string name="orientation_heading_up">Map turns with your walking direction. Tap for north up.</string>
+    <string name="orientation_no_compass">This phone has no compass.</string>
 </resources>

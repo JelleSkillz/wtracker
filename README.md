@@ -367,7 +367,7 @@ In de app (bv. onder "Over"):
 ## Status
 - [x] Fase 0 – Voorbereiding
 - [x] Fase 1 – Project opzetten
-- [ ] Fase 2 – Offline basiskaart en kaartstijl
+- [x] Fase 2 – Offline basiskaart en kaartstijl
 - [ ] Fase 3 – Positie op de kaart
 - [ ] Fase 4 – Wandeling opnemen
 - [ ] Fase 5 – GPS-filters en wandelstatistieken (live)
