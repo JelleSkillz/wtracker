@@ -304,6 +304,7 @@ OpenStreetMap bevat veel meer dan een wandelaar nodig heeft. De kaart toont alle
 | Overnachtingen (hotels, B&B's, campings) | Weglaten | |
 | Adressen en huisnummers | Weglaten | Zoeken gebeurt op plaats- en routenamen. |
 | Technische details | Weglaten | Stroomleidingen, verkeerslichten, industriële details, enz. |
+| Oversteekplaatsen en zebrapaden | Weglaten | Ways met `footway=crossing` worden al niet getoond. Korte voetpaden over een straat zonder die tag (bv. Ten Eekhovelei, Deurne) zijn in Protomaps niet te onderscheiden van gewone voetpaden: wegfilteren in het Planetiler-profiel van versie 2. |
 
 De selectie staat op één plek (kaartstijl in versie 1, Planetiler-profiel in versie 2), zodat een categorie later makkelijk terug toegevoegd kan worden.
 
@@ -368,7 +369,7 @@ In de app (bv. onder "Over"):
 - [x] Fase 0 – Voorbereiding
 - [x] Fase 1 – Project opzetten
 - [x] Fase 2 – Offline basiskaart en kaartstijl
-- [ ] Fase 3 – Positie op de kaart
+- [x] Fase 3 – Positie op de kaart
 - [ ] Fase 4 – Wandeling opnemen
 - [ ] Fase 5 – GPS-filters en wandelstatistieken (live)
 - [ ] Fase 6 – Reliëf, hoogtelijnen en hoogtedata
