@@ -1,0 +1,123 @@
+package be.jellepauwels.wtracker.map
+
+import android.content.Context
+import android.net.Uri
+import android.provider.OpenableColumns
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.IOException
+
+/**
+ * Map files (.pmtiles) live in the app's private storage, in the folder "maps".
+ * The user imports them with the file picker; they stay there until the app is removed.
+ *
+ * Several files can sit next to each other (later: one file per region).
+ * A file whose name starts with "basemap" is used as a base map.
+ */
+object MapFiles {
+
+    private const val FOLDER = "maps"
+    private const val EXTENSION = ".pmtiles"
+    private const val BASEMAP_PREFIX = "basemap"
+
+    fun folder(context: Context): File = File(context.filesDir, FOLDER).apply { mkdirs() }
+
+    /** All imported base map files, sorted by name. */
+    fun basemaps(context: Context): List<File> =
+        folder(context).listFiles { f -> f.isFile && f.name.startsWith(BASEMAP_PREFIX) && f.name.endsWith(EXTENSION) }
+            ?.sortedBy { it.name }
+            .orEmpty()
+
+    sealed interface ImportResult {
+        data class Success(val file: File) : ImportResult
+        data object NotPmtiles : ImportResult
+        data object NotEnoughSpace : ImportResult
+        data class Failed(val error: Throwable) : ImportResult
+    }
+
+    /**
+     * Copies the chosen file into the maps folder. A file with the same name is replaced.
+     * [onProgress] gets a value between 0 and 1 (or -1 when the size is unknown).
+     */
+    suspend fun import(
+        context: Context,
+        uri: Uri,
+        onProgress: (Float) -> Unit,
+    ): ImportResult = withContext(Dispatchers.IO) {
+        try {
+            val (displayName, size) = queryNameAndSize(context, uri)
+            val name = displayName?.let(::safeFileName)
+            if (name == null || !name.endsWith(EXTENSION, ignoreCase = true)) {
+                return@withContext ImportResult.NotPmtiles
+            }
+            val dir = folder(context)
+            if (size > 0 && dir.usableSpace < size + SPACE_MARGIN) {
+                return@withContext ImportResult.NotEnoughSpace
+            }
+
+            val target = File(dir, name.substring(0, name.length - EXTENSION.length) + EXTENSION)
+            val temp = File(dir, "${target.name}.part")
+            val input = context.contentResolver.openInputStream(uri) ?: throw IOException("Cannot open $uri")
+            input.use { inp ->
+                temp.outputStream().use { out ->
+                    val buffer = ByteArray(1 shl 20)
+                    var copied = 0L
+                    var lastReported = -1
+                    while (true) {
+                        val n = inp.read(buffer)
+                        if (n < 0) break
+                        out.write(buffer, 0, n)
+                        copied += n
+                        if (size > 0) {
+                            val percent = (copied * 100 / size).toInt()
+                            if (percent != lastReported) {
+                                lastReported = percent
+                                onProgress(copied.toFloat() / size)
+                            }
+                        } else {
+                            onProgress(-1f)
+                        }
+                    }
+                }
+            }
+            if (!isPmtiles(temp)) {
+                temp.delete()
+                return@withContext ImportResult.NotPmtiles
+            }
+            if (target.exists()) target.delete()
+            if (!temp.renameTo(target)) throw IOException("Cannot rename ${temp.name}")
+            ImportResult.Success(target)
+        } catch (e: Exception) {
+            folder(context).listFiles { f -> f.name.endsWith(".part") }?.forEach { it.delete() }
+            ImportResult.Failed(e)
+        }
+    }
+
+    /** PMTiles v3 files start with the bytes "PMTiles". */
+    private fun isPmtiles(file: File): Boolean = file.inputStream().use { inp ->
+        val header = ByteArray(7)
+        inp.read(header) == 7 && String(header, Charsets.US_ASCII) == "PMTiles"
+    }
+
+    private fun queryNameAndSize(context: Context, uri: Uri): Pair<String?, Long> {
+        context.contentResolver.query(
+            uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null,
+        )?.use { c ->
+            if (c.moveToFirst()) {
+                val name = c.getColumnIndex(OpenableColumns.DISPLAY_NAME).takeIf { it >= 0 }?.let(c::getString)
+                val size = c.getColumnIndex(OpenableColumns.SIZE).takeIf { it >= 0 && !c.isNull(it) }
+                    ?.let(c::getLong) ?: -1L
+                return name to size
+            }
+        }
+        return uri.lastPathSegment to -1L
+    }
+
+    /** Keeps only safe characters, so a picked name can never point outside the maps folder. */
+    private fun safeFileName(name: String): String? =
+        name.substringAfterLast('/').replace(Regex("[^A-Za-z0-9._-]"), "_")
+            .takeIf { it.isNotBlank() && it != "." && it != ".." }
+
+    private const val SPACE_MARGIN = 50L * 1024 * 1024
+}

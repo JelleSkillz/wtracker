@@ -5,4 +5,13 @@
     <string name="settings_empty">No settings yet.</string>
     <string name="action_back">Back</string>
     <string name="action_open_settings">Open settings</string>
+    <string name="action_import_maps">Import map files</string>
+    <string name="import_busy">Importing map file…</string>
+    <string name="import_progress">Importing map file… %1$d%%</string>
+    <string name="import_done">Map imported: %1$s</string>
+    <string name="import_not_pmtiles">This is not a map file (.pmtiles).</string>
+    <string name="import_no_space">Not enough free storage on the phone.</string>
+    <string name="import_failed">Import failed: %1$s</string>
+    <string name="map_empty_hint">No map yet. Import a map file (.pmtiles) with the button at the top left.</string>
+    <string name="map_attribution" translatable="false">© OpenStreetMap, Protomaps</string>
 </resources>

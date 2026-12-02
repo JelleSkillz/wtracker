@@ -1,0 +1,16 @@
+# Settings for the data-pipeline scripts.
+# bbox = min_lon,min_lat,max_lon,max_lat (WGS84)
+
+# Whole Belgium (with a small margin around the border)
+bbox: "2.52,49.48,6.42,51.51"
+
+# Small test area around Brasschaat (use: ./01_basemap.sh --test)
+test_bbox: "4.42,51.26,4.58,51.34"
+
+basemap:
+  # Protomaps daily build: "latest" or a date like "20261202"
+  build: "latest"
+  # Highest zoom level in the file (Protomaps builds go up to 15)
+  maxzoom: 15
+
+output_dir: "output"
