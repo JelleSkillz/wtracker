@@ -36,6 +36,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import be.jellepauwels.wtracker.R
 import be.jellepauwels.wtracker.recording.BatteryCheck
+import be.jellepauwels.wtracker.ui.theme.StatusOkContainer
 
 private const val DONT_KILL_MY_APP = "https://dontkillmyapp.com/xiaomi"
 
@@ -77,7 +78,7 @@ fun RecordingHelpScreen(onBack: () -> Unit) {
         ) {
             Card(
                 colors = CardDefaults.cardColors(
-                    containerColor = if (unrestricted) MaterialTheme.colorScheme.secondaryContainer
+                    containerColor = if (unrestricted) StatusOkContainer
                     else MaterialTheme.colorScheme.errorContainer,
                 ),
             ) {
