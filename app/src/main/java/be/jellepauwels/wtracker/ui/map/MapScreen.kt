@@ -67,6 +67,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -147,6 +149,11 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
     // A hike that was still recording when the app stopped: offer to continue or save it.
     var interrupted by remember { mutableStateOf<Hike?>(null) }
     LaunchedEffect(Unit) { interrupted = InterruptedHike.find(context) }
+
+    // While recording, the statistics card covers the bottom: lift the other bottom items above it.
+    var controlsHeight by remember { mutableIntStateOf(0) }
+    val density = LocalDensity.current
+    val bottomLift = if (recording != null) with(density) { controlsHeight.toDp() } + 8.dp else 0.dp
 
     // Counts style loads, so the track is drawn again on a new style.
     var styleVersion by remember { mutableIntStateOf(0) }
@@ -378,7 +385,8 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .safeDrawingPadding()
-                .padding(bottom = 16.dp),
+                .padding(bottom = if (recording != null) 8.dp else 16.dp)
+                .onSizeChanged { controlsHeight = it.height },
         )
 
         LocationButton(
@@ -386,6 +394,7 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .safeDrawingPadding()
+                .padding(bottom = bottomLift)
                 .padding(12.dp),
             onClick = {
                 val component = mapRef?.locationComponent
@@ -453,6 +462,7 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .safeDrawingPadding()
+                .padding(bottom = bottomLift)
                 .padding(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {

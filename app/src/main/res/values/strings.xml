@@ -69,4 +69,13 @@
     <string name="vehicle_stop">Stop recording</string>
     <string name="walking_again_title">Walking again?</string>
     <string name="walking_again_text">You are moving at walking pace again. Resume the recording?</string>
+    <string name="stat_time">Time</string>
+    <string name="stat_distance">Distance</string>
+    <string name="stat_speed">Speed</string>
+    <string name="stat_moving_time">Moving time</string>
+    <string name="stat_rests">Rest stops</string>
+    <string name="stat_rests_value">%1$d · %2$s</string>
+    <string name="stat_average">Avg. speed</string>
+    <string name="stat_walking_average">Avg. walking speed</string>
+    <string name="speed_kmh">%1$.1f km/h</string>
 </resources>

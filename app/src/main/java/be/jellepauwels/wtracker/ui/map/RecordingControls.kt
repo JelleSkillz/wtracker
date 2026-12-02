@@ -1,9 +1,11 @@
 package be.jellepauwels.wtracker.ui.map
 
 import android.os.SystemClock
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
@@ -11,6 +13,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,12 +37,14 @@ import be.jellepauwels.wtracker.R
 import be.jellepauwels.wtracker.recording.Recording
 import be.jellepauwels.wtracker.ui.formatDistance
 import be.jellepauwels.wtracker.ui.formatDuration
+import be.jellepauwels.wtracker.ui.formatSpeed
 import be.jellepauwels.wtracker.ui.theme.TrackColors
 import kotlinx.coroutines.delay
 
 /**
  * Temporary recording controls (the final layout is still open, README "Open punten"):
- * a round record button, or while recording a card with time, distance and Stop.
+ * a round record button, or while recording a card with big numbers (time, distance,
+ * current speed) and Pause / Stop. Tap the card for all statistics.
  */
 @Composable
 fun RecordingControls(
@@ -73,44 +78,67 @@ fun RecordingControls(
         }
     }
 
-    Card(modifier = modifier) {
+    var expanded by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val stats = recording.stats
+
+    Card(modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp).clickable { expanded = !expanded }) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Column {
-                Text(
-                    text = formatDuration(recording.elapsedMs(now)),
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(
-                    text = formatDistance(LocalContext.current, recording.distanceM),
-                    fontSize = 20.sp,
-                )
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (recording.vehicle) {
+                    Text(
+                        text = stringResource(R.string.vehicle_title),
+                        color = MaterialTheme.colorScheme.error,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                Row {
+                    StatCell(stringResource(R.string.stat_time), formatDuration(recording.elapsedMs(now)), Modifier.weight(1f))
+                    StatCell(stringResource(R.string.stat_distance), formatDistance(context, recording.distanceM), Modifier.weight(1f))
+                    StatCell(stringResource(R.string.stat_speed), formatSpeed(context, stats.currentKmh), Modifier.weight(1f))
+                }
+                if (expanded) {
+                    Row {
+                        StatCell(stringResource(R.string.stat_moving_time), formatDuration(stats.movingMs), Modifier.weight(1f), small = true)
+                        StatCell(
+                            stringResource(R.string.stat_rests),
+                            stringResource(R.string.stat_rests_value, stats.restCount, formatDuration(stats.restMs)),
+                            Modifier.weight(1f),
+                            small = true,
+                        )
+                    }
+                    Row {
+                        StatCell(stringResource(R.string.stat_average), formatSpeed(context, stats.averageKmh), Modifier.weight(1f), small = true)
+                        StatCell(stringResource(R.string.stat_walking_average), formatSpeed(context, stats.walkingAverageKmh), Modifier.weight(1f), small = true)
+                    }
+                }
             }
-            FilledIconButton(
-                onClick = onPauseResume,
-                modifier = Modifier.size(48.dp),
-            ) {
-                Icon(
-                    painter = painterResource(if (recording.paused) R.drawable.ic_play else R.drawable.ic_pause),
-                    contentDescription = stringResource(
-                        if (recording.paused) R.string.recording_resume else R.string.recording_pause,
-                    ),
-                )
-            }
-            FilledIconButton(
-                onClick = { confirmStop = true },
-                colors = IconButtonDefaults.filledIconButtonColors(containerColor = TrackColors.recorded),
-                modifier = Modifier.size(48.dp),
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_stop),
-                    contentDescription = stringResource(R.string.recording_stop),
-                    tint = Color.White,
-                )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilledIconButton(
+                    onClick = onPauseResume,
+                    modifier = Modifier.size(48.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(if (recording.paused) R.drawable.ic_play else R.drawable.ic_pause),
+                        contentDescription = stringResource(
+                            if (recording.paused) R.string.recording_resume else R.string.recording_pause,
+                        ),
+                    )
+                }
+                FilledIconButton(
+                    onClick = { confirmStop = true },
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = TrackColors.recorded),
+                    modifier = Modifier.size(48.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_stop),
+                        contentDescription = stringResource(R.string.recording_stop),
+                        tint = Color.White,
+                    )
+                }
             }
         }
     }
@@ -132,5 +160,14 @@ fun RecordingControls(
                 }
             },
         )
+    }
+}
+
+/** One statistic: a small label above a big, easy to read value. */
+@Composable
+private fun StatCell(label: String, value: String, modifier: Modifier = Modifier, small: Boolean = false) {
+    Column(modifier = modifier) {
+        Text(text = label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text = value, fontSize = if (small) 20.sp else 28.sp, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }

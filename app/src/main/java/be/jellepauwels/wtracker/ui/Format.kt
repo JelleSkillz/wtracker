@@ -16,3 +16,6 @@ fun formatDuration(millis: Long): String {
     val s = total % 60
     return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
 }
+
+/** "4,8 km/u" with the phone's decimal sign. */
+fun formatSpeed(context: Context, kmh: Double): String = context.getString(R.string.speed_kmh, kmh)

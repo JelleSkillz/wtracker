@@ -65,4 +65,13 @@
     <string name="vehicle_stop">Stop opname</string>
     <string name="walking_again_title">Weer aan het wandelen?</string>
     <string name="walking_again_text">Je beweegt weer op wandeltempo. Wil je de opname hervatten?</string>
+    <string name="stat_time">Tijd</string>
+    <string name="stat_distance">Afstand</string>
+    <string name="stat_speed">Snelheid</string>
+    <string name="stat_moving_time">Bewegingstijd</string>
+    <string name="stat_rests">Rustpauzes</string>
+    <string name="stat_rests_value">%1$d · %2$s</string>
+    <string name="stat_average">Gem. snelheid</string>
+    <string name="stat_walking_average">Gem. wandelsnelheid</string>
+    <string name="speed_kmh">%1$.1f km/u</string>
 </resources>
