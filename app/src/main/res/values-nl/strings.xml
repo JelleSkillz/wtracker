@@ -24,4 +24,18 @@
     <string name="location_center">Naar mijn positie. De kaart volgt je daarna tot je zelf de kaart verschuift.</string>
     <string name="location_following">De kaart volgt je positie.</string>
     <string name="location_waiting">Wachten op GPS…</string>
+    <string name="recording_channel">Opname van een wandeling</string>
+    <string name="recording_title">Wandeling wordt opgenomen</string>
+    <string name="recording_stop">Stop</string>
+    <string name="recording_start">Wandeling opnemen</string>
+    <string name="recording_stop_confirm_title">Opname stoppen?</string>
+    <string name="recording_stop_confirm_text">De wandeling wordt bewaard.</string>
+    <string name="recording_continue">Verder opnemen</string>
+    <string name="recording_needs_location">Om een wandeling op te nemen heeft wtracker toegang tot je locatie nodig.</string>
+    <string name="distance_m">%1$d m</string>
+    <string name="distance_km">%1$.2f km</string>
+    <string name="recording_pause">Pauze</string>
+    <string name="recording_resume">Hervat</string>
+    <string name="recording_paused_title">Opname gepauzeerd</string>
+    <string name="recording_paused_text">%1$s · %2$s</string>
 </resources>

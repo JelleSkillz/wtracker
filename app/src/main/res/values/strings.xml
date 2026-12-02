@@ -28,4 +28,18 @@
     <string name="location_waiting">Waiting for GPS…</string>
     <string name="scale_m" translatable="false">%1$d m</string>
     <string name="scale_km" translatable="false">%1$d km</string>
+    <string name="recording_channel">Hike recording</string>
+    <string name="recording_title">Recording your hike</string>
+    <string name="recording_stop">Stop</string>
+    <string name="recording_start">Record hike</string>
+    <string name="recording_stop_confirm_title">Stop recording?</string>
+    <string name="recording_stop_confirm_text">The hike will be saved.</string>
+    <string name="recording_continue">Keep recording</string>
+    <string name="recording_needs_location">wtracker needs access to your location to record a hike.</string>
+    <string name="distance_m">%1$d m</string>
+    <string name="distance_km">%1$.2f km</string>
+    <string name="recording_pause">Pause</string>
+    <string name="recording_resume">Resume</string>
+    <string name="recording_paused_title">Recording paused</string>
+    <string name="recording_paused_text">%1$s · %2$s</string>
 </resources>

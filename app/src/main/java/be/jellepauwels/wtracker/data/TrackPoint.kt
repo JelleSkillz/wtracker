@@ -1,0 +1,43 @@
+package be.jellepauwels.wtracker.data
+
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+/**
+ * One raw GPS point of a hike. All points are kept; [flag] says whether a point counts,
+ * so filters can be tuned later and hikes recalculated.
+ */
+@Entity(
+    tableName = "track_points",
+    foreignKeys = [
+        ForeignKey(
+            entity = Hike::class,
+            parentColumns = ["id"],
+            childColumns = ["hikeId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("hikeId")],
+)
+data class TrackPoint(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val hikeId: Long,
+    /** Epoch milliseconds (GPS time). */
+    val time: Long,
+    val lat: Double,
+    val lon: Double,
+    /** GPS altitude in metres (WGS84), if known. */
+    val altitude: Double?,
+    /** Horizontal accuracy in metres (68 %), if known. */
+    val accuracy: Float?,
+    /** Speed in m/s, if known. */
+    val speed: Float?,
+    val flag: PointFlag = PointFlag.Valid,
+    /** A new segment starts after a pause, so the line is not drawn across the gap. */
+    val segment: Int = 0,
+)
+
+/** Whether a point counts. Set by the filters (phase 4: accuracy; phase 5: more). */
+enum class PointFlag { Valid, Outlier, Estimated, Vehicle }

@@ -3,9 +3,6 @@ package be.jellepauwels.wtracker.map
 import android.location.Location
 import android.os.SystemClock
 import kotlin.math.abs
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.sin
 
 /**
  * Direction for "heading up" and for the arrow on the location dot:
@@ -59,19 +56,9 @@ class WalkingHeading(private val onHeading: (Float) -> Unit) {
         lastSent = Float.NaN
     }
 
-    /** Moves [from] a step towards [to], the short way round. */
-    private fun ease(from: Float, to: Float): Float {
-        val a = Math.toRadians(from.toDouble())
-        val b = Math.toRadians(to.toDouble())
-        val s = sin(a) + EASING * (sin(b) - sin(a))
-        val c = cos(a) + EASING * (cos(b) - cos(a))
-        return ((Math.toDegrees(atan2(s, c)) + 360.0) % 360.0).toFloat()
-    }
+    private fun ease(from: Float, to: Float): Float = Angles.approach(from, to, EASING, EASING_BIG_TURN)
 
-    private fun difference(a: Float, b: Float): Float {
-        val d = abs(a - b) % 360f
-        return if (d > 180f) 360f - d else d
-    }
+    private fun difference(a: Float, b: Float): Float = abs(Angles.delta(a, b))
 
     private companion object {
         /** About 3 km/h. */
@@ -83,6 +70,7 @@ class WalkingHeading(private val onHeading: (Float) -> Unit) {
         const val GPS_TIMEOUT_MS = 3000L
         /** Per compass event (about 15 per second). */
         const val EASING = 0.12f
+        const val EASING_BIG_TURN = 0.4f
         const val SNAP_DEGREES = 2f
         const val DEAD_BAND_DEGREES = 1f
     }

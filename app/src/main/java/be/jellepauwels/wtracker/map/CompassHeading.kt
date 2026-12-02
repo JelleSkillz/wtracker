@@ -7,15 +7,12 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.view.Surface
 import android.view.WindowManager
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.sin
 
 /**
  * Smoothed compass heading (degrees, 0 = north, clockwise) from the rotation vector sensor.
  * No location permission needed.
  *
- * Smoothing: low-pass filter on the sine and cosine of the angle (so 359° -> 1° does not
+ * Smoothing: [Angles.approach], always the short way round (so 359° -> 1° does not
  * spin the map around). The dead band against shivering is in [WalkingHeading].
  */
 class CompassHeading(context: Context, private val onHeading: (Float) -> Unit) : SensorEventListener {
@@ -29,8 +26,7 @@ class CompassHeading(context: Context, private val onHeading: (Float) -> Unit) :
     private val rotation = FloatArray(9)
     private val remapped = FloatArray(9)
     private val orientation = FloatArray(3)
-    private var smoothSin = Float.NaN
-    private var smoothCos = Float.NaN
+    private var smoothed = Float.NaN
 
     val isAvailable: Boolean get() = sensor != null
 
@@ -40,8 +36,7 @@ class CompassHeading(context: Context, private val onHeading: (Float) -> Unit) :
 
     fun stop() {
         sensorManager.unregisterListener(this)
-        smoothSin = Float.NaN
-        smoothCos = Float.NaN
+        smoothed = Float.NaN
     }
 
     override fun onSensorChanged(event: SensorEvent) {
@@ -56,27 +51,21 @@ class CompassHeading(context: Context, private val onHeading: (Float) -> Unit) :
         }
         SensorManager.remapCoordinateSystem(rotation, axisX, axisY, remapped)
         SensorManager.getOrientation(remapped, orientation)
-        val azimuth = orientation[0] // radians, -pi..pi
+        val azimuth = Math.toDegrees(orientation[0].toDouble()).toFloat() // -180..180
 
-        val s = sin(azimuth)
-        val c = cos(azimuth)
-        if (smoothSin.isNaN()) {
-            smoothSin = s
-            smoothCos = c
-        } else {
-            smoothSin += SMOOTHING * (s - smoothSin)
-            smoothCos += SMOOTHING * (c - smoothCos)
-        }
-        val degrees = ((Math.toDegrees(atan2(smoothSin, smoothCos).toDouble()) + 360.0) % 360.0).toFloat()
+        smoothed = if (smoothed.isNaN()) Angles.normalize(azimuth)
+        else Angles.approach(smoothed, azimuth, SMOOTHING, SMOOTHING_BIG_TURN)
 
-        onHeading(degrees)
+        onHeading(smoothed)
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
 
-
     private companion object {
-        /** 0..1: lower = calmer but slower to follow. */
+        /** 0..1 per sensor event: lower = calmer but slower to follow. */
         const val SMOOTHING = 0.18f
+
+        /** Used for big turns (90° or more), so the arrow follows quickly when you turn around. */
+        const val SMOOTHING_BIG_TURN = 0.5f
     }
 }

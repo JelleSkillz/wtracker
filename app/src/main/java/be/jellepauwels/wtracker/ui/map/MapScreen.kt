@@ -9,6 +9,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.core.content.ContextCompat
+import android.os.Build
+import be.jellepauwels.wtracker.recording.RecordingService
+import be.jellepauwels.wtracker.recording.RecordingState
 import be.jellepauwels.wtracker.location.CalmLocation
 import be.jellepauwels.wtracker.location.LocationTracker
 import be.jellepauwels.wtracker.map.HeadingCompassEngine
@@ -120,6 +123,26 @@ fun MapScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
     ) { result ->
         hasLocation = result.values.any { it }
         if (!hasLocation) Toast.makeText(context, R.string.location_denied, Toast.LENGTH_LONG).show()
+    }
+
+    // Recording. The notification permission (Android 13+) is asked when starting;
+    // recording also works without it, the notification is then just not visible.
+    val recording by RecordingState.recording.collectAsState()
+    val notificationLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { RecordingService.start(context) }
+    val startRecording = {
+        when {
+            !hasLocation -> {
+                Toast.makeText(context, R.string.recording_needs_location, Toast.LENGTH_LONG).show()
+                showRationale = true
+            }
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+                PackageManager.PERMISSION_GRANTED ->
+                notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            else -> RecordingService.start(context)
+        }
     }
 
     // Direction of the arrow on the location dot and of the map in "heading up" mode:
@@ -303,6 +326,19 @@ fun MapScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
         }
 
 
+        RecordingControls(
+            recording = recording,
+            onStart = startRecording,
+            onStop = { RecordingService.stop(context) },
+            onPauseResume = {
+                if (recording?.paused == true) RecordingService.resume(context) else RecordingService.pause(context)
+            },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .safeDrawingPadding()
+                .padding(bottom = 16.dp),
+        )
+
         LocationButton(
             following = following,
             modifier = Modifier
@@ -315,19 +351,45 @@ fun MapScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
                     !hasLocation -> showRationale = true
                     component == null || !component.isLocationComponentActivated -> Unit
                     else -> {
-                        if (component.lastKnownLocation == null) {
+                        val map = mapRef ?: return@LocationButton
+                        val location = component.lastKnownLocation
+                        if (location == null) {
                             Toast.makeText(context, R.string.location_waiting, Toast.LENGTH_SHORT).show()
                         }
-                        val zoom = mapRef?.cameraPosition?.zoom ?: 0.0
-                        component.setCameraMode(
-                            if (orientation == MapOrientation.HeadingUp) CameraMode.TRACKING_COMPASS
-                            else CameraMode.TRACKING,
-                            CENTER_ANIMATION_MS,
-                            if (zoom < MIN_FOLLOW_ZOOM) FOLLOW_ZOOM else null,
-                            null,
-                            null,
-                            null,
-                        )
+                        val mode = if (orientation == MapOrientation.HeadingUp) CameraMode.TRACKING_COMPASS
+                        else CameraMode.TRACKING
+                        val camera = map.cameraPosition
+                        val zoom = camera.zoom
+                        val target = location?.let { LatLng(it.latitude, it.longitude) }
+                        val distance = target?.let { camera.target?.distanceTo(it) } ?: 0.0
+                        if (target != null && distance > FLY_MIN_DISTANCE_M) {
+                            // Far away: fly there (zoom out, move, zoom in), then start following.
+                            val duration = (FLY_MIN_MS + distance / 1000 * FLY_MS_PER_KM)
+                                .toLong().coerceAtMost(FLY_MAX_MS)
+                            map.animateCamera(
+                                CameraUpdateFactory.newCameraPosition(
+                                    CameraPosition.Builder()
+                                        .target(target)
+                                        .zoom(maxOf(zoom, FOLLOW_ZOOM))
+                                        .bearing(if (mode == CameraMode.TRACKING) 0.0 else camera.bearing)
+                                        .build(),
+                                ),
+                                duration.toInt(),
+                                object : MapLibreMap.CancelableCallback {
+                                    override fun onFinish() = component.setCameraMode(mode)
+                                    override fun onCancel() = Unit
+                                },
+                            )
+                        } else {
+                            component.setCameraMode(
+                                mode,
+                                CENTER_ANIMATION_MS,
+                                if (zoom < MIN_FOLLOW_ZOOM) FOLLOW_ZOOM else null,
+                                null,
+                                null,
+                                null,
+                            )
+                        }
                     }
                 }
             },
@@ -517,6 +579,12 @@ private fun LocationButton(following: Boolean, onClick: () -> Unit, modifier: Mo
 private const val CENTER_ANIMATION_MS = 750L
 private const val MIN_FOLLOW_ZOOM = 14.0
 private const val FOLLOW_ZOOM = 16.0
+
+/** Further than this, the button flies to my position instead of sliding. */
+private const val FLY_MIN_DISTANCE_M = 1000.0
+private const val FLY_MIN_MS = 1500.0
+private const val FLY_MS_PER_KM = 15.0
+private const val FLY_MAX_MS = 3500L
 private const val ORIENTATION_ANIMATION_MS = 300L
 
 /** Top padding as part of the map height: 0.4 puts my position 20 % below the middle. */
