@@ -1,6 +1,7 @@
 package be.jellepauwels.wtracker.recording
 
 import android.os.SystemClock
+import be.jellepauwels.wtracker.stats.HikeStats
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -10,6 +11,9 @@ data class Recording(
     /** Distance of the valid points, in metres. */
     val distanceM: Double = 0.0,
     val paused: Boolean = false,
+    /** Paused automatically because of a vehicle (car, bus, train). */
+    val vehicle: Boolean = false,
+    val stats: HikeStats = HikeStats(),
     /** Recorded time before the current run (sum of earlier runs between pauses). */
     val elapsedBeforeMs: Long = 0,
     /** [SystemClock.elapsedRealtime] when the current run started; null while paused. */

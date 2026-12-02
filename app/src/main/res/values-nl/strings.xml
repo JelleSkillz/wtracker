@@ -59,4 +59,10 @@
     <string name="battery_warning_text">Android beperkt wtracker om batterij te sparen. Daardoor kan de opname stoppen als het scherm uit staat.</string>
     <string name="battery_warning_fix">Hoe oplossen?</string>
     <string name="action_later">Later</string>
+    <string name="alert_channel">Meldingen tijdens een opname</string>
+    <string name="vehicle_title">Hoge snelheid gedetecteerd</string>
+    <string name="vehicle_text">Zit je in een auto, bus of trein? De opname is gepauzeerd; dit stuk telt niet mee.</string>
+    <string name="vehicle_stop">Stop opname</string>
+    <string name="walking_again_title">Weer aan het wandelen?</string>
+    <string name="walking_again_text">Je beweegt weer op wandeltempo. Wil je de opname hervatten?</string>
 </resources>

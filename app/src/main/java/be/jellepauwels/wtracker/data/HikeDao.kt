@@ -26,6 +26,10 @@ interface HikeDao {
     @Query("SELECT MAX(time) FROM track_points WHERE hikeId = :hikeId")
     suspend fun lastPointTime(hikeId: Long): Long?
 
+    /** Filters can change the flag of earlier points (recovery after signal loss, vehicle). */
+    @Query("UPDATE track_points SET flag = :flag WHERE hikeId = :hikeId AND time = :time")
+    suspend fun setFlag(hikeId: Long, time: Long, flag: PointFlag)
+
     @Query("SELECT * FROM track_points WHERE hikeId = :hikeId ORDER BY time")
     suspend fun points(hikeId: Long): List<TrackPoint>
 }

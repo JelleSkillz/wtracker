@@ -25,6 +25,15 @@ import be.jellepauwels.wtracker.data.HikeState
 import be.jellepauwels.wtracker.data.PointFlag
 import be.jellepauwels.wtracker.data.TrackPoint
 import be.jellepauwels.wtracker.data.WandelDatabase
+import be.jellepauwels.wtracker.stats.Run
+import be.jellepauwels.wtracker.stats.RunEnd
+import be.jellepauwels.wtracker.stats.StatsCalculator
+import be.jellepauwels.wtracker.stats.StatsPoint
+import be.jellepauwels.wtracker.trackfilter.Flag
+import be.jellepauwels.wtracker.trackfilter.FilterEvent
+import be.jellepauwels.wtracker.trackfilter.FilterResult
+import be.jellepauwels.wtracker.trackfilter.RawPoint
+import be.jellepauwels.wtracker.trackfilter.TrackFilter
 import be.jellepauwels.wtracker.ui.formatDistance
 import be.jellepauwels.wtracker.ui.formatDuration
 import kotlinx.coroutines.CoroutineScope
@@ -37,7 +46,8 @@ import kotlinx.coroutines.sync.withLock
 
 /**
  * Records a hike: foreground service of type "location", so it keeps running with the
- * screen off. Every GPS point is written to the database right away.
+ * screen off. Every GPS point is written to the database right away; the GPS filters
+ * ([TrackFilter]) decide which points count, and [StatsCalculator] makes the statistics.
  * Only started from the app (user taps "Record"); no background location permission.
  */
 class RecordingService : Service() {
@@ -50,8 +60,12 @@ class RecordingService : Service() {
     private val notificationManager by lazy { getSystemService(NOTIFICATION_SERVICE) as NotificationManager }
     private val listener = LocationListener { onLocation(it) }
 
-    private var counter = DistanceCounter()
+    private var filter = TrackFilter()
     private var segment = 0
+    /** Stretches between Start/Resume and Pause/Stop/vehicle (wall clock). */
+    private val runs = mutableListOf<Run>()
+    /** Points that count, for the statistics. */
+    private val statsPoints = mutableListOf<StatsPoint>()
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -62,30 +76,41 @@ class RecordingService : Service() {
             ACTION_PAUSE -> pause()
             ACTION_RESUME -> resume()
             ACTION_CONTINUE -> continueHike(intent.getLongExtra(EXTRA_HIKE_ID, -1))
-            else -> stopSelf() // Restarted by the system without a command: nothing to do yet.
+            else -> stopSelf() // Restarted by the system without a command: nothing to do.
         }
         return START_NOT_STICKY
     }
 
-    private fun start() {
-        if (RecordingState.recording.value != null) return
-        createChannel()
+    private fun startInForeground() {
+        createChannels()
         ServiceCompat.startForeground(
             this, NOTIFICATION_ID, buildNotification(null),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION,
         )
-        counter = DistanceCounter()
+    }
+
+    private fun start() {
+        if (RecordingState.recording.value != null) return
+        startInForeground()
+        filter = TrackFilter()
         segment = 0
+        runs.clear()
+        statsPoints.clear()
         scope.launch {
-            val id = dao.insertHike(Hike(startTime = System.currentTimeMillis()))
-            RecordingState.mutableTrack.value = emptyList()
-            RecordingState.mutable.value = Recording(hikeId = id)
-            launch(Dispatchers.Main) { requestLocation() }
+            val now = System.currentTimeMillis()
+            val id = dao.insertHike(Hike(startTime = now))
+            launch(Dispatchers.Main) {
+                runs += Run(now)
+                RecordingState.mutableTrack.value = emptyList()
+                RecordingState.mutable.value = Recording(hikeId = id)
+                requestLocation()
+            }
         }
     }
 
     private fun stop() {
         locationManager.removeUpdates(listener)
+        notificationManager.cancel(ALERT_ID)
         val recording = RecordingState.recording.value
         RecordingState.mutable.value = null
         RecordingState.mutableTrack.value = emptyList()
@@ -105,17 +130,13 @@ class RecordingService : Service() {
     }
 
     /**
-     * Continues a hike that was interrupted (app closed by the system, crash): distance,
-     * time and track are recalculated from the saved points, then recording goes on in a
-     * new segment. The time the app was not running does not count.
+     * Continues a hike that was interrupted (app closed by the system, crash): the saved
+     * points go through the filters again, then recording goes on in a new segment.
+     * The time the app was not running does not count.
      */
     private fun continueHike(hikeId: Long) {
         if (RecordingState.recording.value != null) return
-        createChannel()
-        ServiceCompat.startForeground(
-            this, NOTIFICATION_ID, buildNotification(null),
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION,
-        )
+        startInForeground()
         scope.launch {
             val hike = dao.hike(hikeId)
             if (hike == null) {
@@ -123,34 +144,41 @@ class RecordingService : Service() {
                 return@launch
             }
             val points = dao.points(hikeId)
-            counter = DistanceCounter()
-            RecordingState.mutableTrack.value = emptyList()
-            var elapsed = 0L
-            var previous: TrackPoint? = null
-            for (p in points) {
-                if (previous != null && previous.segment != p.segment) {
-                    counter.newSegment()
-                    RecordingState.newSegment()
-                } else if (previous != null) {
-                    elapsed += p.time - previous.time
+            launch(Dispatchers.Main) {
+                filter = TrackFilter()
+                runs.clear()
+                statsPoints.clear()
+                RecordingState.mutableTrack.value = emptyList()
+                var previous: TrackPoint? = null
+                for (p in points) {
+                    if (previous == null || previous.segment != p.segment) {
+                        previous?.let { closeRun(it.time, RunEnd.Manual) }
+                        runs += Run(p.time)
+                        filter.newSegment()
+                        RecordingState.newSegment()
+                    }
+                    if (p.flag != PointFlag.Vehicle) {
+                        val raw = RawPoint(p.time, p.lat, p.lon, p.accuracy, p.speed)
+                        applyResult(raw, filter.add(raw))
+                    }
+                    previous = p
                 }
-                if (p.flag == PointFlag.Valid && p.accuracy != null &&
-                    counter.add(p.lat, p.lon, p.accuracy, p.speed)
-                ) {
-                    RecordingState.addPoint(LatLon(p.lat, p.lon))
-                }
-                previous = p
+                previous?.let { closeRun(it.time, RunEnd.Manual) }
+                segment = (points.maxOfOrNull { it.segment } ?: -1) + 1
+                filter.newSegment()
+                RecordingState.newSegment()
+                val now = System.currentTimeMillis()
+                runs += Run(now)
+                val elapsed = runs.dropLast(1).sumOf { (it.end ?: it.start) - it.start }
+                RecordingState.mutable.value = Recording(
+                    hikeId = hikeId,
+                    distanceM = statsPoints.sumOf { it.distanceM },
+                    elapsedBeforeMs = elapsed,
+                    stats = StatsCalculator.compute(runs, statsPoints, now),
+                )
+                setHikeState(hikeId, HikeState.Recording)
+                requestLocation()
             }
-            segment = (points.maxOfOrNull { it.segment } ?: -1) + 1
-            counter.newSegment()
-            RecordingState.newSegment()
-            dao.updateHike(hike.copy(state = HikeState.Recording))
-            RecordingState.mutable.value = Recording(
-                hikeId = hikeId,
-                distanceM = counter.distanceM,
-                elapsedBeforeMs = elapsed,
-            )
-            launch(Dispatchers.Main) { requestLocation() }
         }
     }
 
@@ -159,6 +187,7 @@ class RecordingService : Service() {
         val recording = RecordingState.recording.value ?: return
         if (recording.paused) return
         locationManager.removeUpdates(listener)
+        closeRun(System.currentTimeMillis(), RunEnd.Manual)
         val paused = recording.copy(
             paused = true,
             elapsedBeforeMs = recording.elapsedMs(),
@@ -169,17 +198,25 @@ class RecordingService : Service() {
         setHikeState(recording.hikeId, HikeState.Paused)
     }
 
+    /** Resume after a manual pause or after a vehicle. */
     private fun resume() {
         val recording = RecordingState.recording.value ?: return
         if (!recording.paused) return
+        notificationManager.cancel(ALERT_ID)
         segment++
-        counter.newSegment() // Do not count the distance walked during the pause.
+        filter.newSegment() // Do not count the distance covered during the pause.
         RecordingState.newSegment()
-        val running = recording.copy(paused = false, runningSince = SystemClock.elapsedRealtime())
+        runs += Run(System.currentTimeMillis())
+        val running = recording.copy(paused = false, vehicle = false, runningSince = SystemClock.elapsedRealtime())
         RecordingState.mutable.value = running
         notificationManager.notify(NOTIFICATION_ID, buildNotification(running))
         setHikeState(recording.hikeId, HikeState.Recording)
-        requestLocation()
+        if (!recording.vehicle) requestLocation() // After a vehicle the GPS is still on.
+    }
+
+    private fun closeRun(end: Long, endedBy: RunEnd) {
+        val last = runs.lastOrNull() ?: return
+        if (last.end == null) runs[runs.size - 1] = last.copy(end = maxOf(end, last.start), endedBy = endedBy)
     }
 
     private fun setHikeState(hikeId: Long, state: HikeState) {
@@ -197,17 +234,16 @@ class RecordingService : Service() {
 
     private fun onLocation(location: Location) {
         val recording = RecordingState.recording.value ?: return
-        if (recording.paused) return
-        val valid = location.hasAccuracy() && location.accuracy <= DistanceCounter.MAX_ACCURACY_M
-        if (valid && counter.add(
-                location.latitude, location.longitude, location.accuracy,
-                if (location.hasSpeed()) location.speed else null,
-            )
-        ) {
-            RecordingState.addPoint(LatLon(location.latitude, location.longitude))
-        }
-        RecordingState.mutable.value = recording.copy(distanceM = counter.distanceM)
-        notificationManager.notify(NOTIFICATION_ID, buildNotification(RecordingState.recording.value))
+        if (recording.paused && !recording.vehicle) return
+        val raw = RawPoint(
+            time = location.time,
+            lat = location.latitude,
+            lon = location.longitude,
+            accuracy = if (location.hasAccuracy()) location.accuracy else null,
+            speed = if (location.hasSpeed()) location.speed else null,
+        )
+        val result = filter.add(raw)
+        applyResult(raw, result)
 
         val point = TrackPoint(
             hikeId = recording.hikeId,
@@ -215,51 +251,121 @@ class RecordingService : Service() {
             lat = location.latitude,
             lon = location.longitude,
             altitude = if (location.hasAltitude()) location.altitude else null,
-            accuracy = if (location.hasAccuracy()) location.accuracy else null,
-            speed = if (location.hasSpeed()) location.speed else null,
-            flag = if (valid) PointFlag.Valid else PointFlag.Outlier,
+            accuracy = raw.accuracy,
+            speed = raw.speed,
+            flag = result.flag.toPointFlag(),
             segment = segment,
         )
-        scope.launch { writeLock.withLock { dao.insertPoint(point) } }
+        scope.launch {
+            writeLock.withLock {
+                dao.insertPoint(point)
+                result.relabel.forEach { (p, flag) -> dao.setFlag(recording.hikeId, p.time, flag.toPointFlag()) }
+            }
+        }
+
+        var updated = RecordingState.recording.value ?: return
+        when (result.event) {
+            FilterEvent.VehicleDetected -> {
+                // The vehicle stretch started at the first fast point.
+                val since = result.relabel.firstOrNull()?.first?.time ?: raw.time
+                closeRun(since, RunEnd.Vehicle)
+                updated = updated.copy(
+                    paused = true,
+                    vehicle = true,
+                    elapsedBeforeMs = (updated.elapsedMs() - (raw.time - since)).coerceAtLeast(0),
+                    runningSince = null,
+                )
+                notifyAlert(R.string.vehicle_title, R.string.vehicle_text)
+            }
+            FilterEvent.WalkingAgain -> notifyAlert(R.string.walking_again_title, R.string.walking_again_text)
+            null -> Unit
+        }
+        val now = System.currentTimeMillis()
+        updated = updated.copy(
+            distanceM = statsPoints.sumOf { it.distanceM },
+            stats = StatsCalculator.compute(runs, statsPoints, now),
+        )
+        RecordingState.mutable.value = updated
+        notificationManager.notify(NOTIFICATION_ID, buildNotification(updated))
     }
 
-    private fun createChannel() {
-        val channel = NotificationChannel(
-            CHANNEL_ID, getString(R.string.recording_channel), NotificationManager.IMPORTANCE_LOW,
+    /** Statistics and drawn track for one filtered point. */
+    private fun applyResult(raw: RawPoint, result: FilterResult) {
+        if (result.flag == Flag.Valid || result.flag == Flag.Estimated) {
+            statsPoints += StatsPoint(raw.time, raw.lat, raw.lon, result.distanceM)
+        }
+        if (result.newSegment) RecordingState.newSegment()
+        result.drawn.forEach { RecordingState.addPoint(LatLon(it.lat, it.lon)) }
+    }
+
+    private fun Flag.toPointFlag() = when (this) {
+        Flag.Valid -> PointFlag.Valid
+        Flag.Outlier -> PointFlag.Outlier
+        Flag.Estimated -> PointFlag.Estimated
+        Flag.Vehicle -> PointFlag.Vehicle
+    }
+
+    private fun createChannels() {
+        notificationManager.createNotificationChannel(
+            NotificationChannel(CHANNEL_ID, getString(R.string.recording_channel), NotificationManager.IMPORTANCE_LOW),
         )
-        notificationManager.createNotificationChannel(channel)
+        notificationManager.createNotificationChannel(
+            NotificationChannel(ALERT_CHANNEL_ID, getString(R.string.alert_channel), NotificationManager.IMPORTANCE_HIGH),
+        )
+    }
+
+    private fun openApp() = PendingIntent.getActivity(
+        this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    private fun action(code: Int, action: String) = PendingIntent.getService(
+        this, code, Intent(this, RecordingService::class.java).setAction(action),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+    /** Vehicle detected / walking again: a notification that pops up, with Stop and Resume. */
+    private fun notifyAlert(title: Int, text: Int) {
+        val alert = NotificationCompat.Builder(this, ALERT_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_record)
+            .setContentTitle(getString(title))
+            .setContentText(getString(text))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(getString(text)))
+            .setContentIntent(openApp())
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .addAction(0, getString(R.string.recording_resume), action(3, ACTION_RESUME))
+            .addAction(0, getString(R.string.vehicle_stop), action(4, ACTION_STOP))
+            .build()
+        notificationManager.notify(ALERT_ID, alert)
     }
 
     private fun buildNotification(recording: Recording?): Notification {
-        val open = PendingIntent.getActivity(
-            this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            PendingIntent.FLAG_IMMUTABLE,
-        )
-        val stop = PendingIntent.getService(
-            this, 1, Intent(this, RecordingService::class.java).setAction(ACTION_STOP),
-            PendingIntent.FLAG_IMMUTABLE,
-        )
         val paused = recording?.paused == true
-        val pauseOrResume = PendingIntent.getService(
-            this, 2,
-            Intent(this, RecordingService::class.java).setAction(if (paused) ACTION_RESUME else ACTION_PAUSE),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
         val distance = formatDistance(this, recording?.distanceM ?: 0.0)
+        val title = when {
+            recording?.vehicle == true -> R.string.vehicle_title
+            paused -> R.string.recording_paused_title
+            else -> R.string.recording_title
+        }
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_record)
-            .setContentTitle(getString(if (paused) R.string.recording_paused_title else R.string.recording_title))
+            .setContentTitle(getString(title))
             .setContentText(
                 if (paused) getString(R.string.recording_paused_text, formatDuration(recording.elapsedMs()), distance)
                 else distance,
             )
-            .setContentIntent(open)
+            .setContentIntent(openApp())
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(NotificationCompat.CATEGORY_WORKOUT)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .addAction(0, getString(if (paused) R.string.recording_resume else R.string.recording_pause), pauseOrResume)
-            .addAction(0, getString(R.string.recording_stop), stop)
+            .addAction(
+                0,
+                getString(if (paused) R.string.recording_resume else R.string.recording_pause),
+                action(2, if (paused) ACTION_RESUME else ACTION_PAUSE),
+            )
+            .addAction(0, getString(R.string.recording_stop), action(1, ACTION_STOP))
         if (recording != null && recording.runningSince != null) {
             // The system counts the time up by itself.
             builder.setUsesChronometer(true)
@@ -283,9 +389,10 @@ class RecordingService : Service() {
         private const val ACTION_CONTINUE = "continue"
         private const val EXTRA_HIKE_ID = "hikeId"
         private const val CHANNEL_ID = "recording"
+        private const val ALERT_CHANNEL_ID = "recording_alerts"
         private const val NOTIFICATION_ID = 1
+        private const val ALERT_ID = 2
         private const val INTERVAL_MS = 1000L
-
 
         fun start(context: Context) {
             ContextCompat.startForegroundService(context, intent(context, ACTION_START))

@@ -63,4 +63,10 @@
     <string name="battery_warning_text">Android limits wtracker to save battery. A recording may stop when the screen is off.</string>
     <string name="battery_warning_fix">How to fix?</string>
     <string name="action_later">Later</string>
+    <string name="alert_channel">Alerts during a recording</string>
+    <string name="vehicle_title">High speed detected</string>
+    <string name="vehicle_text">Are you in a car, bus or train? Recording is paused; this stretch does not count.</string>
+    <string name="vehicle_stop">Stop recording</string>
+    <string name="walking_again_title">Walking again?</string>
+    <string name="walking_again_text">You are moving at walking pace again. Resume the recording?</string>
 </resources>
