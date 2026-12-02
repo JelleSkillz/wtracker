@@ -7,7 +7,6 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.view.Surface
 import android.view.WindowManager
-import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
@@ -17,7 +16,7 @@ import kotlin.math.sin
  * No location permission needed.
  *
  * Smoothing: low-pass filter on the sine and cosine of the angle (so 359° -> 1° does not
- * spin the map around), plus a small dead band so the map does not shiver when held still.
+ * spin the map around). The dead band against shivering is in [WalkingHeading].
  */
 class CompassHeading(context: Context, private val onHeading: (Float) -> Unit) : SensorEventListener {
 
@@ -32,7 +31,6 @@ class CompassHeading(context: Context, private val onHeading: (Float) -> Unit) :
     private val orientation = FloatArray(3)
     private var smoothSin = Float.NaN
     private var smoothCos = Float.NaN
-    private var lastSent = Float.NaN
 
     val isAvailable: Boolean get() = sensor != null
 
@@ -44,7 +42,6 @@ class CompassHeading(context: Context, private val onHeading: (Float) -> Unit) :
         sensorManager.unregisterListener(this)
         smoothSin = Float.NaN
         smoothCos = Float.NaN
-        lastSent = Float.NaN
     }
 
     override fun onSensorChanged(event: SensorEvent) {
@@ -72,24 +69,14 @@ class CompassHeading(context: Context, private val onHeading: (Float) -> Unit) :
         }
         val degrees = ((Math.toDegrees(atan2(smoothSin, smoothCos).toDouble()) + 360.0) % 360.0).toFloat()
 
-        if (lastSent.isNaN() || angleDifference(degrees, lastSent) >= DEAD_BAND_DEGREES) {
-            lastSent = degrees
-            onHeading(degrees)
-        }
+        onHeading(degrees)
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
 
-    private fun angleDifference(a: Float, b: Float): Float {
-        val d = abs(a - b) % 360f
-        return if (d > 180f) 360f - d else d
-    }
 
     private companion object {
         /** 0..1: lower = calmer but slower to follow. */
-        const val SMOOTHING = 0.12f
-
-        /** Ignore changes smaller than this. */
-        const val DEAD_BAND_DEGREES = 1.0f
+        const val SMOOTHING = 0.18f
     }
 }

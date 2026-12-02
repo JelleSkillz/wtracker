@@ -26,4 +26,6 @@
     <string name="location_center">Go to my position. The map then follows you until you move the map yourself.</string>
     <string name="location_following">The map follows your position.</string>
     <string name="location_waiting">Waiting for GPS…</string>
+    <string name="scale_m" translatable="false">%1$d m</string>
+    <string name="scale_km" translatable="false">%1$d km</string>
 </resources>

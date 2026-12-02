@@ -12,6 +12,7 @@ import androidx.core.content.ContextCompat
 import be.jellepauwels.wtracker.location.CalmLocation
 import be.jellepauwels.wtracker.location.LocationTracker
 import be.jellepauwels.wtracker.map.HeadingCompassEngine
+import be.jellepauwels.wtracker.map.WalkingHeading
 import org.maplibre.android.location.LocationComponentActivationOptions
 import org.maplibre.android.location.OnCameraTrackingChangedListener
 import org.maplibre.android.location.modes.CameraMode
@@ -41,6 +42,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.draw.rotate
@@ -98,6 +100,7 @@ fun MapScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
 
     var mapRef by remember { mutableStateOf<MapLibreMap?>(null) }
     var bearing by remember { mutableFloatStateOf(0f) }
+    var metersPerPixel by remember { mutableDoubleStateOf(0.0) }
     var orientation by remember { mutableStateOf(MapOrientationStore.load(context)) }
     // True while the camera follows my position ("Volg mij").
     var following by remember { mutableStateOf(false) }
@@ -119,21 +122,26 @@ fun MapScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
         if (!hasLocation) Toast.makeText(context, R.string.location_denied, Toast.LENGTH_LONG).show()
     }
 
-    // Compass: drives the arrow on the location dot, and turns the map in "heading up" mode.
+    // Direction of the arrow on the location dot and of the map in "heading up" mode:
+    // GPS course while walking, compass while standing still.
     val compassEngine = remember { HeadingCompassEngine() }
-    val compass = remember {
-        CompassHeading(context) { heading ->
+    val walkingHeading = remember {
+        WalkingHeading { heading ->
             compassEngine.update(heading)
-            if (orientation == MapOrientation.HeadingUp) {
+            // While following, MapLibre turns the map itself (CameraMode.TRACKING_COMPASS);
+            // moving the camera here would stop following.
+            if (orientation == MapOrientation.HeadingUp && !following) {
                 mapRef?.moveCamera(CameraUpdateFactory.bearingTo(heading.toDouble()))
             }
         }
     }
+    val compass = remember { CompassHeading(context) { walkingHeading.onCompass(it) } }
 
-    // GPS positions go straight to the MapLibre location dot.
+    // GPS positions go to the location dot and to the walking direction.
     val tracker = remember {
         val calm = CalmLocation()
         LocationTracker(context) { location ->
+            walkingHeading.onLocation(location)
             mapRef?.locationComponent
                 ?.takeIf { it.isLocationComponentActivated }
                 ?.forceLocationUpdate(calm.filter(location))
@@ -143,8 +151,16 @@ fun MapScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
     LaunchedEffect(mapView) {
         mapView.getMapAsync { map ->
             mapRef = map
-            map.addOnCameraMoveListener { bearing = map.cameraPosition.bearing.toFloat() }
-            map.addOnCameraIdleListener { bearing = map.cameraPosition.bearing.toFloat() }
+            val onCamera = {
+                val camera = map.cameraPosition
+                bearing = camera.bearing.toFloat()
+                // In screen pixels; the scale bar converts to dp.
+                metersPerPixel = map.projection.getMetersPerPixelAtLatitude(camera.target?.latitude ?: 0.0) /
+                    mapView.pixelRatio
+            }
+            onCamera()
+            map.addOnCameraMoveListener { onCamera() }
+            map.addOnCameraIdleListener { onCamera() }
             // Turning the map by hand stops following the compass.
             map.addOnRotateListener(object : MapLibreMap.OnRotateListener {
                 override fun onRotateBegin(detector: RotateGestureDetector) {
@@ -195,6 +211,22 @@ fun MapScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
         }
     }
     LaunchedEffect(hasLocation, mapRef) { mapRef?.let { updateLocationDot(it, hasLocation) } }
+
+    // "Volg mij": keep the camera mode in line with the map orientation.
+    // Heading up: MapLibre turns the map with the walking direction, and my position sits
+    // below the middle so more of what lies ahead is visible.
+    LaunchedEffect(following, orientation, mapRef) {
+        val map = mapRef ?: return@LaunchedEffect
+        val component = map.locationComponent
+        if (!following || !component.isLocationComponentActivated) return@LaunchedEffect
+        val headingUp = orientation == MapOrientation.HeadingUp
+        val mode = if (headingUp) CameraMode.TRACKING_COMPASS else CameraMode.TRACKING
+        if (component.cameraMode != mode) {
+            component.setCameraMode(mode, ORIENTATION_ANIMATION_MS, null, if (headingUp) null else 0.0, null, null)
+        }
+        val top = if (headingUp) mapView.height * AHEAD_FRACTION else 0.0
+        component.paddingWhileTracking(doubleArrayOf(0.0, top, 0.0, 0.0), ORIENTATION_ANIMATION_MS)
+    }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -261,7 +293,8 @@ fun MapScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
                         Toast.makeText(context, R.string.orientation_no_compass, Toast.LENGTH_SHORT).show()
                     } else {
                         setOrientation(next)
-                        if (next == MapOrientation.NorthUp) {
+                        // While following, the camera-mode effect above turns the map.
+                        if (next == MapOrientation.NorthUp && !following) {
                             mapRef?.animateCamera(CameraUpdateFactory.bearingTo(0.0), 300)
                         }
                     }
@@ -287,7 +320,8 @@ fun MapScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
                         }
                         val zoom = mapRef?.cameraPosition?.zoom ?: 0.0
                         component.setCameraMode(
-                            CameraMode.TRACKING,
+                            if (orientation == MapOrientation.HeadingUp) CameraMode.TRACKING_COMPASS
+                            else CameraMode.TRACKING,
                             CENTER_ANIMATION_MS,
                             if (zoom < MIN_FOLLOW_ZOOM) FOLLOW_ZOOM else null,
                             null,
@@ -311,17 +345,23 @@ fun MapScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
             }
         }
 
-        Text(
-            text = stringResource(R.string.map_attribution),
-            fontSize = 10.sp,
-            color = Color(0xFF444444),
+        Column(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .safeDrawingPadding()
-                .padding(6.dp)
-                .background(Color(0xB3FFFFFF), RoundedCornerShape(4.dp))
-                .padding(horizontal = 4.dp, vertical = 1.dp),
-        )
+                .padding(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            ScaleBar(metersPerPixel)
+            Text(
+                text = stringResource(R.string.map_attribution),
+                fontSize = 10.sp,
+                color = Color(0xFF444444),
+                modifier = Modifier
+                    .background(Color(0xB3FFFFFF), RoundedCornerShape(4.dp))
+                    .padding(horizontal = 4.dp, vertical = 1.dp),
+            )
+        }
     }
 
     if (showRationale && !hasLocation) {
@@ -477,3 +517,7 @@ private fun LocationButton(following: Boolean, onClick: () -> Unit, modifier: Mo
 private const val CENTER_ANIMATION_MS = 750L
 private const val MIN_FOLLOW_ZOOM = 14.0
 private const val FOLLOW_ZOOM = 16.0
+private const val ORIENTATION_ANIMATION_MS = 300L
+
+/** Top padding as part of the map height: 0.4 puts my position 20 % below the middle. */
+private const val AHEAD_FRACTION = 0.4
