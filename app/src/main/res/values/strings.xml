@@ -18,4 +18,12 @@
     <string name="orientation_north_up">Map with north up. Tap to turn the map with your walking direction.</string>
     <string name="orientation_heading_up">Map turns with your walking direction. Tap for north up.</string>
     <string name="orientation_no_compass">This phone has no compass.</string>
+    <string name="location_rationale_title">Your position on the map</string>
+    <string name="location_rationale_text">wtracker uses your phone\'s GPS to show where you are and which way you are facing. Your location stays on your phone and is never sent anywhere. Choose \"Precise\" in the next question.</string>
+    <string name="location_allow">Allow</string>
+    <string name="location_not_now">Not now</string>
+    <string name="location_denied">Without access to your location wtracker cannot show your position. You can change this in the Android settings.</string>
+    <string name="location_center">Go to my position. The map then follows you until you move the map yourself.</string>
+    <string name="location_following">The map follows your position.</string>
+    <string name="location_waiting">Waiting for GPS…</string>
 </resources>

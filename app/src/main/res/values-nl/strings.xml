@@ -16,4 +16,12 @@
     <string name="orientation_north_up">Kaart met noord boven. Tik om de kaart mee te draaien met je wandelrichting.</string>
     <string name="orientation_heading_up">Kaart draait mee met je wandelrichting. Tik voor noord boven.</string>
     <string name="orientation_no_compass">Deze telefoon heeft geen kompas.</string>
+    <string name="location_rationale_title">Je positie op de kaart</string>
+    <string name="location_rationale_text">wtracker gebruikt de GPS van je telefoon om te tonen waar je bent en in welke richting je kijkt. Je locatie blijft op je telefoon en wordt nergens naartoe gestuurd. Kies in de volgende vraag &quot;Precies&quot;.</string>
+    <string name="location_allow">Toestaan</string>
+    <string name="location_not_now">Niet nu</string>
+    <string name="location_denied">Zonder toegang tot je locatie kan wtracker je positie niet tonen. Je kan dit aanpassen in de Android-instellingen.</string>
+    <string name="location_center">Naar mijn positie. De kaart volgt je daarna tot je zelf de kaart verschuift.</string>
+    <string name="location_following">De kaart volgt je positie.</string>
+    <string name="location_waiting">Wachten op GPS…</string>
 </resources>

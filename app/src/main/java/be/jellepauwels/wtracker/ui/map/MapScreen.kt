@@ -1,7 +1,21 @@
 package be.jellepauwels.wtracker.ui.map
 
+import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.Uri
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.core.content.ContextCompat
+import be.jellepauwels.wtracker.location.CalmLocation
+import be.jellepauwels.wtracker.location.LocationTracker
+import be.jellepauwels.wtracker.map.HeadingCompassEngine
+import org.maplibre.android.location.LocationComponentActivationOptions
+import org.maplibre.android.location.OnCameraTrackingChangedListener
+import org.maplibre.android.location.modes.CameraMode
+import org.maplibre.android.location.modes.RenderMode
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -85,15 +99,44 @@ fun MapScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
     var mapRef by remember { mutableStateOf<MapLibreMap?>(null) }
     var bearing by remember { mutableFloatStateOf(0f) }
     var orientation by remember { mutableStateOf(MapOrientationStore.load(context)) }
+    // True while the camera follows my position ("Volg mij").
+    var following by remember { mutableStateOf(false) }
     val setOrientation: (MapOrientation) -> Unit = {
         orientation = it
         MapOrientationStore.save(context, it)
     }
 
-    // Compass: turns the map while in "heading up" mode.
+    // Location permission. Checked again when the app comes back (user may have changed it).
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
+    val resumed = lifecycleState.isAtLeast(Lifecycle.State.RESUMED)
+    var hasLocation by remember { mutableStateOf(hasLocationPermission(context)) }
+    LaunchedEffect(resumed) { hasLocation = hasLocationPermission(context) }
+    var showRationale by rememberSaveable { mutableStateOf(!hasLocation) }
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { result ->
+        hasLocation = result.values.any { it }
+        if (!hasLocation) Toast.makeText(context, R.string.location_denied, Toast.LENGTH_LONG).show()
+    }
+
+    // Compass: drives the arrow on the location dot, and turns the map in "heading up" mode.
+    val compassEngine = remember { HeadingCompassEngine() }
     val compass = remember {
         CompassHeading(context) { heading ->
-            mapRef?.moveCamera(CameraUpdateFactory.bearingTo(heading.toDouble()))
+            compassEngine.update(heading)
+            if (orientation == MapOrientation.HeadingUp) {
+                mapRef?.moveCamera(CameraUpdateFactory.bearingTo(heading.toDouble()))
+            }
+        }
+    }
+
+    // GPS positions go straight to the MapLibre location dot.
+    val tracker = remember {
+        val calm = CalmLocation()
+        LocationTracker(context) { location ->
+            mapRef?.locationComponent
+                ?.takeIf { it.isLocationComponentActivated }
+                ?.forceLocationUpdate(calm.filter(location))
         }
     }
 
@@ -113,20 +156,45 @@ fun MapScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
         }
     }
 
-    // Listen to the compass only in "heading up" mode and while the app is visible.
-    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
-    val compassActive = orientation == MapOrientation.HeadingUp &&
-        lifecycleState.isAtLeast(Lifecycle.State.RESUMED)
+    // Sensors and GPS only run while the app is visible.
+    val compassActive = resumed && (orientation == MapOrientation.HeadingUp || hasLocation)
     DisposableEffect(compassActive) {
         if (compassActive) compass.start()
         onDispose { compass.stop() }
     }
+    val gpsActive = resumed && hasLocation
+    DisposableEffect(gpsActive) {
+        if (gpsActive) tracker.start()
+        onDispose { tracker.stop() }
+    }
 
     // (Re)load the style whenever the list of map files changes.
+    // The location dot is set up once, on the first style; MapLibre keeps it on later styles.
     LaunchedEffect(basemaps) {
         val json = MapStyle.build(context, basemaps)
-        mapView.getMapAsync { map -> map.setStyle(Style.Builder().fromJson(json)) }
+        mapView.getMapAsync { map ->
+            map.setStyle(Style.Builder().fromJson(json)) { style ->
+                val component = map.locationComponent
+                if (!component.isLocationComponentActivated) {
+                    component.activateLocationComponent(
+                        LocationComponentActivationOptions.builder(context, style)
+                            .useDefaultLocationEngine(false)
+                            .build(),
+                    )
+                    component.setCompassEngine(compassEngine)
+                    // MapLibre stops tracking by itself when the map is moved by hand.
+                    component.addOnCameraTrackingChangedListener(object : OnCameraTrackingChangedListener {
+                        override fun onCameraTrackingDismissed() { following = false }
+                        override fun onCameraTrackingChanged(mode: Int) {
+                            following = mode != CameraMode.NONE
+                        }
+                    })
+                }
+                updateLocationDot(map, hasLocation)
+            }
+        }
     }
+    LaunchedEffect(hasLocation, mapRef) { mapRef?.let { updateLocationDot(it, hasLocation) } }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -201,6 +269,36 @@ fun MapScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
             )
         }
 
+
+        LocationButton(
+            following = following,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .safeDrawingPadding()
+                .padding(12.dp),
+            onClick = {
+                val component = mapRef?.locationComponent
+                when {
+                    !hasLocation -> showRationale = true
+                    component == null || !component.isLocationComponentActivated -> Unit
+                    else -> {
+                        if (component.lastKnownLocation == null) {
+                            Toast.makeText(context, R.string.location_waiting, Toast.LENGTH_SHORT).show()
+                        }
+                        val zoom = mapRef?.cameraPosition?.zoom ?: 0.0
+                        component.setCameraMode(
+                            CameraMode.TRACKING,
+                            CENTER_ANIMATION_MS,
+                            if (zoom < MIN_FOLLOW_ZOOM) FOLLOW_ZOOM else null,
+                            null,
+                            null,
+                            null,
+                        )
+                    }
+                }
+            },
+        )
+
         val progress = importProgress
         if (progress != null) {
             ImportProgressCard(progress, Modifier.align(Alignment.Center))
@@ -225,6 +323,44 @@ fun MapScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
                 .padding(horizontal = 4.dp, vertical = 1.dp),
         )
     }
+
+    if (showRationale && !hasLocation) {
+        AlertDialog(
+            onDismissRequest = { showRationale = false },
+            title = { Text(stringResource(R.string.location_rationale_title)) },
+            text = { Text(stringResource(R.string.location_rationale_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showRationale = false
+                    permissionLauncher.launch(LOCATION_PERMISSIONS)
+                }) { Text(stringResource(R.string.location_allow)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRationale = false }) {
+                    Text(stringResource(R.string.location_not_now))
+                }
+            },
+        )
+    }
+}
+
+private val LOCATION_PERMISSIONS = arrayOf(
+    Manifest.permission.ACCESS_FINE_LOCATION,
+    Manifest.permission.ACCESS_COARSE_LOCATION,
+)
+
+private fun hasLocationPermission(context: Context): Boolean =
+    LOCATION_PERMISSIONS.any {
+        ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
+    }
+
+/** Shows or hides the location dot (blue dot, accuracy circle and heading arrow). */
+@SuppressLint("MissingPermission")
+private fun updateLocationDot(map: MapLibreMap, visible: Boolean) {
+    val component = map.locationComponent
+    if (!component.isLocationComponentActivated) return
+    component.isLocationComponentEnabled = visible
+    if (visible) component.renderMode = RenderMode.COMPASS
 }
 
 /**
@@ -317,3 +453,27 @@ private fun rememberMapViewWithLifecycle(context: Context): MapView {
     }
     return mapView
 }
+
+/** Centre on my position and follow me. Filled (primary colour) while the map follows. */
+@Composable
+private fun LocationButton(following: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    SmallFloatingActionButton(
+        onClick = onClick,
+        modifier = modifier,
+        containerColor = if (following) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.primaryContainer,
+        contentColor = if (following) MaterialTheme.colorScheme.onPrimary
+        else MaterialTheme.colorScheme.onPrimaryContainer,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_my_location),
+            contentDescription = stringResource(
+                if (following) R.string.location_following else R.string.location_center,
+            ),
+        )
+    }
+}
+
+private const val CENTER_ANIMATION_MS = 750L
+private const val MIN_FOLLOW_ZOOM = 14.0
+private const val FOLLOW_ZOOM = 16.0
