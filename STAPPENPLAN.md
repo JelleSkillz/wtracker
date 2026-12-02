@@ -1,4 +1,4 @@
-# Stappenplan wandelapp (versie 1)
+# Stappenplan wtracker (versie 1)
 
 Dit stappenplan volg je fase per fase met Claude Code. De **wat** (scope, kleuren, OSM-selectie, statistieken) staat in `README.md`; dit document beschrijft het **hoe en in welke volgorde**.
 

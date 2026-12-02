@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Wandelapp</string>
+    <string name="app_name">wtracker</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_empty">No settings yet.</string>
+    <string name="action_back">Back</string>
+    <string name="action_open_settings">Open settings</string>
 </resources>

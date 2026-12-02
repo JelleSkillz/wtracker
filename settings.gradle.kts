@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "wandelapp"
+rootProject.name = "wtracker"
 include(":app")

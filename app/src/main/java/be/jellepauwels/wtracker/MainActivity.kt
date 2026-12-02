@@ -1,10 +1,10 @@
-package be.jelleskillz.wandelapp
+package be.jellepauwels.wtracker
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import be.jelleskillz.wandelapp.ui.theme.WandelTheme
+import be.jellepauwels.wtracker.ui.theme.WandelTheme
 import org.maplibre.android.MapLibre
 
 class MainActivity : ComponentActivity() {

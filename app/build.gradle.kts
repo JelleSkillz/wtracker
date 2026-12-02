@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "be.jelleskillz.wandelapp"
+    namespace = "be.jellepauwels.wtracker"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2
@@ -12,7 +12,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "be.jelleskillz.wandelapp"
+        applicationId = "be.jellepauwels.wtracker"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

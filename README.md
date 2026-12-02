@@ -1,4 +1,4 @@
-# Wandelapp
+# wtracker
 
 Een eenvoudige, offline wandelapp voor Android, voor eigen gebruik.
 De app toont een kaart met hoogtelijnen en GR-paden, je positie, en laat je wandelingen opnemen en GPX-routes volgen.
@@ -41,7 +41,7 @@ Een rustige kaartapp die alleen doet wat je bij het wandelen nodig hebt, volledi
 Ook later: waarschuwing als je van de gevolgde route afwijkt, kleuren instelbaar.
 
 **Keuzes die Play Store-publicatie open houden (geldt al vanaf versie 1)**
-- Unieke package-naam vanaf de start (`be.jelleskillz.wandelapp`); die kan later niet meer veranderen.
+- Unieke package-naam vanaf de start (`be.jellepauwels.wtracker`); die kan later niet meer veranderen.
 - Alleen kaartdata gebruiken die je mag verspreiden: Protomaps, Mapterhorn/Copernicus, eigen bewerkingen van OSM. **Geen** Organic Maps-`.mwm`-bestanden.
 - Geen `ACCESS_BACKGROUND_LOCATION`: opname via een foreground service die de gebruiker zelf start.
 - Geen tracking, analytics of advertenties: dat maakt het privacybeleid eenvoudig.
@@ -68,7 +68,7 @@ OSM België      ──► search.db         ─┘
 
 | Onderdeel | Keuze |
 |---|---|
-| Package-naam | `be.jelleskillz.wandelapp` |
+| Package-naam | `be.jellepauwels.wtracker` |
 | Taal / UI | Kotlin, Jetpack Compose |
 | Kaartweergave | MapLibre Native Android |
 | Kaartformaat | PMTiles (lokale bestanden) |
@@ -89,7 +89,7 @@ OSM België      ──► search.db         ─┘
 ## Projectstructuur
 
 ```
-wandelapp/
+wtracker/
 ├── README.md              dit document
 ├── CLAUDE.md              werkafspraken voor Claude Code
 ├── STAPPENPLAN.md         gedetailleerd stappenplan per fase
@@ -261,7 +261,7 @@ Xiaomi (HyperOS) sluit achtergrondprocessen agressief af. De opname moet daar te
 - GPS-interval instelbaar (bv. 1–5 s) om batterij en nauwkeurigheid af te wegen.
 
 **Op de telefoon (Xiaomi 15, HyperOS)**
-- Instellingen → Apps → Wandelapp:
+- Instellingen → Apps → wtracker:
   - Autostart: **aan**
   - Batterijbesparing: **Geen beperkingen**
   - "App-activiteit pauzeren als niet gebruikt": **uit**
@@ -365,8 +365,8 @@ In de app (bv. onder "Over"):
 - Hoogtedata: Copernicus DEM / Mapterhorn
 
 ## Status
-- [ ] Fase 0 – Voorbereiding
-- [ ] Fase 1 – Project opzetten
+- [x] Fase 0 – Voorbereiding
+- [x] Fase 1 – Project opzetten
 - [ ] Fase 2 – Offline basiskaart en kaartstijl
 - [ ] Fase 3 – Positie op de kaart
 - [ ] Fase 4 – Wandeling opnemen
