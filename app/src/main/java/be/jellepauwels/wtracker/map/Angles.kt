@@ -23,5 +23,5 @@ object Angles {
         return normalize(from + factor * d)
     }
 
-    private const val BIG_TURN_DEGREES = 90f
+    private const val BIG_TURN_DEGREES = 60f
 }

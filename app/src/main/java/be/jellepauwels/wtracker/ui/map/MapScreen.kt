@@ -12,11 +12,20 @@ import androidx.core.content.ContextCompat
 import android.os.Build
 import be.jellepauwels.wtracker.recording.RecordingService
 import be.jellepauwels.wtracker.recording.RecordingState
+import be.jellepauwels.wtracker.recording.InterruptedHike
+import be.jellepauwels.wtracker.recording.BatteryCheck
+import be.jellepauwels.wtracker.recording.Recording
+import be.jellepauwels.wtracker.export.GpxExport
+import be.jellepauwels.wtracker.ui.formatDistance
+import be.jellepauwels.wtracker.ui.formatDuration
+import be.jellepauwels.wtracker.data.Hike
+import android.text.format.DateUtils
 import be.jellepauwels.wtracker.location.CalmLocation
 import be.jellepauwels.wtracker.location.LocationTracker
 import be.jellepauwels.wtracker.map.HeadingCompassEngine
 import be.jellepauwels.wtracker.map.WalkingHeading
 import org.maplibre.android.location.LocationComponentActivationOptions
+import org.maplibre.android.location.LocationComponentOptions
 import org.maplibre.android.location.OnCameraTrackingChangedListener
 import org.maplibre.android.location.modes.CameraMode
 import org.maplibre.android.location.modes.RenderMode
@@ -47,6 +56,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.draw.rotate
 import kotlin.math.abs
@@ -80,6 +90,8 @@ import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
+import org.maplibre.android.style.sources.GeoJsonSource
+import be.jellepauwels.wtracker.recording.LatLon
 
 /** Initial camera: centre of Belgium. */
 private val START_POSITION = CameraPosition.Builder()
@@ -92,7 +104,7 @@ private val START_POSITION = CameraPosition.Builder()
  * The final controls and layout are still to be decided (README "Open punten").
  */
 @Composable
-fun MapScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
+fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val mapView = rememberMapViewWithLifecycle(context)
@@ -128,10 +140,27 @@ fun MapScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
     // Recording. The notification permission (Android 13+) is asked when starting;
     // recording also works without it, the notification is then just not visible.
     val recording by RecordingState.recording.collectAsState()
+    val track by RecordingState.track.collectAsState()
+    // The hike that was just stopped, for the "saved" dialog with GPX sharing.
+    var stopped by remember { mutableStateOf<Recording?>(null) }
+
+    // A hike that was still recording when the app stopped: offer to continue or save it.
+    var interrupted by remember { mutableStateOf<Hike?>(null) }
+    LaunchedEffect(Unit) { interrupted = InterruptedHike.find(context) }
+
+    // Counts style loads, so the track is drawn again on a new style.
+    var styleVersion by remember { mutableIntStateOf(0) }
     val notificationLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { RecordingService.start(context) }
+    // Warn once per app start when battery optimisation may stop the recording.
+    var batteryWarning by remember { mutableStateOf(false) }
+    var batteryWarned by remember { mutableStateOf(false) }
     val startRecording = {
+        if (!batteryWarned && !BatteryCheck.isUnrestricted(context)) {
+            batteryWarned = true
+            batteryWarning = true
+        }
         when {
             !hasLocation -> {
                 Toast.makeText(context, R.string.recording_needs_location, Toast.LENGTH_LONG).show()
@@ -218,6 +247,10 @@ fun MapScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
                     component.activateLocationComponent(
                         LocationComponentActivationOptions.builder(context, style)
                             .useDefaultLocationEngine(false)
+                            // We smooth the heading ourselves; MapLibre's extra animation only adds delay.
+                            .locationComponentOptions(
+                                LocationComponentOptions.builder(context).compassAnimationEnabled(false).build(),
+                            )
                             .build(),
                     )
                     component.setCompassEngine(compassEngine)
@@ -230,8 +263,14 @@ fun MapScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
                     })
                 }
                 updateLocationDot(map, hasLocation)
+                styleVersion++
             }
         }
+    }
+    // Recorded track in pink.
+    LaunchedEffect(track, styleVersion) {
+        val style = mapRef?.style?.takeIf { it.isFullyLoaded } ?: return@LaunchedEffect
+        style.getSourceAs<GeoJsonSource>(MapStyle.RECORDED_TRACK_SOURCE)?.setGeoJson(trackGeoJson(track))
     }
     LaunchedEffect(hasLocation, mapRef) { mapRef?.let { updateLocationDot(it, hasLocation) } }
 
@@ -329,7 +368,10 @@ fun MapScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
         RecordingControls(
             recording = recording,
             onStart = startRecording,
-            onStop = { RecordingService.stop(context) },
+            onStop = {
+                recording?.let { stopped = it.copy(runningSince = null, elapsedBeforeMs = it.elapsedMs()) }
+                RecordingService.stop(context)
+            },
             onPauseResume = {
                 if (recording?.paused == true) RecordingService.resume(context) else RecordingService.pause(context)
             },
@@ -426,7 +468,78 @@ fun MapScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
         }
     }
 
-    if (showRationale && !hasLocation) {
+    if (batteryWarning && recording != null) {
+        AlertDialog(
+            onDismissRequest = { batteryWarning = false },
+            title = { Text(stringResource(R.string.battery_warning_title)) },
+            text = { Text(stringResource(R.string.battery_warning_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    batteryWarning = false
+                    onOpenRecordingHelp()
+                }) { Text(stringResource(R.string.battery_warning_fix)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { batteryWarning = false }) { Text(stringResource(R.string.action_later)) }
+            },
+        )
+    }
+
+    stopped?.let { hike ->
+        AlertDialog(
+            onDismissRequest = { stopped = null },
+            title = { Text(stringResource(R.string.stopped_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.stopped_text,
+                        formatDistance(context, hike.distanceM),
+                        formatDuration(hike.elapsedMs()),
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { stopped = null }) { Text(stringResource(R.string.action_ok)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    stopped = null
+                    scope.launch { GpxExport.share(context, hike.hikeId) }
+                }) { Text(stringResource(R.string.gpx_share)) }
+            },
+        )
+    }
+
+    interrupted?.let { hike ->
+        val started = DateUtils.formatDateTime(
+            context, hike.startTime,
+            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_WEEKDAY,
+        )
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text(stringResource(R.string.interrupted_title)) },
+            text = { Text(stringResource(R.string.interrupted_text, started)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    interrupted = null
+                    if (hasLocation) {
+                        RecordingService.continueHike(context, hike.id)
+                    } else {
+                        Toast.makeText(context, R.string.recording_needs_location, Toast.LENGTH_LONG).show()
+                        scope.launch { InterruptedHike.finish(context, hike) }
+                    }
+                }) { Text(stringResource(R.string.recording_continue)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    interrupted = null
+                    scope.launch { InterruptedHike.finish(context, hike) }
+                }) { Text(stringResource(R.string.interrupted_save)) }
+            },
+        )
+    }
+
+    if (showRationale && !hasLocation && interrupted == null) {
         AlertDialog(
             onDismissRequest = { showRationale = false },
             title = { Text(stringResource(R.string.location_rationale_title)) },
@@ -589,3 +702,11 @@ private const val ORIENTATION_ANIMATION_MS = 300L
 
 /** Top padding as part of the map height: 0.4 puts my position 20 % below the middle. */
 private const val AHEAD_FRACTION = 0.4
+
+/** The recorded track as GeoJSON: one MultiLineString, one line per segment. */
+private fun trackGeoJson(segments: List<List<LatLon>>): String {
+    val lines = segments.filter { it.size >= 2 }.joinToString(",") { segment ->
+        segment.joinToString(",", "[", "]") { "[${it.lon},${it.lat}]" }
+    }
+    return """{"type":"Feature","properties":{},"geometry":{"type":"MultiLineString","coordinates":[$lines]}}"""
+}

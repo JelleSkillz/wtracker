@@ -23,6 +23,9 @@ interface HikeDao {
     @Insert
     suspend fun insertPoint(point: TrackPoint): Long
 
+    @Query("SELECT MAX(time) FROM track_points WHERE hikeId = :hikeId")
+    suspend fun lastPointTime(hikeId: Long): Long?
+
     @Query("SELECT * FROM track_points WHERE hikeId = :hikeId ORDER BY time")
     suspend fun points(hikeId: Long): List<TrackPoint>
 }

@@ -65,7 +65,7 @@ class CompassHeading(context: Context, private val onHeading: (Float) -> Unit) :
         /** 0..1 per sensor event: lower = calmer but slower to follow. */
         const val SMOOTHING = 0.18f
 
-        /** Used for big turns (90° or more), so the arrow follows quickly when you turn around. */
-        const val SMOOTHING_BIG_TURN = 0.5f
+        /** Used for big turns (60° or more), so the arrow follows quickly when you turn around. */
+        const val SMOOTHING_BIG_TURN = 0.8f
     }
 }

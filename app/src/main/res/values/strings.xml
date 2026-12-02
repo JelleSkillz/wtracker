@@ -42,4 +42,25 @@
     <string name="recording_resume">Resume</string>
     <string name="recording_paused_title">Recording paused</string>
     <string name="recording_paused_text">%1$s · %2$s</string>
+    <string name="interrupted_title">Interrupted hike</string>
+    <string name="interrupted_text">The recording of %1$s was interrupted, for example because the phone closed the app. Do you want to keep recording or save the hike as it is?</string>
+    <string name="interrupted_save">Save</string>
+    <string name="gpx_share">Share hike as GPX</string>
+    <string name="stopped_title">Hike saved</string>
+    <string name="stopped_text">%1$s in %2$s.</string>
+    <string name="action_ok">OK</string>
+    <string name="help_title">Recording stops by itself?</string>
+    <string name="help_battery_ok">✓ Android does not limit wtracker to save battery.</string>
+    <string name="help_battery_limited">Note: Android limits wtracker to save battery. A recording may stop when the screen is off. Follow the steps below.</string>
+    <string name="help_intro">Xiaomi phones (HyperOS) quickly close apps in the background. Set these settings once and recording keeps running with the screen off.</string>
+    <string name="help_steps">In the app settings of wtracker (button below):\n\n1. Autostart: on\n2. Battery saver: No restrictions\n3. Pause app activity if unused: off</string>
+    <string name="help_open_settings">Open app settings</string>
+    <string name="help_recents">Also lock wtracker in the recent apps overview: long press wtracker and tap the lock. Do not swipe the app away while recording.</string>
+    <string name="help_after_update">After every HyperOS update: check these settings again, an update can reset them.</string>
+    <string name="help_more_info">More on dontkillmyapp.com</string>
+    <string name="action_open_recording_help">Recording stops by itself?</string>
+    <string name="battery_warning_title">Recording may stop</string>
+    <string name="battery_warning_text">Android limits wtracker to save battery. A recording may stop when the screen is off.</string>
+    <string name="battery_warning_fix">How to fix?</string>
+    <string name="action_later">Later</string>
 </resources>

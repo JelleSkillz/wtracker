@@ -24,4 +24,24 @@ data class Recording(
 object RecordingState {
     internal val mutable = MutableStateFlow<Recording?>(null)
     val recording: StateFlow<Recording?> = mutable
+
+    /** Counted points of the running recording, one list per segment (split at pauses). */
+    internal val mutableTrack = MutableStateFlow<List<List<LatLon>>>(emptyList())
+    val track: StateFlow<List<List<LatLon>>> = mutableTrack
+
+    internal fun addPoint(point: LatLon) {
+        val segments = mutableTrack.value
+        mutableTrack.value = if (segments.isEmpty()) listOf(listOf(point))
+        else segments.dropLast(1) + listOf(segments.last() + point)
+    }
+
+    /** After a pause the line continues as a new segment. */
+    internal fun newSegment() {
+        if (mutableTrack.value.lastOrNull()?.isNotEmpty() == true) {
+            mutableTrack.value = mutableTrack.value + listOf(emptyList())
+        }
+    }
 }
+
+/** A point of the track drawn on the map. */
+data class LatLon(val lat: Double, val lon: Double)

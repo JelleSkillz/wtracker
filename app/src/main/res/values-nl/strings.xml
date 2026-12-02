@@ -38,4 +38,25 @@
     <string name="recording_resume">Hervat</string>
     <string name="recording_paused_title">Opname gepauzeerd</string>
     <string name="recording_paused_text">%1$s · %2$s</string>
+    <string name="interrupted_title">Onderbroken wandeling</string>
+    <string name="interrupted_text">De opname van %1$s is onderbroken, bijvoorbeeld omdat de telefoon de app heeft afgesloten. Wil je verder opnemen of de wandeling bewaren zoals ze is?</string>
+    <string name="interrupted_save">Bewaren</string>
+    <string name="gpx_share">Wandeling delen als GPX</string>
+    <string name="stopped_title">Wandeling bewaard</string>
+    <string name="stopped_text">%1$s in %2$s.</string>
+    <string name="action_ok">OK</string>
+    <string name="help_title">Opname stopt vanzelf?</string>
+    <string name="help_battery_ok">✓ Android beperkt wtracker niet om batterij te sparen.</string>
+    <string name="help_battery_limited">Let op: Android beperkt wtracker om batterij te sparen. Daardoor kan een opname stoppen als het scherm uit staat. Volg de stappen hieronder.</string>
+    <string name="help_intro">Xiaomi-telefoons (HyperOS) sluiten apps op de achtergrond snel af. Zet deze instellingen één keer goed, dan blijft de opname lopen met het scherm uit.</string>
+    <string name="help_steps">In de app-instellingen van wtracker (knop hieronder):\n\n1. Autostart: aan\n2. Batterijbesparing: Geen beperkingen\n3. App-activiteit pauzeren als niet gebruikt: uit</string>
+    <string name="help_open_settings">App-instellingen openen</string>
+    <string name="help_recents">Vergrendel wtracker ook in het overzicht van recente apps: lang drukken op wtracker en op het slotje tikken. Veeg de app niet weg tijdens een opname.</string>
+    <string name="help_after_update">Na elke HyperOS-update: kijk deze instellingen opnieuw na, een update kan ze terugzetten.</string>
+    <string name="help_more_info">Meer uitleg op dontkillmyapp.com</string>
+    <string name="action_open_recording_help">Opname stopt vanzelf?</string>
+    <string name="battery_warning_title">Opname kan stoppen</string>
+    <string name="battery_warning_text">Android beperkt wtracker om batterij te sparen. Daardoor kan de opname stoppen als het scherm uit staat.</string>
+    <string name="battery_warning_fix">Hoe oplossen?</string>
+    <string name="action_later">Later</string>
 </resources>

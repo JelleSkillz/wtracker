@@ -70,7 +70,7 @@ class WalkingHeading(private val onHeading: (Float) -> Unit) {
         const val GPS_TIMEOUT_MS = 3000L
         /** Per compass event (about 15 per second). */
         const val EASING = 0.12f
-        const val EASING_BIG_TURN = 0.4f
+        const val EASING_BIG_TURN = 0.6f
         const val SNAP_DEGREES = 2f
         const val DEAD_BAND_DEGREES = 1f
     }
