@@ -1,5 +1,7 @@
 package be.jellepauwels.wtracker.ui.map
 
+import androidx.compose.runtime.collectAsState
+import be.jellepauwels.wtracker.recording.RecordingState
 import kotlin.math.roundToInt
 import android.os.SystemClock
 import androidx.compose.foundation.clickable
@@ -102,6 +104,8 @@ fun RecordingControls(
                     StatCell(stringResource(R.string.stat_speed), formatSpeed(context, stats.currentKmh), Modifier.weight(1f))
                 }
                 if (expanded) {
+                    val profile by RecordingState.profile.collectAsState()
+                    ElevationProfile(profile, Modifier.padding(vertical = 4.dp))
                     Row {
                         StatCell(stringResource(R.string.stat_moving_time), formatDuration(stats.movingMs), Modifier.weight(1f), small = true)
                         StatCell(

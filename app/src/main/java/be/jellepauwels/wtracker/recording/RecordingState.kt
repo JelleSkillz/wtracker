@@ -2,6 +2,7 @@ package be.jellepauwels.wtracker.recording
 
 import android.os.SystemClock
 import be.jellepauwels.wtracker.stats.HikeStats
+import be.jellepauwels.wtracker.stats.ProfilePoint
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -32,6 +33,10 @@ object RecordingState {
     /** Counted points of the running recording, one list per segment (split at pauses). */
     internal val mutableTrack = MutableStateFlow<List<List<LatLon>>>(emptyList())
     val track: StateFlow<List<List<LatLon>>> = mutableTrack
+
+    /** Smoothed elevation profile of the running recording (distance, height). */
+    internal val mutableProfile = MutableStateFlow<List<ProfilePoint>>(emptyList())
+    val profile: StateFlow<List<ProfilePoint>> = mutableProfile
 
     internal fun addPoint(point: LatLon) {
         val segments = mutableTrack.value

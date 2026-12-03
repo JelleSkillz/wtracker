@@ -31,6 +31,8 @@ import be.jellepauwels.wtracker.settings.BodySettings
 import be.jellepauwels.wtracker.stats.Run
 import be.jellepauwels.wtracker.stats.RunEnd
 import be.jellepauwels.wtracker.stats.StatsCalculator
+import be.jellepauwels.wtracker.stats.ElevationCalculator
+import be.jellepauwels.wtracker.stats.HikeStats
 import be.jellepauwels.wtracker.stats.StatsPoint
 import be.jellepauwels.wtracker.trackfilter.Flag
 import be.jellepauwels.wtracker.trackfilter.FilterEvent
@@ -110,6 +112,7 @@ class RecordingService : Service() {
             launch(Dispatchers.Main) {
                 runs += Run(now)
                 RecordingState.mutableTrack.value = emptyList()
+                RecordingState.mutableProfile.value = emptyList()
                 RecordingState.mutable.value = Recording(hikeId = id)
                 requestLocation()
             }
@@ -123,6 +126,7 @@ class RecordingService : Service() {
         val recording = RecordingState.recording.value
         RecordingState.mutable.value = null
         RecordingState.mutableTrack.value = emptyList()
+        RecordingState.mutableProfile.value = emptyList()
         scope.launch {
             writeLock.withLock {
                 recording?.let { r ->
@@ -183,7 +187,7 @@ class RecordingService : Service() {
                     hikeId = hikeId,
                     distanceM = statsPoints.sumOf { it.distanceM },
                     elapsedBeforeMs = elapsed,
-                    stats = StatsCalculator.compute(runs, statsPoints, now, BodySettings.body(this@RecordingService)),
+                    stats = computeStats(now),
                 )
                 setHikeState(hikeId, HikeState.Recording)
                 requestLocation()
@@ -301,10 +305,16 @@ class RecordingService : Service() {
         val now = System.currentTimeMillis()
         updated = updated.copy(
             distanceM = statsPoints.sumOf { it.distanceM },
-            stats = StatsCalculator.compute(runs, statsPoints, now, BodySettings.body(this@RecordingService)),
+            stats = computeStats(now),
         )
         RecordingState.mutable.value = updated
         notificationManager.notify(NOTIFICATION_ID, buildNotification(updated))
+    }
+
+    /** Statistics and elevation profile of everything recorded so far. */
+    private fun computeStats(now: Long): HikeStats {
+        RecordingState.mutableProfile.value = ElevationCalculator.profile(runs, statsPoints)
+        return StatsCalculator.compute(runs, statsPoints, now, BodySettings.body(this))
     }
 
     /** Statistics and drawn track for one filtered point. */
