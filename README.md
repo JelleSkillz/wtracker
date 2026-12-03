@@ -381,7 +381,7 @@ In de app (bv. onder "Over"):
 - [x] Fase 5 – GPS-filters en wandelstatistieken (live)
 - [x] Fase 6 – Reliëf, hoogtelijnen en hoogtedata
 - [ ] Fase 7 – Hoogtemeters, hoogteprofiel en calorieën
-- [ ] Fase 8 – Tochtenoverzicht en samenvatting
+- [x] Fase 8 – Tochtenoverzicht en samenvatting
 - [ ] Fase 9 – GR-paden
 - [ ] Fase 10 – GPX importeren en volgen
 - [ ] Fase 11 – Zoeken
