@@ -99,7 +99,7 @@ object HikeImage {
         items.forEachIndexed { i, (name, text) ->
             val x = left + i * col
             c.drawText(text, x, y, value)
-            c.drawText(ellipsize(name, label, col - 8), x, y + label.textSize * 1.4f, label)
+            c.drawText(ellipsize(name, label, col - label.textSize * 1.2f), x, y + label.textSize * 1.4f, label)
         }
     }
 

@@ -100,7 +100,7 @@ fun HikeSummaryScreen(hikeId: Long, onBack: () -> Unit) {
         if (hike?.endTime != null) summary = HikeRepository.summary(context, hikeId)
     }
 
-    val title = hike?.let { it.name ?: hikeDate(context, it.startTime) } ?: ""
+    val title = hike?.let { hikeTitle(context, it) } ?: ""
     Scaffold(
         modifier = Modifier.pointerInput(Unit) {},
         topBar = {

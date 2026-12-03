@@ -119,17 +119,20 @@ private fun YearCard(year: Int, hikes: List<Hike>) {
         Column(Modifier.padding(16.dp)) {
             Text(year.toString(), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                Total(pluralStringResource(R.plurals.hikes_count, hikes.size, hikes.size), Modifier.weight(1f))
-                Total(formatDistance(context, hikes.sumOf { it.distanceM ?: 0.0 }), Modifier.weight(1f))
-                Total("↑ ${hikes.sumOf { it.ascentM ?: 0.0 }.roundToInt()} m", Modifier.weight(1f))
+                Total(hikes.size.toString(), stringResource(R.string.hikes_label), Modifier.weight(1f))
+                Total(formatDistance(context, hikes.sumOf { it.distanceM ?: 0.0 }), stringResource(R.string.stat_distance), Modifier.weight(1f))
+                Total("${hikes.sumOf { it.ascentM ?: 0.0 }.roundToInt()} m", stringResource(R.string.stat_ascent), Modifier.weight(1f))
             }
         }
     }
 }
 
 @Composable
-private fun Total(text: String, modifier: Modifier) {
-    Text(text, modifier, style = MaterialTheme.typography.titleMedium, color = TrackColors.recorded, fontWeight = FontWeight.SemiBold)
+private fun Total(value: String, label: String, modifier: Modifier) {
+    Column(modifier) {
+        Text(value, style = MaterialTheme.typography.titleLarge, color = TrackColors.recorded, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+    }
 }
 
 /** One hike: a date badge on the left, name and numbers on the right. */
@@ -152,7 +155,7 @@ private fun HikeCard(hike: Hike, onClick: () -> Unit) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    hike.name ?: context.getString(R.string.hikes_default_name, timeOfDay(context, hike.startTime)),
+                    hikeTitle(context, hike),
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -168,11 +171,14 @@ private fun HikeCard(hike: Hike, onClick: () -> Unit) {
 }
 
 private fun weekday(context: Context, time: Long): String =
-    DateUtils.formatDateTime(context, time, DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_WEEKDAY or DateUtils.FORMAT_NO_MONTH_DAY)
-        .let { if (it.length > 3) it.take(3) else it }
+    java.text.SimpleDateFormat("EEE", java.util.Locale.getDefault()).format(java.util.Date(time)).trimEnd('.')
 
 private fun timeOfDay(context: Context, time: Long): String =
     DateUtils.formatDateTime(context, time, DateUtils.FORMAT_SHOW_TIME)
+
+/** The name Jelle gave the hike, else "Wandeling om 14:27". */
+fun hikeTitle(context: Context, hike: Hike): String =
+    hike.name ?: context.getString(R.string.hikes_default_name, timeOfDay(context, hike.startTime))
 
 /** "wo 3 dec. 2026, 14:05" in the phone's language. */
 fun hikeDate(context: Context, time: Long): String = DateUtils.formatDateTime(

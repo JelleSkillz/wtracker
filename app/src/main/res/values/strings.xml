@@ -123,4 +123,5 @@
         <item quantity="one">%d hike</item>
         <item quantity="other">%d hikes</item>
     </plurals>
+    <string name="hikes_label">hikes</string>
 </resources>

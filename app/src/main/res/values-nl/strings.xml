@@ -119,4 +119,5 @@
         <item quantity="one">%d wandeling</item>
         <item quantity="other">%d wandelingen</item>
     </plurals>
+    <string name="hikes_label">wandelingen</string>
 </resources>
