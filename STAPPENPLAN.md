@@ -312,12 +312,14 @@ Zie "Wandelstatistieken" in de README voor de rekenwijze.
 **Taken (data-pipeline)**
 - `04_gr_routes.sh`: Geofabrik-extract België downloaden → `osmium tags-filter` op `route=hiking` met `network=iwn/nwn/rwn` → GeoJSON → `tippecanoe` → `output/gr.pmtiles`.
 - Wandelknooppunten: alleen de knooppuntnummers meenemen (zie OSM-selectie).
+- MTB-paden uit dezelfde data (`route=mtb`, `mtb:scale`, paden alleen voor fietsers/MTB) → `output/mtb.pmtiles` (zie OSM-selectie).
 
 **Taken (app)**
 - GR-laag als dunne rood-witte gestreepte lijn, met routenummer (bv. "GR 5") als label.
 - Knooppuntnummers tonen vanaf een bepaald zoomniveau.
 - Tikken op een GR-pad toont naam en nummer.
 - GR-laag en knooppunten aan/uit in het lagenmenu.
+- MTB-laag in een eigen, iets andere kleur; standaard uit, aan te zetten in de instellingen of het lagenmenu.
 
 **Opdracht voor Claude Code**
 > Fase 9. Maak `04_gr_routes.sh` volgens de README (GR- en streek-GR-paden van België uit OSM, plus knooppuntnummers). Toon de laag als dunne rood-witte gestreepte lijn met routenummer, tik voor details, en aan/uit in het lagenmenu. Toon eerst het plan.

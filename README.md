@@ -302,6 +302,7 @@ OpenStreetMap bevat veel meer dan een wandelaar nodig heeft. De kaart toont alle
 | GR- en streek-GR-paden | Behouden | Eigen laag (zie fase 9). |
 | Wandelknooppunten | Vereenvoudigen | Alleen de knooppuntnummers, geen verbindingen als aparte laag. |
 | Fietsroutes en fietsknooppunten | Weglaten | |
+| MTB-paden en MTB-routes | Eigen laag, standaard uit | Paden die bedoeld zijn voor mountainbikes (`route=mtb`, `mtb:scale`, `bicycle=designated` zonder `foot=designated`, of `foot=no`) in een eigen, iets andere kleur. Aan/uit te zetten in instellingen of lagenmenu. Doel: in het bos zien dat een pad eigenlijk voor MTB is, zodat je een ander pad kan nemen. Gemaakt in fase 9 samen met de GR-paden (zelfde Geofabrik-data). |
 | Horeca (cafés, restaurants) | Weglaten | |
 | Winkels | Weglaten | |
 | Overnachtingen (hotels, B&B's, campings) | Weglaten | |
