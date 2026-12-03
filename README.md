@@ -370,7 +370,7 @@ In de app (bv. onder "Over"):
 - [x] Fase 1 – Project opzetten
 - [x] Fase 2 – Offline basiskaart en kaartstijl
 - [x] Fase 3 – Positie op de kaart
-- [ ] Fase 4 – Wandeling opnemen
+- [x] Fase 4 – Wandeling opnemen
 - [ ] Fase 5 – GPS-filters en wandelstatistieken (live)
 - [ ] Fase 6 – Reliëf, hoogtelijnen en hoogtedata
 - [ ] Fase 7 – Hoogtemeters, hoogteprofiel en calorieën
