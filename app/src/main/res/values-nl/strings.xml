@@ -5,11 +5,11 @@
     <string name="settings_empty">Nog geen instellingen.</string>
     <string name="action_back">Terug</string>
     <string name="action_open_settings">Instellingen openen</string>
-    <string name="action_import_maps">Kaartbestanden importeren</string>
+    <string name="action_import_maps">Kaart of GPX importeren</string>
     <string name="import_busy">Kaartbestand importeren…</string>
     <string name="import_progress">Kaartbestand importeren… %1$d%%</string>
     <string name="import_done">Kaart geïmporteerd: %1$s</string>
-    <string name="import_not_pmtiles">Dit is geen kaartbestand (.pmtiles).</string>
+    <string name="import_not_pmtiles">Dit is geen kaartbestand (.pmtiles) of GPX-bestand (.gpx).</string>
     <string name="import_no_space">Niet genoeg vrije opslag op de telefoon.</string>
     <string name="import_failed">Importeren mislukt: %1$s</string>
     <string name="map_empty_hint">Nog geen kaart. Importeer een kaartbestand (.pmtiles) met de knop linksboven.</string>
@@ -129,4 +129,17 @@
     <string name="route_iwn">Internationale wandelroute</string>
     <string name="route_nwn">Nationale wandelroute (GR, LAW)</string>
     <string name="route_rwn">Regionale wandelroute (streek-GR)</string>
+    <string name="route_hide">Route verbergen</string>
+    <string name="route_summary">%1$s · ↑ %2$d m · ± %3$s</string>
+    <string name="route_progress">Gedaan %1$s · Nog %2$s</string>
+    <string name="route_off">Naast de route (%1$s ervan)</string>
+    <string name="route_imported">Route geïmporteerd: %1$s</string>
+    <string name="route_not_gpx">Dit GPX-bestand bevat geen track of route.</string>
+    <string name="tab_hikes">Wandelingen</string>
+    <string name="tab_routes">Routes</string>
+    <string name="routes_empty">Nog geen routes. Importeer een GPX-bestand met de knop linksboven op de kaart, of open er een vanuit een andere app.</string>
+    <string name="route_show">Tonen op de kaart</string>
+    <string name="route_on_map">Op de kaart</string>
+    <string name="route_delete_title">Route verwijderen?</string>
+    <string name="action_more">Meer</string>
 </resources>

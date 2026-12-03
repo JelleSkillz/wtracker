@@ -5,11 +5,11 @@
     <string name="settings_empty">No settings yet.</string>
     <string name="action_back">Back</string>
     <string name="action_open_settings">Open settings</string>
-    <string name="action_import_maps">Import map files</string>
+    <string name="action_import_maps">Import a map or GPX file</string>
     <string name="import_busy">Importing map file…</string>
     <string name="import_progress">Importing map file… %1$d%%</string>
     <string name="import_done">Map imported: %1$s</string>
-    <string name="import_not_pmtiles">This is not a map file (.pmtiles).</string>
+    <string name="import_not_pmtiles">This is not a map file (.pmtiles) or GPX file (.gpx).</string>
     <string name="import_no_space">Not enough free storage on the phone.</string>
     <string name="import_failed">Import failed: %1$s</string>
     <string name="map_empty_hint">No map yet. Import a map file (.pmtiles) with the button at the top left.</string>
@@ -133,4 +133,17 @@
     <string name="route_iwn">International hiking route</string>
     <string name="route_nwn">National hiking route (GR, LAW)</string>
     <string name="route_rwn">Regional hiking route (streek-GR)</string>
+    <string name="route_hide">Hide route</string>
+    <string name="route_summary">%1$s · ↑ %2$d m · ± %3$s</string>
+    <string name="route_progress">Done %1$s · To go %2$s</string>
+    <string name="route_off">Off the route (%1$s away)</string>
+    <string name="route_imported">Route imported: %1$s</string>
+    <string name="route_not_gpx">This GPX file contains no track or route.</string>
+    <string name="tab_hikes">Hikes</string>
+    <string name="tab_routes">Routes</string>
+    <string name="routes_empty">No routes yet. Import a GPX file with the button at the top left of the map, or open one from another app.</string>
+    <string name="route_show">Show on map</string>
+    <string name="route_on_map">On the map</string>
+    <string name="route_delete_title">Delete route?</string>
+    <string name="action_more">More</string>
 </resources>

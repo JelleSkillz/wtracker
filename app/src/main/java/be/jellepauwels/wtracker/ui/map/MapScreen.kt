@@ -82,6 +82,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import be.jellepauwels.wtracker.R
+import org.maplibre.android.geometry.LatLngBounds
+import be.jellepauwels.wtracker.map.MapColors
+import be.jellepauwels.wtracker.route.IncomingGpx
+import be.jellepauwels.wtracker.route.RoutePoint
+import be.jellepauwels.wtracker.route.LoadedRoute
+import be.jellepauwels.wtracker.route.RouteMath
+import be.jellepauwels.wtracker.route.RouteRepository
+import be.jellepauwels.wtracker.route.ShownRoute
 import android.graphics.RectF
 import be.jellepauwels.wtracker.map.CompassHeading
 import be.jellepauwels.wtracker.map.MapFiles
@@ -132,6 +140,10 @@ fun MapScreen(
     var mapFiles by remember { mutableStateOf(MapFiles.imported(context)) }
     var layers by remember { mutableStateOf(MapLayersStore.load(context)) }
     var showLayers by remember { mutableStateOf(false) }
+    // The imported route on the map (phase 10) and where I am on it.
+    val shownRoute by ShownRoute.route.collectAsState()
+    val routeFitRequests by ShownRoute.fitRequests.collectAsState()
+    val incomingGpx by IncomingGpx.uri.collectAsState()
     // Hiking routes under the finger after a tap on the map (null = nothing shown).
     var tappedRoutes by remember { mutableStateOf<List<RouteInfo>?>(null) }
     // null = no import running; -1 = running, size unknown; 0..1 = progress
@@ -343,6 +355,29 @@ fun MapScreen(
         val style = mapRef?.style?.takeIf { it.isFullyLoaded } ?: return@LaunchedEffect
         layers.applyTo(style)
     }
+    // Imported route in dark blue, with start and end points.
+    LaunchedEffect(Unit) { ShownRoute.restore(context) }
+    LaunchedEffect(shownRoute, styleVersion) {
+        val style = mapRef?.style?.takeIf { it.isFullyLoaded } ?: return@LaunchedEffect
+        style.getSourceAs<GeoJsonSource>(MapStyle.IMPORTED_ROUTE_SOURCE)?.setGeoJson(routeGeoJson(shownRoute))
+    }
+    // After choosing a route: show all of it.
+    LaunchedEffect(routeFitRequests, mapRef) {
+        val map = mapRef ?: return@LaunchedEffect
+        val points = shownRoute?.points ?: return@LaunchedEffect
+        if (routeFitRequests == 0 || points.size < 2) return@LaunchedEffect
+        following = false
+        if (map.locationComponent.isLocationComponentActivated) map.locationComponent.cameraMode = CameraMode.NONE
+        val bounds = LatLngBounds.Builder().includes(points.map { LatLng(it.lat, it.lon) }).build()
+        val pad = (64 * context.resources.displayMetrics.density).toInt()
+        map.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, pad, pad * 3, pad, pad * 3), 800)
+    }
+    // A GPX file opened from another app ("Openen met" / share).
+    LaunchedEffect(incomingGpx) {
+        val uri = incomingGpx ?: return@LaunchedEffect
+        IncomingGpx.consume()
+        importGpx(context, uri)
+    }
     // Recorded track in pink.
     LaunchedEffect(track, styleVersion) {
         val style = mapRef?.style?.takeIf { it.isFullyLoaded } ?: return@LaunchedEffect
@@ -368,6 +403,10 @@ fun MapScreen(
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
+        if (RouteRepository.isGpxName(RouteRepository.displayName(context, uri))) {
+            scope.launch { importGpx(context, uri) }
+            return@rememberLauncherForActivityResult
+        }
         importProgress = -1f
         scope.launch {
             val result = MapFiles.import(context, uri) { p -> importProgress = p }
@@ -459,6 +498,22 @@ fun MapScreen(
             }
         }
 
+
+        shownRoute?.let { route ->
+            val location = lastLocation
+            val progress = remember(route, location) {
+                location?.let { RouteMath.progress(route.points, it.latitude, it.longitude) }
+            }
+            RouteBar(
+                route = route,
+                progress = progress,
+                onHide = { ShownRoute.hide(context) },
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .safeDrawingPadding()
+                    .padding(start = 68.dp, end = 68.dp, top = 12.dp),
+            )
+        }
 
         tappedRoutes?.let { routes ->
             RouteCard(
@@ -830,6 +885,32 @@ private const val ORIENTATION_ANIMATION_MS = 300L
 
 /** Top padding as part of the map height: 0.4 puts my position 20 % below the middle. */
 private const val AHEAD_FRACTION = 0.4
+
+/** Imports a GPX file, shows it on the map and says how it went. */
+private suspend fun importGpx(context: Context, uri: Uri) {
+    val message = when (val result = RouteRepository.import(context, uri)) {
+        is RouteRepository.ImportResult.Success -> {
+            ShownRoute.show(context, result.id)
+            context.getString(R.string.route_imported, result.name)
+        }
+        RouteRepository.ImportResult.NotGpx -> context.getString(R.string.route_not_gpx)
+        is RouteRepository.ImportResult.Failed ->
+            context.getString(R.string.import_failed, result.error.localizedMessage ?: "")
+    }
+    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+}
+
+/** The shown route as GeoJSON: the line plus a start (green) and end (red) point. */
+private fun routeGeoJson(route: LoadedRoute?): String {
+    val points = route?.points.orEmpty()
+    if (points.size < 2) return """{"type":"FeatureCollection","features":[]}"""
+    val line = points.joinToString(",", "[", "]") { "[${it.lon},${it.lat}]" }
+    fun point(p: RoutePoint, color: String) =
+        """{"type":"Feature","properties":{"color":"$color"},"geometry":{"type":"Point","coordinates":[${p.lon},${p.lat}]}}"""
+    return """{"type":"FeatureCollection","features":[""" +
+        """{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":$line}},""" +
+        point(points.first(), MapColors.START) + "," + point(points.last(), MapColors.END) + "]}"
+}
 
 /** The recorded track as GeoJSON: one MultiLineString, one line per segment. */
 internal fun trackGeoJson(segments: List<List<LatLon>>): String {

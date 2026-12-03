@@ -52,6 +52,7 @@ object MapStyle {
         addHillshade(sources, result, files.terrains)
         addContours(sources, result, files.contours)
         addRoutes(sources, result, files.routes)
+        addImportedRoute(sources, result)
         addRecordedTrack(sources, result)
         template.put("layers", result)
         return template.toString()
@@ -254,6 +255,37 @@ object MapStyle {
         }
     }
 
+    /**
+     * The imported route (dark blue, no outline) with start and end points, below the
+     * recorded track so pink lies on top of blue. Filled in at runtime, see [IMPORTED_ROUTE_SOURCE].
+     */
+    private fun addImportedRoute(sources: JSONObject, layers: JSONArray) {
+        sources.put(
+            IMPORTED_ROUTE_SOURCE,
+            JSONObject().put("type", "geojson")
+                .put("data", JSONObject().put("type", "FeatureCollection").put("features", JSONArray())),
+        )
+        val line = JSONObject()
+            .put("id", "$IMPORTED_ROUTE_SOURCE-line")
+            .put("type", "line")
+            .put("source", IMPORTED_ROUTE_SOURCE)
+            .put("filter", JSONArray("""["==", ["geometry-type"], "LineString"]"""))
+            .put("layout", JSONObject().put("line-cap", "round").put("line-join", "round"))
+            .put("paint", JSONObject().put("line-color", MapColors.IMPORTED_ROUTE).put("line-width", 5))
+        val ends = JSONObject()
+            .put("id", "$IMPORTED_ROUTE_SOURCE-ends")
+            .put("type", "circle")
+            .put("source", IMPORTED_ROUTE_SOURCE)
+            .put("filter", JSONArray("""["==", ["geometry-type"], "Point"]"""))
+            .put("paint", JSONObject()
+                .put("circle-radius", 7)
+                .put("circle-color", JSONArray("""["get", "color"]"""))
+                .put("circle-stroke-color", "#FFFFFF")
+                .put("circle-stroke-width", 2))
+        insert(layers, firstSymbolIndex(layers), line)
+        insert(layers, firstSymbolIndex(layers), ends)
+    }
+
     /** Index of the first layer whose id starts with [prefix], or the end of the list. */
     private fun indexOf(layers: JSONArray, prefix: String): Int {
         for (i in 0 until layers.length()) {
@@ -275,6 +307,7 @@ object MapStyle {
     }
 
     const val RECORDED_TRACK_SOURCE = "recorded-track"
+    const val IMPORTED_ROUTE_SOURCE = "imported-route"
 
     /** Icon for heritage (castles, forts, ruins, monuments), used by the layer "poi-heritage". */
     const val HERITAGE_ICON = "heritage"

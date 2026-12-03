@@ -60,6 +60,7 @@ fun WandelApp() {
                     summaryFromList = true
                     screen = Screen.HikeSummary
                 },
+                onShowRoute = { screen = Screen.Map },
             )
         }
         Screen.HikeSummary -> {

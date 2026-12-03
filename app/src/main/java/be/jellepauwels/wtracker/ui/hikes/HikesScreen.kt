@@ -3,6 +3,11 @@ package be.jellepauwels.wtracker.ui.hikes
 import android.content.Context
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Tab
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -53,9 +58,10 @@ import kotlin.math.roundToInt
 /** List of recorded hikes, newest first, grouped per month with totals per month and year. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HikesScreen(onBack: () -> Unit, onOpenHike: (Long) -> Unit) {
+fun HikesScreen(onBack: () -> Unit, onOpenHike: (Long) -> Unit, onShowRoute: () -> Unit) {
     val context = LocalContext.current
     val hikes by remember { WandelDatabase.get(context).hikeDao().finishedHikes() }.collectAsState(initial = null)
+    var tab by rememberSaveable { mutableIntStateOf(0) }
 
     Scaffold(
         modifier = Modifier.pointerInput(Unit) {},
@@ -70,18 +76,32 @@ fun HikesScreen(onBack: () -> Unit, onOpenHike: (Long) -> Unit) {
             )
         },
     ) { padding ->
-        val list = hikes ?: return@Scaffold
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            PrimaryTabRow(selectedTabIndex = tab) {
+                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.tab_hikes)) })
+                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.tab_routes)) })
+            }
+            if (tab == 0) HikesList(hikes, onOpenHike) else RoutesList(onShowRoute)
+        }
+    }
+}
+
+@Composable
+private fun HikesList(hikes: List<Hike>?, onOpenHike: (Long) -> Unit) {
+    val context = LocalContext.current
+    run {
+        val list = hikes ?: return
         if (list.isEmpty()) {
             Text(
                 stringResource(R.string.hikes_empty),
-                modifier = Modifier.padding(padding).padding(24.dp),
+                modifier = Modifier.padding(24.dp),
                 style = MaterialTheme.typography.bodyLarge,
             )
-            return@Scaffold
+            return
         }
         val years = list.groupBy { year(it) }
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {

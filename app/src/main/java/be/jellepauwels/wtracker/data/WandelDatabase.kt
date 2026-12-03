@@ -7,9 +7,12 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [Hike::class, TrackPoint::class, HikeRun::class], version = 3, exportSchema = false)
+@Database(entities = [Hike::class, TrackPoint::class, HikeRun::class, ImportedRoute::class, RoutePointEntity::class],
+    version = 4,
+    exportSchema = false)
 abstract class WandelDatabase : RoomDatabase() {
     abstract fun hikeDao(): HikeDao
+    abstract fun routeDao(): RouteDao
 
     companion object {
         /** Phase 7: height above sea level per point. */
@@ -36,6 +39,24 @@ abstract class WandelDatabase : RoomDatabase() {
             }
         }
 
+        /** Phase 10: imported GPX routes. */
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS routes (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "name TEXT NOT NULL, importedAt INTEGER NOT NULL, distanceM REAL NOT NULL, " +
+                        "ascentM REAL NOT NULL, descentM REAL NOT NULL, estimatedMs INTEGER NOT NULL)",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS route_points (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "routeId INTEGER NOT NULL, seq INTEGER NOT NULL, lat REAL NOT NULL, lon REAL NOT NULL, " +
+                        "elevation REAL, distanceM REAL NOT NULL, " +
+                        "FOREIGN KEY(routeId) REFERENCES routes(id) ON UPDATE NO ACTION ON DELETE CASCADE)",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_route_points_routeId ON route_points (routeId)")
+            }
+        }
+
         @Volatile private var instance: WandelDatabase? = null
 
         fun get(context: Context): WandelDatabase =
@@ -44,7 +65,7 @@ abstract class WandelDatabase : RoomDatabase() {
                     context.applicationContext,
                     WandelDatabase::class.java,
                     "wtracker.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build().also { instance = it }
             }
     }
 }

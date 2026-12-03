@@ -35,6 +35,8 @@ fun ElevationProfile(
     modifier: Modifier = Modifier,
     height: Dp = 90.dp,
     showPosition: Boolean = true,
+    /** Where to put the dot (distance along the profile, m); null = at the end. */
+    markerDistanceM: Double? = null,
 ) {
     if (profile.size < 2) return
     val context = LocalContext.current
@@ -66,7 +68,7 @@ fun ElevationProfile(
             drawPath(area, fillColor)
             drawPath(line, lineColor, style = Stroke(width = 2.dp.toPx(), join = StrokeJoin.Round))
             if (!showPosition) return@Canvas
-            val now = points.last()
+            val now = markerDistanceM?.let { d -> at(points, d) } ?: points.last()
             drawCircle(Color.White, radius = 5.dp.toPx(), center = Offset(x(now), y(now)))
             drawCircle(lineColor, radius = 3.5.dp.toPx(), center = Offset(x(now), y(now)))
         }
@@ -79,6 +81,20 @@ fun ElevationProfile(
             modifier = Modifier.align(Alignment.BottomEnd),
         )
     }
+}
+
+/** The profile point at distance [d], interpolated between the two points around it. */
+private fun at(points: List<ProfilePoint>, d: Double): ProfilePoint {
+    if (d <= points.first().distanceM) return points.first()
+    for (i in 1 until points.size) {
+        val b = points[i]
+        if (b.distanceM >= d) {
+            val a = points[i - 1]
+            val t = if (b.distanceM == a.distanceM) 0.0 else (d - a.distanceM) / (b.distanceM - a.distanceM)
+            return ProfilePoint(d, a.elevationM + t * (b.elevationM - a.elevationM))
+        }
+    }
+    return points.last()
 }
 
 /** At most [max] points, keeping the first and the last. */
