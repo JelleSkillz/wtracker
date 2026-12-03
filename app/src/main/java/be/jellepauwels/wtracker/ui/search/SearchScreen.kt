@@ -123,7 +123,8 @@ private fun details(r: SearchResult): String {
         add(kindLabel(r.kind))
         if (r.kind == "route" && r.ref != null && r.ref != r.name) add(r.ref)
         r.ele?.takeIf { r.kind == "peak" }?.let { add("$it m") }
-        r.near?.let { add(stringResource(R.string.search_near, it)) }
+        r.municipality?.let { add(it) } ?: r.near?.let { add(stringResource(R.string.search_near, it)) }
+        r.province?.let { add(it) }
         r.distanceM?.let { add(formatDistance(context, it)) }
     }.joinToString(" · ")
 }
@@ -132,6 +133,7 @@ private fun details(r: SearchResult): String {
 private fun kindLabel(kind: String): String = stringResource(
     when (kind) {
         "city" -> R.string.kind_city
+        "municipality" -> R.string.kind_municipality
         "town" -> R.string.kind_town
         "village" -> R.string.kind_village
         "suburb", "quarter", "neighbourhood" -> R.string.kind_suburb

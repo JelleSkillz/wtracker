@@ -940,7 +940,7 @@ private const val AHEAD_FRACTION = 0.4
 /** Zoom level for a search result without an area. */
 private fun zoomFor(kind: String): Double = when (kind) {
     "city" -> 12.0
-    "town" -> 13.0
+    "town", "municipality" -> 13.0
     "village", "suburb" -> 14.0
     else -> 15.0
 }

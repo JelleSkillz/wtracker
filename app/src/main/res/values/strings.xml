@@ -152,7 +152,8 @@
     <string name="search_nothing">Nothing found.</string>
     <string name="search_near">near %1$s</string>
     <string name="kind_city">City</string>
-    <string name="kind_town">Town</string>
+    <string name="kind_town">Place</string>
+    <string name="kind_municipality">Municipality</string>
     <string name="kind_village">Village</string>
     <string name="kind_suburb">District</string>
     <string name="kind_hamlet">Hamlet</string>

@@ -57,14 +57,14 @@ for c in COUNTRIES:
         "n/natural=peak", "n/tourism=viewpoint",
         "w/natural=wood", "r/natural=wood", "w/landuse=forest", "r/landuse=forest",
         "w/leisure=nature_reserve", "r/leisure=nature_reserve", "r/boundary=protected_area",
-        "r/route=hiking,foot")
+        "r/route=hiking,foot", "r/boundary=administrative")
     filtered.append(f)
 run("osmium", "merge", "--overwrite", "-o", f"{WORK}/all.osm.pbf", *filtered)
 
 # 2. OSM -> GeoJSON with the tags we need as columns.
 conf = f"{WORK}/osmconf.ini"
 attrs = ",".join(NAME_TAGS + ["place", "natural", "tourism", "landuse", "leisure", "boundary",
-                              "route", "network", "network:type", "ref", "ele"])
+                              "route", "network", "network:type", "ref", "ele", "admin_level"])
 with open("/usr/share/gdal/osmconf.ini") as src, open(conf, "w") as dst:
     for line in src:
         dst.write(f"attributes={attrs}\n" if line.startswith("attributes=") else line)
@@ -105,14 +105,25 @@ def kind_of(p):
     return None
 
 
-# 3. Collect rows.
+# 3. Collect rows, and the borders of countries, provinces and municipalities.
+from osgeo import ogr  # noqa: E402  (GDAL's Python bindings, part of gdal-bin's python3-gdal)
+
+ADMIN_LEVELS = {"2", "4", "6", "8"}
+admin = {lvl: [] for lvl in ADMIN_LEVELS}
 rows = []
 seen = set()
 for layer in ["points", "multipolygons", "multilinestrings"]:
     with open(f"{WORK}/{layer}.geojsonl") as f:
         for line in f:
             feat = json.loads(line.lstrip("\x1e"))
-            p = feat["properties"]
+            # GDAL writes "name:nl" as "name_nl": put the colons back.
+            p = {k.replace("_", ":") if k.startswith(("name_", "alt_", "network_", "official_", "admin_")) and k not in ("alt_name", "official_name", "admin_level") else k: v
+                 for k, v in feat["properties"].items()}
+            if p.get("boundary") == "administrative" and p.get("admin_level") in ADMIN_LEVELS and feat.get("geometry"):
+                g = ogr.CreateGeometryFromJson(json.dumps(feat["geometry"]))
+                if g is not None:
+                    admin[p["admin_level"]].append((g.GetEnvelope(), g, p))
+                continue
             kind = kind_of(p)
             if kind is None or not feat.get("geometry"):
                 continue
@@ -150,8 +161,57 @@ for layer in ["points", "multipolygons", "multilinestrings"]:
             })
 print(len(rows), "names", flush=True)
 
-# 4. Nearest town or city for small places (grid of 0.1 degree cells).
-towns = [r for r in rows if r["kind"] in ("city", "town")]
+# 4. Country, province and municipality of every place (point in polygon).
+def norm(s):
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn").lower().strip()
+
+
+def containing(level, lat, lon):
+    pt = ogr.Geometry(ogr.wkbPoint)
+    pt.AddPoint_2D(lon, lat)
+    for (minx, maxx, miny, maxy), g, p in admin[level]:
+        if minx <= lon <= maxx and miny <= lat <= maxy and g.Contains(pt):
+            return p
+    return None
+
+
+BE_REGIONS = {"Vlaanderen", "Wallonië", "Brussel Hoofdstad"}
+
+
+def nl_name(p):
+    return p.get("name:nl") or p["name"]
+
+
+print({k: len(v) for k, v in admin.items()}, "borders", flush=True)
+for r in rows:
+    if r["kind"] == "route":
+        continue
+    country = containing("2", r["lat"], r["lon"])
+    cname = nl_name(country) if country else None
+    if cname == "België":
+        prov = containing("6", r["lat"], r["lon"]) or containing("4", r["lat"], r["lon"])  # Brussels has no province.
+        province = nl_name(prov) if prov else None
+        if province and "Brussel" in province:
+            province = "Brussel"
+    elif cname == "Luxemburg":
+        province = "Groothertogdom Luxemburg"
+    else:
+        # The Netherlands' country border is often incomplete in the extract: use its provinces.
+        prov = containing("4", r["lat"], r["lon"])
+        province = nl_name(prov) + " (NL)" if prov and nl_name(prov) not in BE_REGIONS else None
+    r["province"] = province
+    muni = containing("8", r["lat"], r["lon"])
+    if muni:
+        names = {norm(muni[t]) for t in NAME_TAGS if muni.get(t)}
+        if r["kind"] in ("town", "village") and norm(r["name"]) in names:
+            r["kind"] = "municipality"
+            r["rank"] = 2
+        elif norm(r["name"]) not in names:
+            r["municipality"] = muni["name"]
+
+# 5. Nearest town or city for small places without a known municipality (grid of 0.1 degree cells).
+towns = [r for r in rows if r["kind"] in ("city", "town", "municipality")]
 villages = [r for r in rows if r["kind"] == "village"]
 
 
@@ -177,14 +237,14 @@ def nearest(g, lat, lon, max_km):
 
 town_grid, village_grid = grid(towns), grid(villages)
 for r in rows:
-    if r["kind"] in NEEDS_NEAR:
+    if r["kind"] in NEEDS_NEAR and not r.get("municipality"):
         n = nearest(town_grid, r["lat"], r["lon"], 15)
         if n is None and r["kind"] != "village":
             n = nearest(village_grid, r["lat"], r["lon"], 8)
         if n is not None and n["name"] != r["name"]:
             r["near"] = n["name"]
 
-# 5. SQLite.
+# 6. SQLite.
 if os.path.exists(OUT):
     os.remove(OUT)
 db = sqlite3.connect(OUT)
@@ -193,14 +253,15 @@ db.executescript("""
         id INTEGER PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL, rank INTEGER NOT NULL,
         lat REAL NOT NULL, lon REAL NOT NULL,
         min_lat REAL, min_lon REAL, max_lat REAL, max_lon REAL,
-        ref TEXT, near TEXT, ele INTEGER);
+        ref TEXT, near TEXT, ele INTEGER, municipality TEXT, province TEXT);
     CREATE VIRTUAL TABLE search USING fts4(name, alt, tokenize=unicode61 "remove_diacritics=1");
 """)
 rows.sort(key=lambda r: (r["rank"], r["name"]))
 for i, r in enumerate(rows, 1):
     b = r["bbox"] or (None, None, None, None)
-    db.execute("INSERT INTO places VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-               (i, r["name"], r["kind"], r["rank"], r["lat"], r["lon"], *b, r["ref"], r.get("near"), r["ele"]))
+    db.execute("INSERT INTO places VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+               (i, r["name"], r["kind"], r["rank"], r["lat"], r["lon"], *b, r["ref"], r.get("near"), r["ele"],
+                r.get("municipality"), r.get("province")))
     db.execute("INSERT INTO search (docid, name, alt) VALUES (?,?,?)",
                (i, r["name"], " ".join(x for x in (r["alt"], r["ref"]) if x)))
 db.execute("INSERT INTO search(search) VALUES('optimize')")

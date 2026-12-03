@@ -384,5 +384,5 @@ In de app (bv. onder "Over"):
 - [x] Fase 8 – Tochtenoverzicht en samenvatting
 - [x] Fase 9 – GR-paden
 - [x] Fase 10 – GPX importeren en volgen
-- [ ] Fase 11 – Zoeken
+- [x] Fase 11 – Zoeken
 - [ ] Fase 12 – Afwerking

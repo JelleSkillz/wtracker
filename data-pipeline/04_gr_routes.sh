@@ -63,7 +63,7 @@ rm -f "$WORK"/*.geojsonl
 ogr2ogr -f GeoJSONSeq "$WORK/hiking.geojsonl" "$WORK/all.osm.pbf" -dialect SQLite -sql \
   "SELECT geometry, COALESCE(ref, name) AS ref, name, network FROM multilinestrings
    WHERE route IN ('hiking','foot') AND network IN ('iwn','nwn','rwn')
-     AND COALESCE(\"network:type\", '') <> 'node_network'
+     AND COALESCE(network_type, '') <> 'node_network'
      AND NOT COALESCE(ref, '') GLOB '[0-9]*-[0-9]*'"
 ogr2ogr -f GeoJSONSeq "$WORK/nodes.geojsonl" "$WORK/all.osm.pbf" -dialect SQLite -sql \
   "SELECT geometry, rwn_ref AS ref FROM points WHERE rwn_ref IS NOT NULL"

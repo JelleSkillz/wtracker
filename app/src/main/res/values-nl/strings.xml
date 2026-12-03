@@ -148,7 +148,8 @@
     <string name="search_nothing">Niets gevonden.</string>
     <string name="search_near">bij %1$s</string>
     <string name="kind_city">Stad</string>
-    <string name="kind_town">Stadje</string>
+    <string name="kind_town">Plaats</string>
+    <string name="kind_municipality">Gemeente</string>
     <string name="kind_village">Dorp</string>
     <string name="kind_suburb">Wijk</string>
     <string name="kind_hamlet">Gehucht</string>

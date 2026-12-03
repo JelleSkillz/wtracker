@@ -22,6 +22,10 @@ data class SearchResult(
     val ref: String?,
     val near: String?,
     val ele: Int?,
+    /** The municipality the place lies in (not for municipalities themselves). */
+    val municipality: String?,
+    /** Province (Belgium, Netherlands) or "Groothertogdom Luxemburg". */
+    val province: String?,
     /** Distance from my position (m), if known. */
     val distanceM: Double?,
 )
@@ -51,7 +55,7 @@ object SearchIndex {
             val results = ArrayList<Pair<SearchResult, Int>>()
             database.rawQuery(
                 "SELECT p.id, p.name, p.kind, p.rank, p.lat, p.lon, p.min_lat, p.min_lon, p.max_lat, p.max_lon, " +
-                    "p.ref, p.near, p.ele FROM search JOIN places p ON p.id = search.docid " +
+                    "p.ref, p.near, p.ele, p.municipality, p.province FROM search JOIN places p ON p.id = search.docid " +
                     "WHERE search MATCH ? ORDER BY p.rank LIMIT $CANDIDATES",
                 arrayOf(match),
             ).use { c ->
@@ -77,6 +81,8 @@ object SearchIndex {
                         ref = ref,
                         near = c.getStringOrNull(11),
                         ele = if (c.isNull(12)) null else c.getInt(12),
+                        municipality = c.getStringOrNull(13),
+                        province = c.getStringOrNull(14),
                         distanceM = near?.let { RouteMath.distance(it.first, it.second, lat, lon) },
                     )
                     results += result to (score * 100 + c.getInt(3))
