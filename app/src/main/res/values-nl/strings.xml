@@ -75,4 +75,15 @@
     <string name="stat_walking_average">Gem. wandelsnelheid</string>
     <string name="speed_kmh">%1$.1f km/u</string>
     <string name="current_elevation">Hoogte: %1$d m</string>
+    <string name="action_layers">Kaartlagen</string>
+    <string name="layers_title">Kaartlagen</string>
+    <string name="layer_relief">Reliëfschaduw</string>
+    <string name="layer_contours">Hoogtelijnen</string>
+    <string name="layer_missing">Nog niet geïmporteerd</string>
+    <string name="legend_title">Legende</string>
+    <string name="legend_relief">Schaduw: heuvels en dalen</string>
+    <string name="legend_contour_minor">Hoogtelijn om de 20 m</string>
+    <string name="legend_contour_major">Om de 100 m, met de hoogte</string>
+    <string name="legend_peak">Top met naam en hoogte</string>
+    <string name="legend_track">Je gewandelde track</string>
 </resources>

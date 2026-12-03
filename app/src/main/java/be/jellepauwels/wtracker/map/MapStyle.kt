@@ -50,6 +50,7 @@ object MapStyle {
         }
         if (basemaps.isEmpty()) setBackground(result, EMPTY_BACKGROUND)
         addHillshade(sources, result, files.terrains)
+        addContours(sources, result, files.contours)
         addRecordedTrack(sources, result)
         template.put("layers", result)
         return template.toString()
@@ -128,6 +129,83 @@ object MapStyle {
         }
     }
 
+    /**
+     * Contour lines (thin grey, every 100 m thicker) right above the relief and below water,
+     * roads and paths; height labels on the thick lines, below the other labels.
+     */
+    private fun addContours(sources: JSONObject, layers: JSONArray, contours: List<File>) {
+        contours.forEachIndexed { i, file ->
+            val sourceId = "$CONTOURS_SOURCE-$i"
+            sources.put(
+                sourceId,
+                JSONObject().put("type", "vector").put("url", "pmtiles://file://${file.absolutePath}"),
+            )
+            for (major in listOf(false, true)) {
+                val layer = JSONObject()
+                    .put("id", "$CONTOUR_LAYER-${if (major) "major" else "minor"}-$i")
+                    .put("type", "line")
+                    .put("source", sourceId)
+                    .put("source-layer", CONTOURS_SOURCE_LAYER)
+                    .put("minzoom", CONTOUR_MIN_ZOOM)
+                    .put("filter", JSONArray("""["==", ["get", "major"], ${if (major) 1 else 0}]"""))
+                    .put("layout", JSONObject().put("line-join", "round"))
+                    .put(
+                        "paint",
+                        JSONObject()
+                            .put("line-color", MapColors.CONTOUR)
+                            .put("line-opacity", if (major) 0.75 else 0.55)
+                            .put(
+                                "line-width",
+                                JSONArray(
+                                    if (major) """["interpolate", ["linear"], ["zoom"], 12, 0.8, 16, 1.6]"""
+                                    else """["interpolate", ["linear"], ["zoom"], 12, 0.4, 16, 0.9]""",
+                                ),
+                            ),
+                    )
+                insert(layers, indexOf(layers, HILLSHADE_BELOW), layer)
+            }
+            val label = JSONObject()
+                .put("id", "$CONTOUR_LAYER-label-$i")
+                .put("type", "symbol")
+                .put("source", sourceId)
+                .put("source-layer", CONTOURS_SOURCE_LAYER)
+                .put("minzoom", CONTOUR_LABEL_MIN_ZOOM)
+                .put("filter", JSONArray("""["==", ["get", "major"], 1]"""))
+                .put(
+                    "layout",
+                    JSONObject()
+                        .put("symbol-placement", "line")
+                        .put("text-field", JSONArray("""["to-string", ["get", "ele"]]"""))
+                        .put("text-font", JSONArray("""["Noto Sans Regular"]"""))
+                        .put("text-size", 10)
+                        .put("symbol-spacing", 350),
+                )
+                .put(
+                    "paint",
+                    JSONObject()
+                        .put("text-color", MapColors.CONTOUR_LABEL)
+                        .put("text-halo-color", "#FFFFFF")
+                        .put("text-halo-width", 1.2),
+                )
+            insert(layers, firstSymbolIndex(layers), label)
+        }
+    }
+
+    /** Index of the first layer whose id starts with [prefix], or the end of the list. */
+    private fun indexOf(layers: JSONArray, prefix: String): Int {
+        for (i in 0 until layers.length()) {
+            if (layers.getJSONObject(i).optString("id").startsWith(prefix)) return i
+        }
+        return layers.length()
+    }
+
+    private fun firstSymbolIndex(layers: JSONArray): Int {
+        for (i in 0 until layers.length()) {
+            if (layers.getJSONObject(i).optString("type") == "symbol") return i
+        }
+        return layers.length()
+    }
+
     private fun insert(array: JSONArray, index: Int, value: JSONObject) {
         for (i in array.length() downTo index + 1) array.put(i, array.get(i - 1))
         array.put(index, value)
@@ -139,6 +217,12 @@ object MapStyle {
     /** Id prefix of the relief layers (one per elevation file); used by the layers menu. */
     const val HILLSHADE_LAYER = "hillshade"
     private const val HILLSHADE_BELOW = "water-area"
+    private const val CONTOURS_SOURCE = "contours"
+    private const val CONTOURS_SOURCE_LAYER = "contours"
+    /** Id prefix of the contour layers (lines and labels); used by the layers menu. */
+    const val CONTOUR_LAYER = "contour"
+    private const val CONTOUR_MIN_ZOOM = 12
+    private const val CONTOUR_LABEL_MIN_ZOOM = 13
     private const val TERRAIN_TILE_SIZE = 512
     private const val HILLSHADE_EXAGGERATION = 0.35
 }

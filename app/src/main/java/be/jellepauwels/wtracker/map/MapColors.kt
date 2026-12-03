@@ -16,4 +16,8 @@ object MapColors {
     const val HILLSHADE_SHADOW = "#5C5348"
     const val HILLSHADE_HIGHLIGHT = "#FFFFFF"
     const val HILLSHADE_ACCENT = "#5C5348"
+
+    /** Contour lines: grey, slightly transparent; labels a bit darker. */
+    const val CONTOUR = "#808080"
+    const val CONTOUR_LABEL = "#6E6E6E"
 }

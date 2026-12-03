@@ -84,6 +84,7 @@ import be.jellepauwels.wtracker.map.MapFiles
 import be.jellepauwels.wtracker.map.MapOrientation
 import be.jellepauwels.wtracker.map.MapOrientationStore
 import be.jellepauwels.wtracker.map.MapStyle
+import be.jellepauwels.wtracker.map.MapLayersStore
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -117,6 +118,8 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
     val mapView = rememberMapViewWithLifecycle(context)
 
     var mapFiles by remember { mutableStateOf(MapFiles.imported(context)) }
+    var layers by remember { mutableStateOf(MapLayersStore.load(context)) }
+    var showLayers by remember { mutableStateOf(false) }
     // null = no import running; -1 = running, size unknown; 0..1 = progress
     var importProgress by remember { mutableStateOf<Float?>(null) }
 
@@ -291,6 +294,11 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
             }
         }
     }
+    // Relief and contour lines on or off (layers menu).
+    LaunchedEffect(layers, styleVersion) {
+        val style = mapRef?.style?.takeIf { it.isFullyLoaded } ?: return@LaunchedEffect
+        layers.applyTo(style)
+    }
     // Recorded track in pink.
     LaunchedEffect(track, styleVersion) {
         val style = mapRef?.style?.takeIf { it.isFullyLoaded } ?: return@LaunchedEffect
@@ -386,6 +394,12 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
                     }
                 },
             )
+            SmallFloatingActionButton(onClick = { showLayers = true }) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_layers),
+                    contentDescription = stringResource(R.string.action_layers),
+                )
+            }
         }
 
 
@@ -503,6 +517,19 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
                     .padding(horizontal = 4.dp, vertical = 1.dp),
             )
         }
+    }
+
+    if (showLayers) {
+        LayersSheet(
+            layers = layers,
+            hasRelief = mapFiles.terrains.isNotEmpty(),
+            hasContours = mapFiles.contours.isNotEmpty(),
+            onChange = {
+                layers = it
+                MapLayersStore.save(context, it)
+            },
+            onDismiss = { showLayers = false },
+        )
     }
 
     if (batteryWarning && recording != null) {

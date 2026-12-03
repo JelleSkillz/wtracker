@@ -79,4 +79,15 @@
     <string name="stat_walking_average">Avg. walking speed</string>
     <string name="speed_kmh">%1$.1f km/h</string>
     <string name="current_elevation">Height: %1$d m</string>
+    <string name="action_layers">Map layers</string>
+    <string name="layers_title">Map layers</string>
+    <string name="layer_relief">Relief shading</string>
+    <string name="layer_contours">Contour lines</string>
+    <string name="layer_missing">Not imported yet</string>
+    <string name="legend_title">Legend</string>
+    <string name="legend_relief">Shading: hills and valleys</string>
+    <string name="legend_contour_minor">Contour line every 20 m</string>
+    <string name="legend_contour_major">Every 100 m, with the height</string>
+    <string name="legend_peak">Peak with name and height</string>
+    <string name="legend_track">Your recorded hike</string>
 </resources>

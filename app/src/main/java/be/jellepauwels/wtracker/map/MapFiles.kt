@@ -14,7 +14,8 @@ import java.io.IOException
  *
  * Several files can sit next to each other (later: one file per region).
  * A file whose name starts with "basemap" is used as a base map,
- * a file whose name starts with "terrain" as elevation data (relief shading, height lookup).
+ * a file whose name starts with "terrain" as elevation data (relief shading, height lookup),
+ * a file whose name starts with "contours" as contour lines.
  */
 object MapFiles {
 
@@ -22,11 +23,12 @@ object MapFiles {
     private const val EXTENSION = ".pmtiles"
     private const val BASEMAP_PREFIX = "basemap"
     private const val TERRAIN_PREFIX = "terrain"
+    private const val CONTOURS_PREFIX = "contours"
 
     /** The imported map files, grouped by kind. */
-    data class Imported(val basemaps: List<File>, val terrains: List<File>)
+    data class Imported(val basemaps: List<File>, val terrains: List<File>, val contours: List<File>)
 
-    fun imported(context: Context) = Imported(basemaps(context), terrains(context))
+    fun imported(context: Context) = Imported(basemaps(context), terrains(context), filesStartingWith(context, CONTOURS_PREFIX))
 
     fun folder(context: Context): File = File(context.filesDir, FOLDER).apply { mkdirs() }
 
