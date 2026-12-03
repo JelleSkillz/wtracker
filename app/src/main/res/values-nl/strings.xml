@@ -95,4 +95,10 @@
     <string name="stat_descent">↓ Dalen</string>
     <string name="stat_highest">Hoogste punt</string>
     <string name="stat_lowest">Laagste punt</string>
+    <string name="settings_body_title">Schatting calorieën</string>
+    <string name="settings_weight">Lichaamsgewicht</string>
+    <string name="settings_backpack">Rugzak (optioneel)</string>
+    <string name="settings_body_note">Wordt alleen op deze telefoon bewaard. Zonder lichaamsgewicht worden geen calorieën getoond.</string>
+    <string name="stat_kcal">Verbruik (schatting)</string>
+    <string name="stat_kcal_value">%1$d kcal</string>
 </resources>

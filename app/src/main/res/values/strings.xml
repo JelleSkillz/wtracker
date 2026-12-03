@@ -99,4 +99,10 @@
     <string name="stat_descent">↓ Descent</string>
     <string name="stat_highest">Highest point</string>
     <string name="stat_lowest">Lowest point</string>
+    <string name="settings_body_title">Calorie estimate</string>
+    <string name="settings_weight">Body weight</string>
+    <string name="settings_backpack">Backpack (optional)</string>
+    <string name="settings_body_note">Only kept on this phone. Without a body weight no calories are shown.</string>
+    <string name="stat_kcal">Energy (estimate)</string>
+    <string name="stat_kcal_value">%1$d kcal</string>
 </resources>

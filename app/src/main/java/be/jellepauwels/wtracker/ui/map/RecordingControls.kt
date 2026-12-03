@@ -120,6 +120,16 @@ fun RecordingControls(
                         StatCell(stringResource(R.string.stat_ascent), formatMeters(elevation.ascentM), Modifier.weight(1f), small = true)
                         StatCell(stringResource(R.string.stat_descent), formatMeters(elevation.descentM), Modifier.weight(1f), small = true)
                     }
+                    stats.kcal?.let { kcal ->
+                        Row {
+                            StatCell(
+                                stringResource(R.string.stat_kcal),
+                                stringResource(R.string.stat_kcal_value, kcal.roundToInt()),
+                                Modifier.weight(1f),
+                                small = true,
+                            )
+                        }
+                    }
                     Row {
                         StatCell(stringResource(R.string.stat_highest), elevation.maxM?.let(::formatMeters) ?: "–", Modifier.weight(1f), small = true)
                         StatCell(stringResource(R.string.stat_lowest), elevation.minM?.let(::formatMeters) ?: "–", Modifier.weight(1f), small = true)

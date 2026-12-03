@@ -27,6 +27,7 @@ import be.jellepauwels.wtracker.data.PointFlag
 import be.jellepauwels.wtracker.data.TrackPoint
 import be.jellepauwels.wtracker.data.WandelDatabase
 import be.jellepauwels.wtracker.data.height
+import be.jellepauwels.wtracker.settings.BodySettings
 import be.jellepauwels.wtracker.stats.Run
 import be.jellepauwels.wtracker.stats.RunEnd
 import be.jellepauwels.wtracker.stats.StatsCalculator
@@ -182,7 +183,7 @@ class RecordingService : Service() {
                     hikeId = hikeId,
                     distanceM = statsPoints.sumOf { it.distanceM },
                     elapsedBeforeMs = elapsed,
-                    stats = StatsCalculator.compute(runs, statsPoints, now),
+                    stats = StatsCalculator.compute(runs, statsPoints, now, BodySettings.body(this@RecordingService)),
                 )
                 setHikeState(hikeId, HikeState.Recording)
                 requestLocation()
@@ -300,7 +301,7 @@ class RecordingService : Service() {
         val now = System.currentTimeMillis()
         updated = updated.copy(
             distanceM = statsPoints.sumOf { it.distanceM },
-            stats = StatsCalculator.compute(runs, statsPoints, now),
+            stats = StatsCalculator.compute(runs, statsPoints, now, BodySettings.body(this@RecordingService)),
         )
         RecordingState.mutable.value = updated
         notificationManager.notify(NOTIFICATION_ID, buildNotification(updated))
