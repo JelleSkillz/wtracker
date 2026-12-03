@@ -1,6 +1,9 @@
 package be.jellepauwels.wtracker.ui.map
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -53,7 +56,8 @@ fun LayersSheet(
     onChange: (MapLayers) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    // Fully open at once: no half-open state where a tap starts dragging the sheet.
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -119,7 +123,15 @@ fun LayersSheet(
 
 @Composable
 private fun LayerRow(title: String, missing: Boolean, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    // The whole row is the button, not only the small switch.
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .toggleable(value = checked, enabled = !missing, role = Role.Switch, onValueChange = onCheckedChange)
+            .padding(vertical = 4.dp),
+    ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             if (missing) {
@@ -130,7 +142,7 @@ private fun LayerRow(title: String, missing: Boolean, checked: Boolean, onChecke
                 )
             }
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = !missing)
+        Switch(checked = checked, onCheckedChange = null, enabled = !missing)
     }
 }
 
