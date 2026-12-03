@@ -95,4 +95,8 @@
     <string name="gps_satellites">%1$d of %2$d satellites</string>
     <string name="gps_dual_frequency">L1+L5</string>
     <string name="legend_heritage">Heritage: castle, fort, ruin, monument</string>
+    <string name="stat_ascent">↑ Ascent</string>
+    <string name="stat_descent">↓ Descent</string>
+    <string name="stat_highest">Highest point</string>
+    <string name="stat_lowest">Lowest point</string>
 </resources>

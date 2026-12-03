@@ -1,5 +1,6 @@
 package be.jellepauwels.wtracker.ui.map
 
+import kotlin.math.roundToInt
 import android.os.SystemClock
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -114,6 +115,15 @@ fun RecordingControls(
                         StatCell(stringResource(R.string.stat_average), formatSpeed(context, stats.averageKmh), Modifier.weight(1f), small = true)
                         StatCell(stringResource(R.string.stat_walking_average), formatSpeed(context, stats.walkingAverageKmh), Modifier.weight(1f), small = true)
                     }
+                    val elevation = stats.elevation
+                    Row {
+                        StatCell(stringResource(R.string.stat_ascent), formatMeters(elevation.ascentM), Modifier.weight(1f), small = true)
+                        StatCell(stringResource(R.string.stat_descent), formatMeters(elevation.descentM), Modifier.weight(1f), small = true)
+                    }
+                    Row {
+                        StatCell(stringResource(R.string.stat_highest), elevation.maxM?.let(::formatMeters) ?: "–", Modifier.weight(1f), small = true)
+                        StatCell(stringResource(R.string.stat_lowest), elevation.minM?.let(::formatMeters) ?: "–", Modifier.weight(1f), small = true)
+                    }
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -164,6 +174,8 @@ fun RecordingControls(
 }
 
 /** One statistic: a small label above a big, easy to read value. */
+private fun formatMeters(m: Double) = "${m.roundToInt()} m"
+
 @Composable
 private fun StatCell(label: String, value: String, modifier: Modifier = Modifier, small: Boolean = false) {
     Column(modifier = modifier) {

@@ -12,6 +12,7 @@ import androidx.core.content.ContextCompat
 import android.os.Build
 import be.jellepauwels.wtracker.recording.RecordingService
 import be.jellepauwels.wtracker.recording.RecordingState
+import be.jellepauwels.wtracker.recording.Heights
 import be.jellepauwels.wtracker.recording.InterruptedHike
 import be.jellepauwels.wtracker.recording.BatteryCheck
 import be.jellepauwels.wtracker.recording.Recording
@@ -275,6 +276,10 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
 
     // (Re)load the style whenever the list of map files changes.
     // The location dot is set up once, on the first style; MapLibre keeps it on later styles.
+    // Points recorded before phase 7 (or before the elevation data) get their height.
+    LaunchedEffect(mapFiles) {
+        withContext(Dispatchers.IO) { runCatching { Heights.backfill(context) } }
+    }
     LaunchedEffect(mapFiles) {
         val json = MapStyle.build(context, mapFiles)
         mapView.getMapAsync { map ->

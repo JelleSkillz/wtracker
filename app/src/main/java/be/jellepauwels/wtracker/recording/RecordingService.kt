@@ -26,6 +26,7 @@ import be.jellepauwels.wtracker.data.HikeState
 import be.jellepauwels.wtracker.data.PointFlag
 import be.jellepauwels.wtracker.data.TrackPoint
 import be.jellepauwels.wtracker.data.WandelDatabase
+import be.jellepauwels.wtracker.data.height
 import be.jellepauwels.wtracker.stats.Run
 import be.jellepauwels.wtracker.stats.RunEnd
 import be.jellepauwels.wtracker.stats.StatsCalculator
@@ -59,6 +60,9 @@ class RecordingService : Service() {
     private val dao by lazy { WandelDatabase.get(this).hikeDao() }
     private val locationManager by lazy { getSystemService(LOCATION_SERVICE) as LocationManager }
     private val fullTracking by lazy { GnssFullTracking(this) }
+    private var heights: Heights? = null
+    /** GPS altitude minus height above sea level here; changes only slowly over a country. */
+    @Volatile private var geoidOffset: Double? = null
     private val notificationManager by lazy { getSystemService(NOTIFICATION_SERVICE) as NotificationManager }
     private val listener = LocationListener { onLocation(it) }
 
@@ -85,6 +89,7 @@ class RecordingService : Service() {
 
     private fun startInForeground() {
         createChannels()
+        if (heights == null) heights = Heights(this)
         ServiceCompat.startForeground(
             this, NOTIFICATION_ID, buildNotification(null),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION,
@@ -162,7 +167,7 @@ class RecordingService : Service() {
                     }
                     if (p.flag != PointFlag.Vehicle) {
                         val raw = RawPoint(p.time, p.lat, p.lon, p.accuracy, p.speed)
-                        applyResult(raw, filter.add(raw))
+                        applyResult(raw, filter.add(raw), p.height)
                     }
                     previous = p
                 }
@@ -248,22 +253,29 @@ class RecordingService : Service() {
             speed = if (location.hasSpeed()) location.speed else null,
         )
         val result = filter.add(raw)
-        applyResult(raw, result)
+        val gpsAltitude = if (location.hasAltitude()) location.altitude else null
+        val elevation = heights?.elevation(location.latitude, location.longitude)
+        // Fallback without elevation data: GPS altitude corrected with the last known offset.
+        val offset = geoidOffset
+        applyResult(raw, result, elevation ?: if (gpsAltitude != null && offset != null) gpsAltitude - offset else null)
 
         val point = TrackPoint(
             hikeId = recording.hikeId,
             time = location.time,
             lat = location.latitude,
             lon = location.longitude,
-            altitude = if (location.hasAltitude()) location.altitude else null,
+            altitude = gpsAltitude,
+            elevation = elevation,
             accuracy = raw.accuracy,
             speed = raw.speed,
             flag = result.flag.toPointFlag(),
             segment = segment,
         )
         scope.launch {
+            val msl = gpsAltitude?.let { heights?.altitudeMsl(point.lat, point.lon, it) }
+            if (msl != null) geoidOffset = gpsAltitude - msl
             writeLock.withLock {
-                dao.insertPoint(point)
+                dao.insertPoint(point.copy(altitudeMsl = msl))
                 result.relabel.forEach { (p, flag) -> dao.setFlag(recording.hikeId, p.time, flag.toPointFlag()) }
             }
         }
@@ -295,9 +307,9 @@ class RecordingService : Service() {
     }
 
     /** Statistics and drawn track for one filtered point. */
-    private fun applyResult(raw: RawPoint, result: FilterResult) {
+    private fun applyResult(raw: RawPoint, result: FilterResult, height: Double?) {
         if (result.flag == Flag.Valid || result.flag == Flag.Estimated) {
-            statsPoints += StatsPoint(raw.time, raw.lat, raw.lon, result.distanceM)
+            statsPoints += StatsPoint(raw.time, raw.lat, raw.lon, result.distanceM, height)
         }
         if (result.newSegment) RecordingState.newSegment()
         result.drawn.forEach { RecordingState.addPoint(LatLon(it.lat, it.lon)) }
@@ -381,6 +393,8 @@ class RecordingService : Service() {
     }
 
     override fun onDestroy() {
+        heights?.close()
+        heights = null
         locationManager.removeUpdates(listener)
         fullTracking.stop()
         scope.cancel()

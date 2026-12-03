@@ -32,4 +32,14 @@ interface HikeDao {
 
     @Query("SELECT * FROM track_points WHERE hikeId = :hikeId ORDER BY time")
     suspend fun points(hikeId: Long): List<TrackPoint>
+
+    /** Points that still miss a height (recorded before phase 7, or without elevation data). */
+    @Query(
+        "SELECT * FROM track_points WHERE id > :afterId AND " +
+            "(elevation IS NULL OR (altitudeMsl IS NULL AND altitude IS NOT NULL)) ORDER BY id LIMIT :limit",
+    )
+    suspend fun pointsWithoutHeight(afterId: Long, limit: Int): List<TrackPoint>
+
+    @Query("UPDATE track_points SET elevation = :elevation, altitudeMsl = :altitudeMsl WHERE id = :id")
+    suspend fun setHeight(id: Long, elevation: Double?, altitudeMsl: Double?)
 }

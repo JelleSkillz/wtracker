@@ -5,6 +5,7 @@ import android.content.Intent
 import androidx.core.content.FileProvider
 import be.jellepauwels.wtracker.R
 import be.jellepauwels.wtracker.data.Hike
+import be.jellepauwels.wtracker.data.height
 import be.jellepauwels.wtracker.data.PointFlag
 import be.jellepauwels.wtracker.data.TrackPoint
 import be.jellepauwels.wtracker.data.WandelDatabase
@@ -62,7 +63,7 @@ object GpxExport {
                 append("    <trkseg>\n")
                 for (p in segment) {
                     append("      <trkpt lat=\"").append(p.lat).append("\" lon=\"").append(p.lon).append("\">")
-                    p.altitude?.let { append("<ele>").append("%.1f".format(Locale.ROOT, it)).append("</ele>") }
+                    p.height?.let { append("<ele>").append("%.1f".format(Locale.ROOT, it)).append("</ele>") }
                     append("<time>").append(time.format(Date(p.time))).append("</time>")
                     append("</trkpt>\n")
                 }

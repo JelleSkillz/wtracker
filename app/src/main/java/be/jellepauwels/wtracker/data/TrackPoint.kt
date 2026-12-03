@@ -28,8 +28,12 @@ data class TrackPoint(
     val time: Long,
     val lat: Double,
     val lon: Double,
-    /** GPS altitude in metres (WGS84), if known. */
+    /** GPS altitude in metres (WGS84 ellipsoid, about 45 m too high in Belgium), if known. */
     val altitude: Double?,
+    /** GPS altitude converted to metres above sea level (Android 14+), if known. */
+    val altitudeMsl: Double? = null,
+    /** Height above sea level from the elevation data (terrain*.pmtiles), if available. */
+    val elevation: Double? = null,
     /** Horizontal accuracy in metres (68 %), if known. */
     val accuracy: Float?,
     /** Speed in m/s, if known. */
@@ -40,4 +44,7 @@ data class TrackPoint(
 )
 
 /** Whether a point counts. Set by the filters (phase 4: accuracy; phase 5: more). */
+/** Best known height above sea level: elevation data first, GPS as fallback. */
+val TrackPoint.height: Double? get() = elevation ?: altitudeMsl
+
 enum class PointFlag { Valid, Outlier, Estimated, Vehicle }
