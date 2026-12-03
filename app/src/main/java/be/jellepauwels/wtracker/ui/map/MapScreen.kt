@@ -82,6 +82,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import be.jellepauwels.wtracker.R
+import androidx.compose.ui.platform.LocalView
+import be.jellepauwels.wtracker.settings.StartOrientation
+import be.jellepauwels.wtracker.settings.AppSettings
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.LineLayer
 import be.jellepauwels.wtracker.search.LastPosition
@@ -159,7 +162,16 @@ fun MapScreen(
     var mapRef by remember { mutableStateOf<MapLibreMap?>(null) }
     var bearing by remember { mutableFloatStateOf(0f) }
     var metersPerPixel by remember { mutableDoubleStateOf(0.0) }
-    var orientation by remember { mutableStateOf(MapOrientationStore.load(context)) }
+    var orientation by remember {
+        mutableStateOf(
+            when (AppSettings.get(context).startOrientation) {
+                StartOrientation.Last -> MapOrientationStore.load(context)
+                StartOrientation.NorthUp -> MapOrientation.NorthUp
+                StartOrientation.HeadingUp -> MapOrientation.HeadingUp
+            },
+        )
+    }
+    val settings by AppSettings.flow(context).collectAsState()
     // True while the camera follows my position ("Volg mij").
     var following by remember { mutableStateOf(false) }
     val setOrientation: (MapOrientation) -> Unit = {
@@ -363,6 +375,13 @@ fun MapScreen(
     LaunchedEffect(layers, styleVersion) {
         val style = mapRef?.style?.takeIf { it.isFullyLoaded } ?: return@LaunchedEffect
         layers.applyTo(style)
+    }
+    // Screen stays on during a recording, if chosen in the settings.
+    val view = LocalView.current
+    val keepOn = recording != null && settings?.keepScreenOn == true
+    DisposableEffect(keepOn) {
+        view.keepScreenOn = keepOn
+        onDispose { view.keepScreenOn = false }
     }
     // Imported route in dark blue, with start and end points.
     LaunchedEffect(Unit) { ShownRoute.restore(context) }
@@ -673,7 +692,7 @@ fun MapScreen(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             val accuracy = lastLocation?.takeIf { it.hasAccuracy() }?.accuracy
-            if (gnss != null || accuracy != null) {
+            if (settings?.showGps != false && (gnss != null || accuracy != null)) {
                 val parts = buildList {
                     accuracy?.let { add(stringResource(R.string.gps_accuracy, it.roundToInt())) }
                     gnss?.let { q ->
@@ -690,7 +709,7 @@ fun MapScreen(
                         .padding(horizontal = 6.dp, vertical = 2.dp),
                 )
             }
-            elevation?.let { height ->
+            elevation?.takeIf { settings?.showElevation != false }?.let { height ->
                 Text(
                     text = stringResource(R.string.current_elevation, height.roundToInt()),
                     fontSize = 13.sp,
@@ -700,7 +719,7 @@ fun MapScreen(
                         .padding(horizontal = 6.dp, vertical = 2.dp),
                 )
             }
-            ScaleBar(metersPerPixel)
+            if (settings?.showScale != false) ScaleBar(metersPerPixel)
             Text(
                 text = stringResource(R.string.map_attribution),
                 fontSize = 10.sp,

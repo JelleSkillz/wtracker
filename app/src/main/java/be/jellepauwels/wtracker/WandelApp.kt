@@ -15,9 +15,10 @@ import be.jellepauwels.wtracker.ui.hikes.HikeSummaryScreen
 import be.jellepauwels.wtracker.ui.hikes.HikesScreen
 import be.jellepauwels.wtracker.ui.map.MapScreen
 import be.jellepauwels.wtracker.ui.settings.SettingsScreen
+import be.jellepauwels.wtracker.ui.settings.AboutScreen
 
 /** The screens of the app. Kept as a simple enum: no navigation library needed yet. */
-enum class Screen { Map, Settings, RecordingHelp, Hikes, HikeSummary, Search }
+enum class Screen { Map, Settings, RecordingHelp, Hikes, HikeSummary, Search, About }
 
 /**
  * Root composable. The map always stays composed (so it keeps its position);
@@ -49,6 +50,7 @@ fun WandelApp() {
             SettingsScreen(
                 onBack = { screen = Screen.Map },
                 onOpenRecordingHelp = { screen = Screen.RecordingHelp },
+                onOpenAbout = { screen = Screen.About },
             )
         }
         Screen.RecordingHelp -> {
@@ -66,6 +68,10 @@ fun WandelApp() {
                 },
                 onShowRoute = { screen = Screen.Map },
             )
+        }
+        Screen.About -> {
+            BackHandler { screen = Screen.Settings }
+            AboutScreen(onBack = { screen = Screen.Settings })
         }
         Screen.Search -> {
             BackHandler { screen = Screen.Map }

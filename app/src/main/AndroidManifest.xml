@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <!-- Temporary: only needed for the online demo style in phase 1. Removed in phase 2. -->
-    <uses-permission android:name="android.permission.INTERNET" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Own position on the map (phase 3). Foreground only, no background location. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -14,10 +12,15 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- No internet: all maps are offline. MapLibre asks for INTERNET; remove it from the merged manifest.
+         ACCESS_NETWORK_STATE stays: MapLibre crashes without it, and it only tells whether a network exists. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity

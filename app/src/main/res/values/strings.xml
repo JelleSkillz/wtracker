@@ -163,4 +163,35 @@
     <string name="kind_nature">Wood or nature area</string>
     <string name="kind_route">Hiking route</string>
     <string name="kind_place">Place</string>
+    <string name="settings_general">General</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">Same as the phone</string>
+    <string name="settings_start_orientation">Map when the app starts</string>
+    <string name="settings_orientation_last">As last time</string>
+    <string name="settings_orientation_north">North up</string>
+    <string name="settings_orientation_heading">Turns with your walking direction</string>
+    <string name="settings_show_on_screen">Show on screen</string>
+    <string name="settings_show_elevation">Current height</string>
+    <string name="settings_show_gps">GPS quality</string>
+    <string name="settings_show_scale">Scale bar</string>
+    <string name="settings_recording">Recording</string>
+    <string name="settings_gps_interval">GPS position every</string>
+    <plurals name="settings_seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+    <string name="settings_gps_interval_note">Every second is the most accurate. Less often saves some battery. Applies from the next recording.</string>
+    <string name="settings_keep_screen_on">Keep the screen on while recording</string>
+    <string name="settings_keep_screen_on_note">Handy to keep looking at the map, but uses much more battery.</string>
+    <string name="about_title">About</string>
+    <string name="about_intro">A hiking app for offline maps, recording hikes and following GPX routes. Everything stays on this phone.</string>
+    <string name="about_data_title">Map data</string>
+    <string name="about_osm">© OpenStreetMap contributors (ODbL): roads, paths, places, hiking routes, search</string>
+    <string name="about_protomaps">Protomaps: base map</string>
+    <string name="about_terrain">Mapterhorn, with Copernicus DEM and other elevation data: relief, contour lines, heights</string>
+    <string name="about_natural_earth">Natural Earth: country borders for cutting the maps</string>
+    <string name="about_fonts">Noto Sans (SIL Open Font License)</string>
+    <string name="about_code_title">Software</string>
+    <string name="about_maplibre">MapLibre Native (BSD license)</string>
+    <string name="about_privacy">wtracker has no internet access: your hikes, routes and position never leave the phone, unless you share them yourself.</string>
 </resources>

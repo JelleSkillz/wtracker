@@ -21,6 +21,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import be.jellepauwels.wtracker.MainActivity
 import be.jellepauwels.wtracker.R
+import be.jellepauwels.wtracker.settings.AppSettings
 import be.jellepauwels.wtracker.data.Hike
 import be.jellepauwels.wtracker.data.HikeState
 import be.jellepauwels.wtracker.data.PointFlag
@@ -273,7 +274,11 @@ class RecordingService : Service() {
     @SuppressLint("MissingPermission")
     private fun requestLocation() {
         locationManager.requestLocationUpdates(
-            LocationManager.GPS_PROVIDER, INTERVAL_MS, 0f, listener, Looper.getMainLooper(),
+            LocationManager.GPS_PROVIDER,
+            AppSettings.get(this).gpsIntervalS * 1000L,
+            0f,
+            listener,
+            Looper.getMainLooper(),
         )
         fullTracking.start()
     }
@@ -454,7 +459,6 @@ class RecordingService : Service() {
         private const val ALERT_CHANNEL_ID = "recording_alerts"
         private const val NOTIFICATION_ID = 1
         private const val ALERT_ID = 2
-        private const val INTERVAL_MS = 1000L
 
         fun start(context: Context) {
             ContextCompat.startForegroundService(context, intent(context, ACTION_START))

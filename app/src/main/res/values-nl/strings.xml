@@ -159,4 +159,35 @@
     <string name="kind_nature">Bos of natuurgebied</string>
     <string name="kind_route">Wandelroute</string>
     <string name="kind_place">Plaats</string>
+    <string name="settings_general">Algemeen</string>
+    <string name="settings_language">Taal</string>
+    <string name="settings_language_system">Zoals de telefoon</string>
+    <string name="settings_start_orientation">Kaart bij het opstarten</string>
+    <string name="settings_orientation_last">Zoals de vorige keer</string>
+    <string name="settings_orientation_north">Noord boven</string>
+    <string name="settings_orientation_heading">Draait mee met je wandelrichting</string>
+    <string name="settings_show_on_screen">Toon op scherm</string>
+    <string name="settings_show_elevation">Huidige hoogte</string>
+    <string name="settings_show_gps">GPS-kwaliteit</string>
+    <string name="settings_show_scale">Schaalbalk</string>
+    <string name="settings_recording">Opname</string>
+    <string name="settings_gps_interval">GPS-positie elke</string>
+    <plurals name="settings_seconds">
+        <item quantity="one">%d seconde</item>
+        <item quantity="other">%d seconden</item>
+    </plurals>
+    <string name="settings_gps_interval_note">Elke seconde is het nauwkeurigst. Minder vaak spaart wat batterij. Geldt vanaf de volgende opname.</string>
+    <string name="settings_keep_screen_on">Scherm aan laten tijdens een opname</string>
+    <string name="settings_keep_screen_on_note">Handig om naar de kaart te blijven kijken, maar kost veel meer batterij.</string>
+    <string name="about_title">Over</string>
+    <string name="about_intro">Een wandelapp voor offline kaarten, wandelingen opnemen en GPX-routes volgen. Alles blijft op deze telefoon.</string>
+    <string name="about_data_title">Kaartgegevens</string>
+    <string name="about_osm">© OpenStreetMap-bijdragers (ODbL): wegen, paden, plaatsen, wandelroutes, zoeken</string>
+    <string name="about_protomaps">Protomaps: basiskaart</string>
+    <string name="about_terrain">Mapterhorn, met Copernicus DEM en andere hoogtedata: reliëf, hoogtelijnen, hoogtes</string>
+    <string name="about_natural_earth">Natural Earth: landsgrenzen om de kaarten uit te knippen</string>
+    <string name="about_fonts">Noto Sans (SIL Open Font License)</string>
+    <string name="about_code_title">Software</string>
+    <string name="about_maplibre">MapLibre Native (BSD-licentie)</string>
+    <string name="about_privacy">wtracker heeft geen internettoegang: je wandelingen, routes en positie verlaten de telefoon nooit, tenzij je ze zelf deelt.</string>
 </resources>
