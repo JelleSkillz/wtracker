@@ -146,4 +146,20 @@
     <string name="route_on_map">On the map</string>
     <string name="route_delete_title">Delete route?</string>
     <string name="action_more">More</string>
+    <string name="action_search">Search</string>
+    <string name="search_hint">Place, peak or route</string>
+    <string name="search_missing">The search file (search.db) is not imported yet.</string>
+    <string name="search_nothing">Nothing found.</string>
+    <string name="search_near">near %1$s</string>
+    <string name="kind_city">City</string>
+    <string name="kind_town">Town</string>
+    <string name="kind_village">Village</string>
+    <string name="kind_suburb">District</string>
+    <string name="kind_hamlet">Hamlet</string>
+    <string name="kind_locality">Place name</string>
+    <string name="kind_peak">Peak</string>
+    <string name="kind_viewpoint">Viewpoint</string>
+    <string name="kind_nature">Wood or nature area</string>
+    <string name="kind_route">Hiking route</string>
+    <string name="kind_place">Place</string>
 </resources>

@@ -61,7 +61,7 @@ Protomaps-build ──► basemap.pmtiles   ─┐
 Hoogtedata      ──► terrain.pmtiles   ─┤
 Hoogtedata      ──► contours.pmtiles  ─┼──► kopiëren ──► app laadt bestanden
 OSM BE/NL/LU    ──► routes.pmtiles    ─┤                   uit eigen opslag
-OSM België      ──► search.db         ─┘
+OSM BE/NL/LU    ──► search.db         ─┘
 ```
 
 ### Technische keuzes
@@ -102,7 +102,7 @@ wtracker/
 │   ├── 02_terrain.sh      hoogtedata (Mapterhorn) → terrain.pmtiles (reliëf, alle landen samen)
 │   ├── 03_contours.sh     hoogtedata → contours.pmtiles (WSL: GDAL + tippecanoe)
 │   ├── 04_gr_routes.sh    OSM → routes.pmtiles (GR, knooppunten, MTB)
-│   ├── 05_search_index.py OSM → search.db
+│   ├── 05_search_index.py OSM → search.db (plaatsen, toppen, uitzichtpunten, bossen, routes)
 │   └── output/            gegenereerde bestanden (niet in git)
 └── docs/                  notities, schermontwerpen
     └── stijlvoorbeeld/    schermafbeeldingen die de gewenste kaartstijl tonen

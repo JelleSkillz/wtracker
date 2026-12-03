@@ -17,6 +17,7 @@ import java.io.IOException
  * a file whose name starts with "terrain" as elevation data (relief shading, height lookup),
  * a file whose name starts with "contours" as contour lines,
  * a file whose name starts with "routes" as hiking routes, node numbers and MTB paths.
+ * The search index "search.db" (phase 11) lives in the same folder.
  */
 object MapFiles {
 
@@ -26,6 +27,10 @@ object MapFiles {
     private const val TERRAIN_PREFIX = "terrain"
     private const val CONTOURS_PREFIX = "contours"
     private const val ROUTES_PREFIX = "routes"
+    private const val SEARCH_FILE = "search.db"
+
+    /** The search index, or null if it is not imported yet. */
+    fun searchDb(context: Context): File? = File(folder(context), SEARCH_FILE).takeIf { it.isFile }
 
     /** The imported map files, grouped by kind. */
     data class Imported(
@@ -74,7 +79,8 @@ object MapFiles {
         try {
             val (displayName, size) = queryNameAndSize(context, uri)
             val name = displayName?.let(::safeFileName)
-            if (name == null || !name.endsWith(EXTENSION, ignoreCase = true)) {
+            val isSearch = name != null && name.startsWith("search", ignoreCase = true) && name.endsWith(".db", ignoreCase = true)
+            if (name == null || (!isSearch && !name.endsWith(EXTENSION, ignoreCase = true))) {
                 return@withContext ImportResult.NotPmtiles
             }
             val dir = folder(context)
@@ -82,7 +88,8 @@ object MapFiles {
                 return@withContext ImportResult.NotEnoughSpace
             }
 
-            val target = File(dir, name.substring(0, name.length - EXTENSION.length) + EXTENSION)
+            val target = if (isSearch) File(dir, SEARCH_FILE)
+            else File(dir, name.substring(0, name.length - EXTENSION.length) + EXTENSION)
             val temp = File(dir, "${target.name}.part")
             val input = context.contentResolver.openInputStream(uri) ?: throw IOException("Cannot open $uri")
             input.use { inp ->
@@ -107,7 +114,7 @@ object MapFiles {
                     }
                 }
             }
-            if (!isPmtiles(temp)) {
+            if (if (isSearch) !isSqlite(temp) else !isPmtiles(temp)) {
                 temp.delete()
                 return@withContext ImportResult.NotPmtiles
             }
@@ -124,6 +131,12 @@ object MapFiles {
     private fun isPmtiles(file: File): Boolean = file.inputStream().use { inp ->
         val header = ByteArray(7)
         inp.read(header) == 7 && String(header, Charsets.US_ASCII) == "PMTiles"
+    }
+
+    /** SQLite files start with "SQLite format 3". */
+    private fun isSqlite(file: File): Boolean = file.inputStream().use { inp ->
+        val header = ByteArray(15)
+        inp.read(header) == 15 && String(header, Charsets.US_ASCII) == "SQLite format 3"
     }
 
     private fun queryNameAndSize(context: Context, uri: Uri): Pair<String?, Long> {

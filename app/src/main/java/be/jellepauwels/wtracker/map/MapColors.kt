@@ -36,5 +36,9 @@ object MapColors {
 
     /** Paths meant for mountain bikes: orange dotted, off by default. */
     const val MTB = "#EF6C00"
+
+    /** Search result: pin and the glow under a found route. */
+    const val SEARCH_PIN = "#6A1B9A"
+    const val SEARCH_HIGHLIGHT = "#FFD600"
     const val CONTOUR_LABEL = "#6E6E6E"
 }

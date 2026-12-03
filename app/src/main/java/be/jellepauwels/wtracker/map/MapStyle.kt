@@ -54,6 +54,7 @@ object MapStyle {
         addRoutes(sources, result, files.routes)
         addImportedRoute(sources, result)
         addRecordedTrack(sources, result)
+        addSearchPin(sources, result)
         template.put("layers", result)
         return template.toString()
     }
@@ -225,6 +226,16 @@ object MapStyle {
             )
             for (l in lines) insert(layers, firstSymbolIndex(layers), l)
 
+            // Glow under a route found with the search (filter set at runtime).
+            val highlight = layer(SEARCH_HIGHLIGHT_LAYER, "line", "hiking", 0)
+                .put("filter", JSONArray("""["==", ["get", "ref"], ""]"""))
+                .put("layout", JSONObject().put("line-join", "round").put("line-cap", "round"))
+                .put("paint", JSONObject()
+                    .put("line-color", MapColors.SEARCH_HIGHLIGHT)
+                    .put("line-opacity", 0.7)
+                    .put("line-width", JSONArray("""["interpolate", ["linear"], ["zoom"], 6, 6, 16, 12]""")))
+            insert(layers, indexOf(layers, "$GR_LAYER-casing-$i"), highlight)
+
             val label = layer("$GR_LAYER-label", "symbol", "hiking", GR_LABEL_MIN_ZOOM)
                 .put("layout", JSONObject()
                     .put("symbol-placement", "line")
@@ -286,6 +297,26 @@ object MapStyle {
         insert(layers, firstSymbolIndex(layers), ends)
     }
 
+    /** Pin for a search result, on top of everything. Filled in at runtime. */
+    private fun addSearchPin(sources: JSONObject, layers: JSONArray) {
+        sources.put(
+            SEARCH_PIN_SOURCE,
+            JSONObject().put("type", "geojson")
+                .put("data", JSONObject().put("type", "FeatureCollection").put("features", JSONArray())),
+        )
+        layers.put(
+            JSONObject()
+                .put("id", SEARCH_PIN_SOURCE)
+                .put("type", "circle")
+                .put("source", SEARCH_PIN_SOURCE)
+                .put("paint", JSONObject()
+                    .put("circle-radius", 9)
+                    .put("circle-color", MapColors.SEARCH_PIN)
+                    .put("circle-stroke-color", "#FFFFFF")
+                    .put("circle-stroke-width", 3)),
+        )
+    }
+
     /** Index of the first layer whose id starts with [prefix], or the end of the list. */
     private fun indexOf(layers: JSONArray, prefix: String): Int {
         for (i in 0 until layers.length()) {
@@ -308,6 +339,9 @@ object MapStyle {
 
     const val RECORDED_TRACK_SOURCE = "recorded-track"
     const val IMPORTED_ROUTE_SOURCE = "imported-route"
+    const val SEARCH_PIN_SOURCE = "search-pin"
+    /** Id prefix of the route glow for a search result (one per routes file). */
+    const val SEARCH_HIGHLIGHT_LAYER = "search-highlight"
 
     /** Icon for heritage (castles, forts, ruins, monuments), used by the layer "poi-heritage". */
     const val HERITAGE_ICON = "heritage"

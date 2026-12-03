@@ -142,4 +142,20 @@
     <string name="route_on_map">Op de kaart</string>
     <string name="route_delete_title">Route verwijderen?</string>
     <string name="action_more">Meer</string>
+    <string name="action_search">Zoeken</string>
+    <string name="search_hint">Plaats, top of route</string>
+    <string name="search_missing">Het zoekbestand (search.db) is nog niet geïmporteerd.</string>
+    <string name="search_nothing">Niets gevonden.</string>
+    <string name="search_near">bij %1$s</string>
+    <string name="kind_city">Stad</string>
+    <string name="kind_town">Stadje</string>
+    <string name="kind_village">Dorp</string>
+    <string name="kind_suburb">Wijk</string>
+    <string name="kind_hamlet">Gehucht</string>
+    <string name="kind_locality">Plaatsnaam</string>
+    <string name="kind_peak">Top</string>
+    <string name="kind_viewpoint">Uitzichtpunt</string>
+    <string name="kind_nature">Bos of natuurgebied</string>
+    <string name="kind_route">Wandelroute</string>
+    <string name="kind_place">Plaats</string>
 </resources>

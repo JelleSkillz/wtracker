@@ -82,6 +82,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import be.jellepauwels.wtracker.R
+import org.maplibre.android.style.expressions.Expression
+import org.maplibre.android.style.layers.LineLayer
+import be.jellepauwels.wtracker.search.LastPosition
+import be.jellepauwels.wtracker.search.SearchTarget
 import org.maplibre.android.geometry.LatLngBounds
 import be.jellepauwels.wtracker.map.MapColors
 import be.jellepauwels.wtracker.route.IncomingGpx
@@ -131,6 +135,7 @@ fun MapScreen(
     onOpenRecordingHelp: () -> Unit,
     onOpenHikes: () -> Unit,
     onOpenHike: (Long) -> Unit,
+    onOpenSearch: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -144,6 +149,8 @@ fun MapScreen(
     val shownRoute by ShownRoute.route.collectAsState()
     val routeFitRequests by ShownRoute.fitRequests.collectAsState()
     val incomingGpx by IncomingGpx.uri.collectAsState()
+    val searchTarget by SearchTarget.target.collectAsState()
+    val searchChoices by SearchTarget.choices.collectAsState()
     // Hiking routes under the finger after a tap on the map (null = nothing shown).
     var tappedRoutes by remember { mutableStateOf<List<RouteInfo>?>(null) }
     // null = no import running; -1 = running, size unknown; 0..1 = progress
@@ -247,6 +254,7 @@ fun MapScreen(
         LocationTracker(context) { location ->
             walkingHeading.onLocation(location)
             lastLocation = location
+            LastPosition.value = location.latitude to location.longitude
             mapRef?.locationComponent
                 ?.takeIf { it.isLocationComponentActivated }
                 ?.forceLocationUpdate(calm.filter(location))
@@ -339,6 +347,7 @@ fun MapScreen(
         val listener = MapLibreMap.OnMapClickListener { latLng ->
             val p = map.projection.toScreenLocation(latLng)
             val ids = map.style?.layers.orEmpty().map { it.id }.filter { it.startsWith(MapStyle.GR_LAYER) }
+            SearchTarget.clear()
             tappedRoutes = if (ids.isEmpty()) null else map
                 .queryRenderedFeatures(RectF(p.x - radius, p.y - radius, p.x + radius, p.y + radius), *ids.toTypedArray())
                 .map { RouteInfo(it.getStringProperty("ref"), it.getStringProperty("name"), it.getStringProperty("network")) }
@@ -378,6 +387,34 @@ fun MapScreen(
         // Import outside this effect: consume() changes its key, which would cancel the import.
         scope.launch { importGpx(context, uri) }
         IncomingGpx.consume()
+    }
+    // Search result: pin (places) or glow (routes), and move the map there.
+    LaunchedEffect(searchTarget, styleVersion) {
+        val style = mapRef?.style?.takeIf { it.isFullyLoaded } ?: return@LaunchedEffect
+        val t = searchTarget
+        val pin = if (t == null || t.kind == "route") """{"type":"FeatureCollection","features":[]}"""
+        else """{"type":"Feature","properties":{},"geometry":{"type":"Point","coordinates":[${t.lon},${t.lat}]}}"""
+        style.getSourceAs<GeoJsonSource>(MapStyle.SEARCH_PIN_SOURCE)?.setGeoJson(pin)
+        val ref = t?.takeIf { it.kind == "route" }?.let { it.ref ?: it.name } ?: ""
+        for (layer in style.layers) {
+            if (layer.id.startsWith(MapStyle.SEARCH_HIGHLIGHT_LAYER) && layer is LineLayer) {
+                layer.setFilter(Expression.eq(Expression.get("ref"), Expression.literal(ref)))
+            }
+        }
+    }
+    LaunchedEffect(searchChoices, mapRef) {
+        val map = mapRef ?: return@LaunchedEffect
+        val t = searchTarget ?: return@LaunchedEffect
+        following = false
+        if (map.locationComponent.isLocationComponentActivated) map.locationComponent.cameraMode = CameraMode.NONE
+        val b = t.bbox
+        val pad = (48 * context.resources.displayMetrics.density).toInt()
+        val update = if (b != null && (b[2] - b[0] > 0.002 || b[3] - b[1] > 0.002)) {
+            CameraUpdateFactory.newLatLngBounds(LatLngBounds.from(b[2], b[3], b[0], b[1]), pad, pad * 3, pad, pad * 3)
+        } else {
+            CameraUpdateFactory.newLatLngZoom(LatLng(t.lat, t.lon), zoomFor(t.kind))
+        }
+        map.animateCamera(update, 1200)
     }
     // Recorded track in pink.
     LaunchedEffect(track, styleVersion) {
@@ -442,6 +479,19 @@ fun MapScreen(
             Icon(
                 painter = painterResource(R.drawable.ic_map_import),
                 contentDescription = stringResource(R.string.action_import_maps),
+            )
+        }
+
+        SmallFloatingActionButton(
+            onClick = onOpenSearch,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .safeDrawingPadding()
+                .padding(start = 12.dp, top = 116.dp),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_search),
+                contentDescription = stringResource(R.string.action_search),
             )
         }
 
@@ -886,6 +936,14 @@ private const val ORIENTATION_ANIMATION_MS = 300L
 
 /** Top padding as part of the map height: 0.4 puts my position 20 % below the middle. */
 private const val AHEAD_FRACTION = 0.4
+
+/** Zoom level for a search result without an area. */
+private fun zoomFor(kind: String): Double = when (kind) {
+    "city" -> 12.0
+    "town" -> 13.0
+    "village", "suburb" -> 14.0
+    else -> 15.0
+}
 
 /** Imports a GPX file, shows it on the map and says how it went. */
 private suspend fun importGpx(context: Context, uri: Uri) {

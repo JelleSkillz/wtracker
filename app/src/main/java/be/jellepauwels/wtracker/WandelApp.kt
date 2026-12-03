@@ -8,13 +8,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import be.jellepauwels.wtracker.ui.help.RecordingHelpScreen
+import be.jellepauwels.wtracker.search.LastPosition
+import be.jellepauwels.wtracker.search.SearchTarget
+import be.jellepauwels.wtracker.ui.search.SearchScreen
 import be.jellepauwels.wtracker.ui.hikes.HikeSummaryScreen
 import be.jellepauwels.wtracker.ui.hikes.HikesScreen
 import be.jellepauwels.wtracker.ui.map.MapScreen
 import be.jellepauwels.wtracker.ui.settings.SettingsScreen
 
 /** The screens of the app. Kept as a simple enum: no navigation library needed yet. */
-enum class Screen { Map, Settings, RecordingHelp, Hikes, HikeSummary }
+enum class Screen { Map, Settings, RecordingHelp, Hikes, HikeSummary, Search }
 
 /**
  * Root composable. The map always stays composed (so it keeps its position);
@@ -31,6 +34,7 @@ fun WandelApp() {
         onOpenSettings = { screen = Screen.Settings },
         onOpenRecordingHelp = { screen = Screen.RecordingHelp },
         onOpenHikes = { screen = Screen.Hikes },
+        onOpenSearch = { screen = Screen.Search },
         onOpenHike = {
             hikeId = it
             summaryFromList = false
@@ -61,6 +65,17 @@ fun WandelApp() {
                     screen = Screen.HikeSummary
                 },
                 onShowRoute = { screen = Screen.Map },
+            )
+        }
+        Screen.Search -> {
+            BackHandler { screen = Screen.Map }
+            SearchScreen(
+                near = LastPosition.value,
+                onBack = { screen = Screen.Map },
+                onSelect = {
+                    SearchTarget.choose(it)
+                    screen = Screen.Map
+                },
             )
         }
         Screen.HikeSummary -> {
