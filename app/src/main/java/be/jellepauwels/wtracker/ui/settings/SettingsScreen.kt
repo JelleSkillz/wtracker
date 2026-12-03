@@ -17,6 +17,19 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import be.jellepauwels.wtracker.R
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.LocationListener
+import android.location.LocationManager
+import android.os.Looper
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.DisposableEffect
+import androidx.core.content.ContextCompat
+import be.jellepauwels.wtracker.location.GnssInfo
+import be.jellepauwels.wtracker.ui.GpsLevel
+import kotlin.math.roundToInt
 import be.jellepauwels.wtracker.settings.BodySettings
 import be.jellepauwels.wtracker.settings.AppSettings
 import be.jellepauwels.wtracker.settings.AppLanguage
@@ -70,6 +83,8 @@ fun SettingsScreen(onBack: () -> Unit, onOpenRecordingHelp: () -> Unit, onOpenAb
         },
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+            GpsSection()
+            HorizontalDivider()
             GeneralSection()
             HorizontalDivider()
             ShowOnScreenSection()
@@ -135,6 +150,64 @@ private fun SwitchRow(text: String, checked: Boolean, onChange: (Boolean) -> Uni
             }
         }
         Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+/** Live GPS reception: quality, accuracy, satellites and L5 band, while this page is open. */
+@SuppressLint("MissingPermission")
+@Composable
+private fun GpsSection() {
+    val context = LocalContext.current
+    val hasPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
+        PackageManager.PERMISSION_GRANTED
+    var accuracy by remember { mutableStateOf<Float?>(null) }
+    val gnssInfo = remember { GnssInfo(context) }
+    val gnss by gnssInfo.quality.collectAsState()
+    DisposableEffect(hasPermission) {
+        val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        val listener = LocationListener { location -> accuracy = location.takeIf { it.hasAccuracy() }?.accuracy }
+        if (hasPermission) {
+            runCatching {
+                manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, listener, Looper.getMainLooper())
+            }
+            gnssInfo.start()
+        }
+        onDispose {
+            manager.removeUpdates(listener)
+            gnssInfo.stop()
+        }
+    }
+    val level = GpsLevel.of(accuracy)
+    SectionTitle(stringResource(R.string.settings_gps))
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        Icon(painterResource(R.drawable.ic_satellite), null, tint = level.color, modifier = Modifier.size(28.dp))
+        Spacer(Modifier.width(12.dp))
+        Text(stringResource(level.label), style = MaterialTheme.typography.titleMedium, color = level.color)
+    }
+    val none = "–"
+    InfoRow(stringResource(R.string.settings_gps_accuracy), accuracy?.let { stringResource(R.string.gps_accuracy, it.roundToInt()) } ?: none)
+    InfoRow(stringResource(R.string.settings_gps_used), gnss?.used?.toString() ?: none)
+    InfoRow(stringResource(R.string.settings_gps_visible), gnss?.visible?.toString() ?: none)
+    InfoRow(
+        stringResource(R.string.settings_gps_dual),
+        gnss?.let { stringResource(if (it.dualFrequency) R.string.yes else R.string.no) } ?: none,
+    )
+    Text(
+        stringResource(R.string.settings_gps_note, GpsLevel.GOOD_M.toInt(), GpsLevel.FAIR_M.toInt()),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
+    )
+}
+
+@Composable
+private fun InfoRow(label: String, value: String) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(value, style = MaterialTheme.typography.bodyLarge)
     }
 }
 

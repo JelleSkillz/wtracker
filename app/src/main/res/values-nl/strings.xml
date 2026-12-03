@@ -194,4 +194,10 @@
     <string name="gps_quality_fair">GPS matig</string>
     <string name="gps_quality_weak">GPS zwak</string>
     <string name="gps_quality_searching">GPS zoekt</string>
+    <string name="settings_gps">GPS</string>
+    <string name="settings_gps_accuracy">Nauwkeurigheid</string>
+    <string name="settings_gps_used">Satellieten gebruikt</string>
+    <string name="settings_gps_visible">Satellieten zichtbaar</string>
+    <string name="settings_gps_dual">Tweede frequentie (L5)</string>
+    <string name="settings_gps_note">Groen: nauwkeurig tot %1$d m of beter. Oranje: tot %2$d m. Rood: minder nauwkeurig. Grijs: nog aan het zoeken. Onder open hemel is de GPS meestal binnen een minuut groen.</string>
 </resources>

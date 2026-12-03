@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GPS satellite: body with two solar panels and a signal arc. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:fillColor="#FF000000" android:pathData="M12,7.8 L16.2,12 L12,16.2 L7.8,12 Z" />
+    <path android:fillColor="#FF000000" android:pathData="M4.9,2.6 L9.4,7.1 L7.1,9.4 L2.6,4.9 Z" />
+    <path android:fillColor="#FF000000" android:pathData="M16.9,14.6 L21.4,19.1 L19.1,21.4 L14.6,16.9 Z" />
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M3.5,14.5 A6,6 0 0,0 9.5,20.5" />
+</vector>

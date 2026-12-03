@@ -44,7 +44,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Row
 import be.jellepauwels.wtracker.ui.theme.TrackColors
-import be.jellepauwels.wtracker.location.GnssQuality
+import be.jellepauwels.wtracker.ui.GpsLevel
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -630,7 +630,7 @@ fun MapScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
         val accuracy = lastLocation?.takeIf { it.hasAccuracy() }?.accuracy
-        if (settings?.showGps != false && (gnss != null || accuracy != null)) GpsBadge(accuracy, gnss)
+        if (settings?.showGps != false && hasLocation) GpsIcon(GpsLevel.of(accuracy), onClick = onOpenSettings)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         if (recording == null) {
             SmallFloatingActionButton(
@@ -928,45 +928,17 @@ internal fun rememberMapViewWithLifecycle(context: Context, textureMode: Boolean
     return mapView
 }
 
-/**
- * GPS quality at a glance: a coloured dot and word (green good, orange fair, red weak)
- * with the accuracy, and below it the satellites in use.
- */
+/** GPS quality as one satellite icon that turns from red (weak) to green (good). Tap: full info in Settings. */
 @Composable
-private fun GpsBadge(accuracy: Float?, gnss: GnssQuality?) {
-    val (color, label) = when {
-        accuracy == null -> Color(0xFF9E9E9E) to R.string.gps_quality_searching
-        accuracy <= GPS_GOOD_M -> Color(0xFF2E7D32) to R.string.gps_quality_good
-        accuracy <= GPS_FAIR_M -> Color(0xFFEF6C00) to R.string.gps_quality_fair
-        else -> Color(0xFFC62828) to R.string.gps_quality_weak
-    }
-    Column(
-        horizontalAlignment = Alignment.End,
-        modifier = Modifier
-            .background(Color(0xE6FFFFFF), RoundedCornerShape(10.dp))
-            .border(2.dp, color, RoundedCornerShape(10.dp))
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+private fun GpsIcon(level: GpsLevel, onClick: () -> Unit) {
+    SmallFloatingActionButton(
+        onClick = onClick,
+        containerColor = Color.White,
+        contentColor = level.color,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(10.dp).background(color, CircleShape))
-            Spacer(Modifier.width(6.dp))
-            Text(
-                text = stringResource(label) + (accuracy?.let { " · " + stringResource(R.string.gps_accuracy, it.roundToInt()) } ?: ""),
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                color = color,
-            )
-        }
-        gnss?.let { q ->
-            val sats = stringResource(R.string.gps_satellites, q.used, q.visible) +
-                if (q.dualFrequency) " · " + stringResource(R.string.gps_dual_frequency) else ""
-            Text(sats, fontSize = 11.sp, color = Color(0xFF444444))
-        }
+        Icon(painterResource(R.drawable.ic_satellite), stringResource(level.label))
     }
 }
-
-private const val GPS_GOOD_M = 10f
-private const val GPS_FAIR_M = 25f
 
 /** Centre on my position and follow me. Filled (primary colour) while the map follows. */
 @Composable

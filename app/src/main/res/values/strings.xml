@@ -198,4 +198,12 @@
     <string name="gps_quality_fair">GPS fair</string>
     <string name="gps_quality_weak">GPS weak</string>
     <string name="gps_quality_searching">GPS searching</string>
+    <string name="settings_gps">GPS</string>
+    <string name="settings_gps_accuracy">Accuracy</string>
+    <string name="settings_gps_used">Satellites used</string>
+    <string name="settings_gps_visible">Satellites visible</string>
+    <string name="settings_gps_dual">Second frequency (L5)</string>
+    <string name="settings_gps_note">Green: accurate to %1$d m or better. Orange: up to %2$d m. Red: less accurate. Grey: still searching. Under the open sky the GPS is usually green within a minute.</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
 </resources>
