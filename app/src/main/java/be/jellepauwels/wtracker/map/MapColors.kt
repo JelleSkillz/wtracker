@@ -11,4 +11,9 @@ object MapColors {
 
     /** Imported GPX route to follow: dark blue (phase 10). */
     const val IMPORTED_ROUTE = "#0D47A1"
+
+    /** Relief shading: soft, so roads, paths and routes stay clearly visible. */
+    const val HILLSHADE_SHADOW = "#5C5348"
+    const val HILLSHADE_HIGHLIGHT = "#FFFFFF"
+    const val HILLSHADE_ACCENT = "#5C5348"
 }

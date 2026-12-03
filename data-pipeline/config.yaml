@@ -14,3 +14,17 @@ basemap:
   maxzoom: 15
 
 output_dir: "output"
+
+# Small hilly test area around Durbuy, for relief and contour lines
+# (use: ./02_terrain.sh --test, ./03_contours.sh --test)
+hills_test_bbox: "5.35,50.30,5.55,50.40"
+
+terrain:
+  # Mapterhorn elevation tiles (terrarium-encoded WebP, 512 px, up to zoom 12)
+  terrain_source: "https://download.mapterhorn.com/planet.pmtiles"
+  terrain_maxzoom: 12
+
+contours:
+  # Contour line every 20 m, every 100 m a thicker line with a label
+  contour_interval: 20
+  contour_major: 100

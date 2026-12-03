@@ -85,6 +85,11 @@ import be.jellepauwels.wtracker.map.MapOrientation
 import be.jellepauwels.wtracker.map.MapOrientationStore
 import be.jellepauwels.wtracker.map.MapStyle
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import be.jellepauwels.wtracker.terrain.TerrainElevation
+import android.location.Location
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.gestures.RotateGestureDetector
 import org.maplibre.android.maps.MapLibreMap
@@ -111,7 +116,7 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
     val scope = rememberCoroutineScope()
     val mapView = rememberMapViewWithLifecycle(context)
 
-    var basemaps by remember { mutableStateOf(MapFiles.basemaps(context)) }
+    var mapFiles by remember { mutableStateOf(MapFiles.imported(context)) }
     // null = no import running; -1 = running, size unknown; 0..1 = progress
     var importProgress by remember { mutableStateOf<Float?>(null) }
 
@@ -196,11 +201,23 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
     }
     val compass = remember { CompassHeading(context) { walkingHeading.onCompass(it) } }
 
+    // Height of my position, looked up in the elevation data (terrain*.pmtiles).
+    var lastLocation by remember { mutableStateOf<Location?>(null) }
+    var elevation by remember { mutableStateOf<Double?>(null) }
+    val terrain = remember(mapFiles) { TerrainElevation(mapFiles.terrains) }
+    DisposableEffect(terrain) { onDispose { terrain.close() } }
+    LaunchedEffect(lastLocation, terrain) {
+        val location = lastLocation
+        elevation = if (location == null || !terrain.available) null
+        else withContext(Dispatchers.Default) { terrain.elevationAt(location.latitude, location.longitude) }
+    }
+
     // GPS positions go to the location dot and to the walking direction.
     val tracker = remember {
         val calm = CalmLocation()
         LocationTracker(context) { location ->
             walkingHeading.onLocation(location)
+            lastLocation = location
             mapRef?.locationComponent
                 ?.takeIf { it.isLocationComponentActivated }
                 ?.forceLocationUpdate(calm.filter(location))
@@ -245,8 +262,8 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
 
     // (Re)load the style whenever the list of map files changes.
     // The location dot is set up once, on the first style; MapLibre keeps it on later styles.
-    LaunchedEffect(basemaps) {
-        val json = MapStyle.build(context, basemaps)
+    LaunchedEffect(mapFiles) {
+        val json = MapStyle.build(context, mapFiles)
         mapView.getMapAsync { map ->
             map.setStyle(Style.Builder().fromJson(json)) { style ->
                 val component = map.locationComponent
@@ -305,7 +322,7 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
             importProgress = null
             val message = when (result) {
                 is MapFiles.ImportResult.Success -> {
-                    basemaps = MapFiles.basemaps(context)
+                    mapFiles = MapFiles.imported(context)
                     context.getString(R.string.import_done, result.file.name)
                 }
                 MapFiles.ImportResult.NotPmtiles -> context.getString(R.string.import_not_pmtiles)
@@ -449,7 +466,7 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
         val progress = importProgress
         if (progress != null) {
             ImportProgressCard(progress, Modifier.align(Alignment.Center))
-        } else if (basemaps.isEmpty()) {
+        } else if (mapFiles.basemaps.isEmpty()) {
             Card(modifier = Modifier.align(Alignment.Center).padding(32.dp)) {
                 Text(
                     text = stringResource(R.string.map_empty_hint),
@@ -466,6 +483,16 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
                 .padding(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
+            elevation?.let { height ->
+                Text(
+                    text = stringResource(R.string.current_elevation, height.roundToInt()),
+                    fontSize = 13.sp,
+                    color = Color(0xFF333333),
+                    modifier = Modifier
+                        .background(Color(0xB3FFFFFF), RoundedCornerShape(4.dp))
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                )
+            }
             ScaleBar(metersPerPixel)
             Text(
                 text = stringResource(R.string.map_attribution),

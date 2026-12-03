@@ -13,19 +13,31 @@ import java.io.IOException
  * The user imports them with the file picker; they stay there until the app is removed.
  *
  * Several files can sit next to each other (later: one file per region).
- * A file whose name starts with "basemap" is used as a base map.
+ * A file whose name starts with "basemap" is used as a base map,
+ * a file whose name starts with "terrain" as elevation data (relief shading, height lookup).
  */
 object MapFiles {
 
     private const val FOLDER = "maps"
     private const val EXTENSION = ".pmtiles"
     private const val BASEMAP_PREFIX = "basemap"
+    private const val TERRAIN_PREFIX = "terrain"
+
+    /** The imported map files, grouped by kind. */
+    data class Imported(val basemaps: List<File>, val terrains: List<File>)
+
+    fun imported(context: Context) = Imported(basemaps(context), terrains(context))
 
     fun folder(context: Context): File = File(context.filesDir, FOLDER).apply { mkdirs() }
 
     /** All imported base map files, sorted by name. */
-    fun basemaps(context: Context): List<File> =
-        folder(context).listFiles { f -> f.isFile && f.name.startsWith(BASEMAP_PREFIX) && f.name.endsWith(EXTENSION) }
+    fun basemaps(context: Context): List<File> = filesStartingWith(context, BASEMAP_PREFIX)
+
+    /** All imported elevation data files, sorted by name. */
+    fun terrains(context: Context): List<File> = filesStartingWith(context, TERRAIN_PREFIX)
+
+    private fun filesStartingWith(context: Context, prefix: String): List<File> =
+        folder(context).listFiles { f -> f.isFile && f.name.startsWith(prefix) && f.name.endsWith(EXTENSION) }
             ?.sortedBy { it.name }
             .orEmpty()
 

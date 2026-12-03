@@ -74,4 +74,5 @@
     <string name="stat_average">Gem. snelheid</string>
     <string name="stat_walking_average">Gem. wandelsnelheid</string>
     <string name="speed_kmh">%1$.1f km/u</string>
+    <string name="current_elevation">Hoogte: %1$d m</string>
 </resources>
