@@ -60,7 +60,7 @@ Computer (data-pipeline)                     Telefoon (app)
 Protomaps-build ──► basemap.pmtiles   ─┐
 Hoogtedata      ──► terrain.pmtiles   ─┤
 Hoogtedata      ──► contours.pmtiles  ─┼──► kopiëren ──► app laadt bestanden
-OSM België      ──► gr.pmtiles        ─┤                   uit eigen opslag
+OSM BE/NL/LU    ──► routes.pmtiles    ─┤                   uit eigen opslag
 OSM België      ──► search.db         ─┘
 ```
 
@@ -101,7 +101,7 @@ wtracker/
 │   ├── 01_basemap.sh      Protomaps-uitsnede per land → basemap-be|nl|lu.pmtiles
 │   ├── 02_terrain.sh      hoogtedata (Mapterhorn) → terrain.pmtiles (reliëf, alle landen samen)
 │   ├── 03_contours.sh     hoogtedata → contours.pmtiles (WSL: GDAL + tippecanoe)
-│   ├── 04_gr_routes.sh    OSM → gr.pmtiles
+│   ├── 04_gr_routes.sh    OSM → routes.pmtiles (GR, knooppunten, MTB)
 │   ├── 05_search_index.py OSM → search.db
 │   └── output/            gegenereerde bestanden (niet in git)
 └── docs/                  notities, schermontwerpen
@@ -302,7 +302,7 @@ OpenStreetMap bevat veel meer dan een wandelaar nodig heeft. De kaart toont alle
 | GR- en streek-GR-paden | Behouden | Eigen laag (zie fase 9). |
 | Wandelknooppunten | Vereenvoudigen | Alleen de knooppuntnummers, geen verbindingen als aparte laag. |
 | Fietsroutes en fietsknooppunten | Weglaten | |
-| MTB-paden en MTB-routes | Eigen laag, standaard uit | Paden die bedoeld zijn voor mountainbikes (`route=mtb`, `mtb:scale`, `bicycle=designated` zonder `foot=designated`, of `foot=no`) in een eigen, iets andere kleur. Aan/uit te zetten in instellingen of lagenmenu. Doel: in het bos zien dat een pad eigenlijk voor MTB is, zodat je een ander pad kan nemen. Gemaakt in fase 9 samen met de GR-paden (zelfde Geofabrik-data). |
+| MTB-paden en MTB-routes | Eigen laag, standaard uit | Paden die bedoeld zijn voor mountainbikes (`route=mtb`, `mtb=designated`, of een pad/bosweg met `bicycle=designated` zonder `foot=designated`, of met `foot=no`). Niet `mtb:scale`: dat is een moeilijkheidsgraad die op bijna elk bospad staat, ook op wandelpaden in een eigen, iets andere kleur. Aan/uit te zetten in instellingen of lagenmenu. Doel: in het bos zien dat een pad eigenlijk voor MTB is, zodat je een ander pad kan nemen. Gemaakt in fase 9 samen met de GR-paden (zelfde Geofabrik-data). |
 | Horeca (cafés, restaurants) | Weglaten | |
 | Winkels | Weglaten | |
 | Overnachtingen (hotels, B&B's, campings) | Weglaten | |
@@ -335,7 +335,7 @@ De selectie staat op één plek (kaartstijl in versie 1, Planetiler-profiel in v
 1. **Regio-indeling** overnemen of afleiden van de Organic Maps-`.poly`-bestanden (eerst Europa), omgezet naar GeoJSON.
 2. **Eigen basiskaart** met Planetiler volgens "Selectie van OSM-data" (vervangt de Protomaps-basiskaart).
 3. **Pipeline per regio**: voor elke regio met `pmtiles extract --region=<regio>.geojson` een pakket maken:
-   - `basemap.pmtiles`, `terrain.pmtiles`, `contours.pmtiles`, `gr.pmtiles`, `search.db`
+   - `basemap.pmtiles`, `terrain.pmtiles`, `contours.pmtiles`, `routes.pmtiles`, `search.db`
    - GR-paden en hoogtelijnen op Europees niveau één keer berekenen en daarna per regio uitknippen.
 4. **Catalogus** (`catalog.json`): per regio id, naam (NL/EN), bovenliggende regio, grootte, versie/datum, download-URL en controlesom (sha256).
 5. **Hosting**: statische bestanden op een goedkope opslagdienst (bv. object storage of GitHub Releases). Kosten van dataverkeer afwegen, zeker bij Play Store-publicatie.

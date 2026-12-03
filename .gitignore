@@ -1,5 +1,6 @@
 # Data-pipeline output (generated, too large for git)
 data-pipeline/output/
+data-pipeline/cache/
 
 # Android / Gradle
 .gradle/

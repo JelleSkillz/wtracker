@@ -26,5 +26,15 @@ object MapColors {
 
     /** Contour lines: grey, slightly transparent; labels a bit darker. */
     const val CONTOUR = "#808080"
+
+    /** GR paths: thin red-white dashed line, below the own tracks (README "Kleuren"). */
+    const val GR_RED = "#C62828"
+    const val GR_WHITE = "#FFFFFF"
+
+    /** Hiking node numbers: green like the signs in the field. */
+    const val NODE = "#2E7D32"
+
+    /** Paths meant for mountain bikes: orange dotted, off by default. */
+    const val MTB = "#EF6C00"
     const val CONTOUR_LABEL = "#6E6E6E"
 }

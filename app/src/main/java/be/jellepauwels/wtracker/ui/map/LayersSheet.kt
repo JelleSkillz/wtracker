@@ -1,6 +1,8 @@
 package be.jellepauwels.wtracker.ui.map
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,6 +31,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import be.jellepauwels.wtracker.R
@@ -45,6 +49,7 @@ fun LayersSheet(
     layers: MapLayers,
     hasRelief: Boolean,
     hasContours: Boolean,
+    hasRoutes: Boolean,
     onChange: (MapLayers) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -52,6 +57,7 @@ fun LayersSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
                 .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -69,6 +75,24 @@ fun LayersSheet(
                 checked = layers.contours && hasContours,
                 onCheckedChange = { onChange(layers.copy(contours = it)) },
             )
+            LayerRow(
+                title = stringResource(R.string.layer_gr),
+                missing = !hasRoutes,
+                checked = layers.gr && hasRoutes,
+                onCheckedChange = { onChange(layers.copy(gr = it)) },
+            )
+            LayerRow(
+                title = stringResource(R.string.layer_nodes),
+                missing = !hasRoutes,
+                checked = layers.nodes && hasRoutes,
+                onCheckedChange = { onChange(layers.copy(nodes = it)) },
+            )
+            LayerRow(
+                title = stringResource(R.string.layer_mtb),
+                missing = !hasRoutes,
+                checked = layers.mtb && hasRoutes,
+                onCheckedChange = { onChange(layers.copy(mtb = it)) },
+            )
             HorizontalDivider()
             Text(stringResource(R.string.legend_title), style = MaterialTheme.typography.titleMedium)
             LegendRow(stringResource(R.string.legend_relief)) { reliefSample() }
@@ -85,6 +109,9 @@ fun LayersSheet(
                 Spacer(Modifier.width(16.dp))
                 Text(stringResource(R.string.legend_heritage), style = MaterialTheme.typography.bodyMedium)
             }
+            LegendRow(stringResource(R.string.legend_gr)) { grSample() }
+            LegendRow(stringResource(R.string.legend_nodes)) { nodeSample() }
+            LegendRow(stringResource(R.string.legend_mtb)) { dashSample(MTB, 3f, 3f, 3.5f) }
             LegendRow(stringResource(R.string.legend_track)) { lineSample(TRACK, 6f) }
         }
     }
@@ -148,5 +175,29 @@ private fun DrawScope.peakSample() {
     drawPath(path, Color(0xFF6B5B4B))
 }
 
+private fun DrawScope.dashSample(color: Color, width: Float, on: Float, off: Float) {
+    drawLine(
+        color = color,
+        start = Offset(2f, size.height / 2),
+        end = Offset(size.width - 2f, size.height / 2),
+        strokeWidth = width * density,
+        pathEffect = PathEffect.dashPathEffect(floatArrayOf(on * density, off * density)),
+    )
+}
+
+private fun DrawScope.grSample() {
+    drawLine(Color.White, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), strokeWidth = 4 * density)
+    dashSample(GR, 2.5f, 5f, 5f)
+}
+
+private fun DrawScope.nodeSample() {
+    val c = Offset(size.width / 2, size.height / 2)
+    drawCircle(Color.White, radius = 9 * density, center = c)
+    drawCircle(NODE, radius = 9 * density, center = c, style = Stroke(1.5f * density))
+}
+
+private val GR = Color(android.graphics.Color.parseColor(MapColors.GR_RED))
+private val NODE = Color(android.graphics.Color.parseColor(MapColors.NODE))
+private val MTB = Color(android.graphics.Color.parseColor(MapColors.MTB))
 private val CONTOUR = Color(android.graphics.Color.parseColor(MapColors.CONTOUR))
 private val TRACK = Color(android.graphics.Color.parseColor(MapColors.RECORDED_TRACK))

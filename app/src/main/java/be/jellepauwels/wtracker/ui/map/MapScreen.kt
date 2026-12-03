@@ -82,6 +82,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import be.jellepauwels.wtracker.R
+import android.graphics.RectF
 import be.jellepauwels.wtracker.map.CompassHeading
 import be.jellepauwels.wtracker.map.MapFiles
 import be.jellepauwels.wtracker.map.MapOrientation
@@ -131,6 +132,8 @@ fun MapScreen(
     var mapFiles by remember { mutableStateOf(MapFiles.imported(context)) }
     var layers by remember { mutableStateOf(MapLayersStore.load(context)) }
     var showLayers by remember { mutableStateOf(false) }
+    // Hiking routes under the finger after a tap on the map (null = nothing shown).
+    var tappedRoutes by remember { mutableStateOf<List<RouteInfo>?>(null) }
     // null = no import running; -1 = running, size unknown; 0..1 = progress
     var importProgress by remember { mutableStateOf<Float?>(null) }
 
@@ -317,6 +320,24 @@ fun MapScreen(
             }
         }
     }
+    // Tap on a GR path: show its number and name.
+    DisposableEffect(mapRef) {
+        val map = mapRef ?: return@DisposableEffect onDispose {}
+        val radius = 16 * context.resources.displayMetrics.density
+        val listener = MapLibreMap.OnMapClickListener { latLng ->
+            val p = map.projection.toScreenLocation(latLng)
+            val ids = map.style?.layers.orEmpty().map { it.id }.filter { it.startsWith(MapStyle.GR_LAYER) }
+            tappedRoutes = if (ids.isEmpty()) null else map
+                .queryRenderedFeatures(RectF(p.x - radius, p.y - radius, p.x + radius, p.y + radius), *ids.toTypedArray())
+                .map { RouteInfo(it.getStringProperty("ref"), it.getStringProperty("name"), it.getStringProperty("network")) }
+                .distinct()
+                .take(4)
+                .ifEmpty { null }
+            tappedRoutes != null
+        }
+        map.addOnMapClickListener(listener)
+        onDispose { map.removeOnMapClickListener(listener) }
+    }
     // Relief and contour lines on or off (layers menu).
     LaunchedEffect(layers, styleVersion) {
         val style = mapRef?.style?.takeIf { it.isFullyLoaded } ?: return@LaunchedEffect
@@ -438,6 +459,17 @@ fun MapScreen(
             }
         }
 
+
+        tappedRoutes?.let { routes ->
+            RouteCard(
+                routes = routes,
+                onClose = { tappedRoutes = null },
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .safeDrawingPadding()
+                    .padding(start = 68.dp, end = 68.dp, top = 12.dp),
+            )
+        }
 
         RecordingControls(
             recording = recording,
@@ -579,6 +611,7 @@ fun MapScreen(
             layers = layers,
             hasRelief = mapFiles.terrains.isNotEmpty(),
             hasContours = mapFiles.contours.isNotEmpty(),
+            hasRoutes = mapFiles.routes.isNotEmpty(),
             onChange = {
                 layers = it
                 MapLayersStore.save(context, it)

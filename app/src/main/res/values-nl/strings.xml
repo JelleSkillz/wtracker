@@ -120,4 +120,13 @@
         <item quantity="other">%d wandelingen</item>
     </plurals>
     <string name="hikes_label">wandelingen</string>
+    <string name="layer_gr">GR-paden en streekpaden</string>
+    <string name="layer_nodes">Wandelknooppunten</string>
+    <string name="layer_mtb">MTB-paden</string>
+    <string name="legend_gr">GR-pad of streekpad (tik voor de naam)</string>
+    <string name="legend_nodes">Wandelknooppunt met nummer</string>
+    <string name="legend_mtb">Pad bedoeld voor mountainbikes</string>
+    <string name="route_iwn">Internationale wandelroute</string>
+    <string name="route_nwn">Nationale wandelroute (GR, LAW)</string>
+    <string name="route_rwn">Regionale wandelroute (streek-GR)</string>
 </resources>

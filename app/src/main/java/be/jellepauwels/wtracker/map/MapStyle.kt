@@ -51,6 +51,7 @@ object MapStyle {
         if (basemaps.isEmpty()) setBackground(result, EMPTY_BACKGROUND)
         addHillshade(sources, result, files.terrains)
         addContours(sources, result, files.contours)
+        addRoutes(sources, result, files.routes)
         addRecordedTrack(sources, result)
         template.put("layers", result)
         return template.toString()
@@ -191,6 +192,68 @@ object MapStyle {
         }
     }
 
+    /**
+     * Hiking routes, node numbers and MTB paths from routes*.pmtiles, above the roads and
+     * below the labels and the own tracks (README "Volgorde van lagen").
+     */
+    private fun addRoutes(sources: JSONObject, layers: JSONArray, routes: List<File>) {
+        routes.forEachIndexed { i, file ->
+            val sourceId = "$ROUTES_SOURCE-$i"
+            sources.put(sourceId, JSONObject().put("type", "vector").put("url", "pmtiles://file://${file.absolutePath}"))
+            fun layer(id: String, type: String, sourceLayer: String, minZoom: Int) = JSONObject()
+                .put("id", "$id-$i").put("type", type).put("source", sourceId)
+                .put("source-layer", sourceLayer).put("minzoom", minZoom)
+
+            val lines = listOf(
+                layer(MTB_LAYER, "line", "mtb", MTB_MIN_ZOOM)
+                    .put("layout", JSONObject().put("line-join", "round"))
+                    .put("paint", JSONObject()
+                        .put("line-color", MapColors.MTB)
+                        .put("line-dasharray", JSONArray("[1, 1.2]"))
+                        .put("line-width", JSONArray("""["interpolate", ["linear"], ["zoom"], 11, 1.2, 16, 3]"""))),
+                layer("$GR_LAYER-casing", "line", "hiking", GR_MIN_ZOOM)
+                    .put("layout", JSONObject().put("line-join", "round"))
+                    .put("paint", JSONObject()
+                        .put("line-color", MapColors.GR_WHITE)
+                        .put("line-width", JSONArray("""["interpolate", ["linear"], ["zoom"], 8, 1.5, 16, 4]"""))),
+                layer("$GR_LAYER-line", "line", "hiking", GR_MIN_ZOOM)
+                    .put("paint", JSONObject()
+                        .put("line-color", MapColors.GR_RED)
+                        .put("line-dasharray", JSONArray("[2, 2]"))
+                        .put("line-width", JSONArray("""["interpolate", ["linear"], ["zoom"], 8, 1, 16, 2.5]"""))),
+            )
+            for (l in lines) insert(layers, firstSymbolIndex(layers), l)
+
+            val label = layer("$GR_LAYER-label", "symbol", "hiking", GR_LABEL_MIN_ZOOM)
+                .put("layout", JSONObject()
+                    .put("symbol-placement", "line")
+                    .put("text-field", JSONArray("""["get", "ref"]"""))
+                    .put("text-font", JSONArray("""["Noto Sans Medium"]"""))
+                    .put("text-size", 11)
+                    .put("symbol-spacing", 400))
+                .put("paint", JSONObject()
+                    .put("text-color", MapColors.GR_RED)
+                    .put("text-halo-color", "#FFFFFF")
+                    .put("text-halo-width", 1.5))
+            val nodeCircle = layer("$NODE_LAYER-circle", "circle", "nodes", NODE_MIN_ZOOM)
+                .put("paint", JSONObject()
+                    .put("circle-radius", 9)
+                    .put("circle-color", "#FFFFFF")
+                    .put("circle-stroke-color", MapColors.NODE)
+                    .put("circle-stroke-width", 1.5))
+            val nodeLabel = layer("$NODE_LAYER-label", "symbol", "nodes", NODE_MIN_ZOOM)
+                .put("layout", JSONObject()
+                    .put("text-field", JSONArray("""["get", "ref"]"""))
+                    .put("text-font", JSONArray("""["Noto Sans Medium"]"""))
+                    .put("text-size", 10)
+                    .put("text-allow-overlap", true)
+                    .put("text-ignore-placement", true))
+                .put("paint", JSONObject().put("text-color", MapColors.NODE))
+            // Below the place and street names, above everything else.
+            for (l in listOf(label, nodeCircle, nodeLabel)) insert(layers, firstSymbolIndex(layers), l)
+        }
+    }
+
     /** Index of the first layer whose id starts with [prefix], or the end of the list. */
     private fun indexOf(layers: JSONArray, prefix: String): Int {
         for (i in 0 until layers.length()) {
@@ -227,5 +290,14 @@ object MapStyle {
     private const val CONTOUR_MIN_ZOOM = 12
     private const val CONTOUR_LABEL_MIN_ZOOM = 13
     private const val TERRAIN_TILE_SIZE = 512
+    private const val ROUTES_SOURCE = "routes"
+    /** Id prefixes of the route layers; used by the layers menu and for tapping a GR path. */
+    const val GR_LAYER = "routes-gr"
+    const val NODE_LAYER = "routes-node"
+    const val MTB_LAYER = "routes-mtb"
+    private const val GR_MIN_ZOOM = 8
+    private const val GR_LABEL_MIN_ZOOM = 12
+    private const val NODE_MIN_ZOOM = 14
+    private const val MTB_MIN_ZOOM = 11
     private const val HILLSHADE_EXAGGERATION = 0.35
 }

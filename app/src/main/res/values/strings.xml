@@ -124,4 +124,13 @@
         <item quantity="other">%d hikes</item>
     </plurals>
     <string name="hikes_label">hikes</string>
+    <string name="layer_gr">GR paths and regional routes</string>
+    <string name="layer_nodes">Hiking node numbers</string>
+    <string name="layer_mtb">Mountain bike paths</string>
+    <string name="legend_gr">GR path or regional route (tap for the name)</string>
+    <string name="legend_nodes">Hiking node with its number</string>
+    <string name="legend_mtb">Path meant for mountain bikes</string>
+    <string name="route_iwn">International hiking route</string>
+    <string name="route_nwn">National hiking route (GR, LAW)</string>
+    <string name="route_rwn">Regional hiking route (streek-GR)</string>
 </resources>
