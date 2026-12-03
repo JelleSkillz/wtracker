@@ -375,8 +375,9 @@ fun MapScreen(
     // A GPX file opened from another app ("Openen met" / share).
     LaunchedEffect(incomingGpx) {
         val uri = incomingGpx ?: return@LaunchedEffect
+        // Import outside this effect: consume() changes its key, which would cancel the import.
+        scope.launch { importGpx(context, uri) }
         IncomingGpx.consume()
-        importGpx(context, uri)
     }
     // Recorded track in pink.
     LaunchedEffect(track, styleVersion) {
@@ -904,11 +905,13 @@ private suspend fun importGpx(context: Context, uri: Uri) {
 private fun routeGeoJson(route: LoadedRoute?): String {
     val points = route?.points.orEmpty()
     if (points.size < 2) return """{"type":"FeatureCollection","features":[]}"""
-    val line = points.joinToString(",", "[", "]") { "[${it.lon},${it.lat}]" }
+    val lines = RouteMath.parts(points).joinToString(",", "[", "]") { part ->
+        part.joinToString(",", "[", "]") { "[${it.lon},${it.lat}]" }
+    }
     fun point(p: RoutePoint, color: String) =
         """{"type":"Feature","properties":{"color":"$color"},"geometry":{"type":"Point","coordinates":[${p.lon},${p.lat}]}}"""
     return """{"type":"FeatureCollection","features":[""" +
-        """{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":$line}},""" +
+        """{"type":"Feature","properties":{},"geometry":{"type":"MultiLineString","coordinates":$lines}},""" +
         point(points.first(), MapColors.START) + "," + point(points.last(), MapColors.END) + "]}"
 }
 

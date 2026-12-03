@@ -269,7 +269,7 @@ object MapStyle {
             .put("id", "$IMPORTED_ROUTE_SOURCE-line")
             .put("type", "line")
             .put("source", IMPORTED_ROUTE_SOURCE)
-            .put("filter", JSONArray("""["==", ["geometry-type"], "LineString"]"""))
+            .put("filter", JSONArray("""["in", ["geometry-type"], ["literal", ["LineString", "MultiLineString"]]]"""))
             .put("layout", JSONObject().put("line-cap", "round").put("line-join", "round"))
             .put("paint", JSONObject().put("line-color", MapColors.IMPORTED_ROUTE).put("line-width", 5))
         val ends = JSONObject()

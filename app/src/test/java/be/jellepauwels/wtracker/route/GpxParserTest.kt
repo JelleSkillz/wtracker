@@ -63,6 +63,23 @@ class GpxParserTest {
     }
 
     @Test
+    fun gapsBetweenLooseLinesDoNotCount() {
+        // Two pieces 1112 m long each, 5 km apart: 2224 m walked, drawn as two parts.
+        val points = RouteMath.points(
+            listOf(
+                listOf(GpxPoint(50.0, 5.0), GpxPoint(50.01, 5.0)),
+                listOf(GpxPoint(50.06, 5.0), GpxPoint(50.07, 5.0)),
+            ),
+        ) { null }
+        assertEquals(2224.0, points.last().distanceM, 5.0)
+        assertEquals(2, RouteMath.parts(points).size)
+        // Close to the second piece: progress is measured along that piece, not across the gap.
+        val p = RouteMath.progress(points, 50.065, 5.0)!!
+        assertEquals(1668.0, p.doneM, 5.0)
+        assertTrue(p.onRoute)
+    }
+
+    @Test
     fun estimateAddsClimbing() {
         // 9 km at 4.5 km/h = 2 h, plus 300 m climbing = 30 min.
         assertEquals(150 * 60_000L, RouteMath.estimate(9000.0, 300.0))

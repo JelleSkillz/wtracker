@@ -42,14 +42,24 @@ object RouteMath {
     const val PACE_KMH = 4.5
     const val MINUTES_PER_10M_ASCENT = 1.0
 
-    /** Joins the lines of a file into one route (lines one after the other) with distances. */
+    /** A jump between two lines of a file larger than this is a gap: not walked, not drawn (m). */
+    const val GAP_M = 100.0
+
+    /**
+     * Joins the lines of a file into one route (lines one after the other) with distances.
+     * Between lines that do not connect (more than [GAP_M] apart, common in files made from
+     * OpenStreetMap) no distance is added; [isGap] finds those places again.
+     */
     fun points(lines: List<List<GpxPoint>>, height: (GpxPoint) -> Double?): List<RoutePoint> {
         val out = ArrayList<RoutePoint>(lines.sumOf { it.size })
         var distance = 0.0
         var previous: GpxPoint? = null
         for (line in lines) {
             for (p in line) {
-                previous?.let { distance += distance(it.lat, it.lon, p.lat, p.lon) }
+                previous?.let {
+                    val step = distance(it.lat, it.lon, p.lat, p.lon)
+                    if (p !== line.first() || step <= GAP_M) distance += step
+                }
                 out += RoutePoint(p.lat, p.lon, height(p), distance)
                 previous = p
             }
@@ -75,6 +85,19 @@ object RouteMath {
         return RouteStats(distance, elevation, profile, estimate(distance, elevation.ascentM))
     }
 
+    /** True between two points that lie on different, unconnected lines. */
+    fun isGap(a: RoutePoint, b: RoutePoint) = a.distanceM == b.distanceM && distance(a.lat, a.lon, b.lat, b.lon) > 1.0
+
+    /** The route split at the gaps, for drawing. */
+    fun parts(points: List<RoutePoint>): List<List<RoutePoint>> {
+        val parts = mutableListOf<MutableList<RoutePoint>>()
+        points.forEachIndexed { i, p ->
+            if (i == 0 || isGap(points[i - 1], p)) parts += mutableListOf<RoutePoint>()
+            parts.last() += p
+        }
+        return parts.filter { it.size >= 2 }
+    }
+
     fun estimate(distanceM: Double, ascentM: Double): Long {
         val hours = distanceM / 1000 / PACE_KMH
         val minutes = hours * 60 + ascentM / 10 * MINUTES_PER_10M_ASCENT
@@ -94,6 +117,7 @@ object RouteMath {
         for (i in 0 until points.size - 1) {
             val a = points[i]
             val b = points[i + 1]
+            if (isGap(a, b)) continue
             val ax = (a.lon - lon) * kx
             val ay = (a.lat - lat) * ky
             val bx = (b.lon - lon) * kx
