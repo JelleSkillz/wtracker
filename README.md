@@ -358,8 +358,10 @@ Nog niet beslist; de keuzes hierboven houden de mogelijkheid open. Extra werk bi
 
 ## Open punten
 - **Bediening en schermindeling** (welke knoppen, waar, hoe groot; waar de huidige hoogte en statistieken staan): nog te bepalen. Tot dan bouwt Claude Code eenvoudige, tijdelijke knoppen en vraagt het voordat het de indeling vastlegt.
+  - Idee van Jelle (3 december 2026): alles wat bovenop de kaart komt (hoogte, GPS-kwaliteit, statistieken, schaalbalk, …) staat standaard in de **instellingen**, elk met een vinkje **"Toon op scherm"**. Zo voeg je eenvoudig een paar gegevens toe aan het kaartscherm of laat je ze weg.
 - Hoogteprofiel bij opgenomen tochten: GPS-hoogte is onnauwkeurig. Eventueel later hoogte opzoeken in de hoogtedata.
-- Zoomniveaus en bestandsgrootte afwegen (detail vs. opslag).
+- Zoomniveaus en bestandsgrootte afwegen (detail vs. opslag). Getest op 3 december 2026: de Protomaps-kaart van België tot zoom 14 is 354 MB in plaats van 787 MB, maar dan verdwijnen bankjes, haltes, bronnen en infoborden (die zitten alleen in zoom 15). Daarom blijft zoom 15 in versie 1. In het Planetiler-profiel van versie 2 komen die gegevens al in zoom 14. Vlotheid en duidelijke zichtbaarheid wegen zwaarder dan bestandsgrootte.
+- **GPS-nauwkeurigheid**: tijdens een opname staat de GPS-chip op volledige tracking (geen pauzes om batterij te sparen). Op de kaart staat de GPS-kwaliteit (± m, satellieten, L1+L5). Tip: open de app vóór een wandeling even met internet, zodat de telefoon de satellietgegevens heeft. Dan heb je sneller een goede positie, ook in vliegtuigmodus.
 - Interval hoogtelijnen: standaard 20 m met elke 100 m een dikkere, gelabelde lijn (instelbaar in `config.yaml`); in vlakke streken eventueel 10 m.
 
 ## Naamsvermelding

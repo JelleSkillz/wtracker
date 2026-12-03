@@ -22,6 +22,7 @@ import be.jellepauwels.wtracker.data.Hike
 import android.text.format.DateUtils
 import be.jellepauwels.wtracker.location.CalmLocation
 import be.jellepauwels.wtracker.location.LocationTracker
+import be.jellepauwels.wtracker.location.GnssInfo
 import be.jellepauwels.wtracker.map.HeadingCompassEngine
 import be.jellepauwels.wtracker.map.WalkingHeading
 import org.maplibre.android.location.LocationComponentActivationOptions
@@ -206,6 +207,8 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
 
     // Height of my position, looked up in the elevation data (terrain*.pmtiles).
     var lastLocation by remember { mutableStateOf<Location?>(null) }
+    val gnssInfo = remember { GnssInfo(context) }
+    val gnss by gnssInfo.quality.collectAsState()
     var elevation by remember { mutableStateOf<Double?>(null) }
     val terrain = remember(mapFiles) { TerrainElevation(mapFiles.terrains) }
     DisposableEffect(terrain) { onDispose { terrain.close() } }
@@ -259,8 +262,14 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
     }
     val gpsActive = resumed && hasLocation
     DisposableEffect(gpsActive) {
-        if (gpsActive) tracker.start()
-        onDispose { tracker.stop() }
+        if (gpsActive) {
+            tracker.start()
+            gnssInfo.start()
+        }
+        onDispose {
+            tracker.stop()
+            gnssInfo.stop()
+        }
     }
 
     // (Re)load the style whenever the list of map files changes.
@@ -497,6 +506,24 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
                 .padding(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
+            val accuracy = lastLocation?.takeIf { it.hasAccuracy() }?.accuracy
+            if (gnss != null || accuracy != null) {
+                val parts = buildList {
+                    accuracy?.let { add(stringResource(R.string.gps_accuracy, it.roundToInt())) }
+                    gnss?.let { q ->
+                        add(stringResource(R.string.gps_satellites, q.used, q.visible))
+                        if (q.dualFrequency) add(stringResource(R.string.gps_dual_frequency))
+                    }
+                }
+                Text(
+                    text = stringResource(R.string.gps_label) + " " + parts.joinToString(" · "),
+                    fontSize = 11.sp,
+                    color = Color(0xFF333333),
+                    modifier = Modifier
+                        .background(Color(0xB3FFFFFF), RoundedCornerShape(4.dp))
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                )
+            }
             elevation?.let { height ->
                 Text(
                     text = stringResource(R.string.current_elevation, height.roundToInt()),

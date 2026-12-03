@@ -86,4 +86,8 @@
     <string name="legend_contour_major">Om de 100 m, met de hoogte</string>
     <string name="legend_peak">Top met naam en hoogte</string>
     <string name="legend_track">Je gewandelde track</string>
+    <string name="gps_label">GPS</string>
+    <string name="gps_accuracy">± %1$d m</string>
+    <string name="gps_satellites">%1$d van %2$d satellieten</string>
+    <string name="gps_dual_frequency">L1+L5</string>
 </resources>

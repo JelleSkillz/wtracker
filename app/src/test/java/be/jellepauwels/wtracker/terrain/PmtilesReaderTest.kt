@@ -4,6 +4,7 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.io.File
@@ -45,16 +46,32 @@ class PmtilesReaderTest {
         assertEquals(694.0, TerrainElevation.terrarium(argb), 0.001)
     }
 
-    /** Only runs on the PC after ./02_terrain.sh: every Belgian tile at zoom 12 can be read. */
+    /**
+     * Only runs on the PC after ./02_terrain.sh: the whole file can be read (also through the
+     * leaf directories), and places in every country have elevation tiles.
+     */
     @Test
-    fun readsEveryTileOfTheBelgiumFile() {
+    fun readsTheWholeTerrainFile() {
         val file = File("../data-pipeline/output/terrain.pmtiles")
         assumeTrue(file.exists())
         PmtilesReader(file).use { reader ->
             val z = reader.maxZoom
-            val (x0, y0) = tile(z, 2.6, 51.45)
-            val (x1, y1) = tile(z, 6.35, 49.55)
-            for (x in x0..x1) for (y in y0..y1) assertNotNull("tile $z/$x/$y", reader.tile(z, x, y))
+            val (x0, y0) = tile(z, 2.48, 53.6)
+            val (x1, y1) = tile(z, 7.24, 49.4)
+            var found = 0
+            for (x in x0..x1) for (y in y0..y1) if (reader.tile(z, x, y) != null) found++
+            assertTrue("tiles found: $found", found > 1000)
+            val places = mapOf(
+                "Botrange" to (6.0932 to 50.5013),
+                "Brussel" to (4.3517 to 50.8466),
+                "Amsterdam" to (4.9041 to 52.3676),
+                "Vaalserberg" to (6.0208 to 50.7548),
+                "Luxemburg" to (6.1296 to 49.6116),
+            )
+            for ((name, lonLat) in places) {
+                val (x, y) = tile(z, lonLat.first, lonLat.second)
+                assertNotNull(name, reader.tile(z, x, y))
+            }
         }
     }
 

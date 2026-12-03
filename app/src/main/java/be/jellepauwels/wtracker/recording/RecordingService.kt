@@ -1,5 +1,6 @@
 package be.jellepauwels.wtracker.recording
 
+import be.jellepauwels.wtracker.location.GnssFullTracking
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
@@ -57,6 +58,7 @@ class RecordingService : Service() {
     private val writeLock = Mutex()
     private val dao by lazy { WandelDatabase.get(this).hikeDao() }
     private val locationManager by lazy { getSystemService(LOCATION_SERVICE) as LocationManager }
+    private val fullTracking by lazy { GnssFullTracking(this) }
     private val notificationManager by lazy { getSystemService(NOTIFICATION_SERVICE) as NotificationManager }
     private val listener = LocationListener { onLocation(it) }
 
@@ -110,6 +112,7 @@ class RecordingService : Service() {
 
     private fun stop() {
         locationManager.removeUpdates(listener)
+        fullTracking.stop()
         notificationManager.cancel(ALERT_ID)
         val recording = RecordingState.recording.value
         RecordingState.mutable.value = null
@@ -187,6 +190,7 @@ class RecordingService : Service() {
         val recording = RecordingState.recording.value ?: return
         if (recording.paused) return
         locationManager.removeUpdates(listener)
+        fullTracking.stop()
         closeRun(System.currentTimeMillis(), RunEnd.Manual)
         val paused = recording.copy(
             paused = true,
@@ -230,6 +234,7 @@ class RecordingService : Service() {
         locationManager.requestLocationUpdates(
             LocationManager.GPS_PROVIDER, INTERVAL_MS, 0f, listener, Looper.getMainLooper(),
         )
+        fullTracking.start()
     }
 
     private fun onLocation(location: Location) {
@@ -377,6 +382,7 @@ class RecordingService : Service() {
 
     override fun onDestroy() {
         locationManager.removeUpdates(listener)
+        fullTracking.stop()
         scope.cancel()
         super.onDestroy()
     }
