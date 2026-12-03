@@ -379,7 +379,7 @@ In de app (bv. onder "Over"):
 - [x] Fase 3 – Positie op de kaart
 - [x] Fase 4 – Wandeling opnemen
 - [ ] Fase 5 – GPS-filters en wandelstatistieken (live)
-- [ ] Fase 6 – Reliëf, hoogtelijnen en hoogtedata
+- [x] Fase 6 – Reliëf, hoogtelijnen en hoogtedata
 - [ ] Fase 7 – Hoogtemeters, hoogteprofiel en calorieën
 - [ ] Fase 8 – Tochtenoverzicht en samenvatting
 - [ ] Fase 9 – GR-paden
