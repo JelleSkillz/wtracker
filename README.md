@@ -383,6 +383,6 @@ In de app (bv. onder "Over"):
 - [ ] Fase 7 – Hoogtemeters, hoogteprofiel en calorieën
 - [x] Fase 8 – Tochtenoverzicht en samenvatting
 - [x] Fase 9 – GR-paden
-- [ ] Fase 10 – GPX importeren en volgen
+- [x] Fase 10 – GPX importeren en volgen
 - [ ] Fase 11 – Zoeken
 - [ ] Fase 12 – Afwerking
