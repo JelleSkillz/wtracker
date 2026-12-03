@@ -106,10 +106,21 @@
     <string name="action_cancel">Cancel</string>
     <string name="hikes_title">My hikes</string>
     <string name="hikes_empty">No hikes yet. Record one with the button at the bottom of the map.</string>
-    <string name="hikes_total">%1$s · %2$d · %3$s</string>
     <string name="hike_rename">Rename</string>
     <string name="hike_delete">Delete</string>
     <string name="hike_delete_title">Delete hike?</string>
     <string name="hike_delete_text">%1$s is deleted for good. This cannot be undone.</string>
     <string name="hike_ignored">%1$s not counted (vehicle or GPS jumps), grey dashed on the map.</string>
+    <string name="action_share">Share</string>
+    <string name="share_image">Picture (map and numbers)</string>
+    <string name="share_gpx">GPX file</string>
+    <string name="section_pace">Pace</string>
+    <string name="section_elevation">Elevation</string>
+    <string name="section_energy">Energy</string>
+    <string name="hikes_month">%1$s · %2$s · %3$s</string>
+    <string name="hikes_default_name">Hike at %1$s</string>
+    <plurals name="hikes_count">
+        <item quantity="one">%d hike</item>
+        <item quantity="other">%d hikes</item>
+    </plurals>
 </resources>

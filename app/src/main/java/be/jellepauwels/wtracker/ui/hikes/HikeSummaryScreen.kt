@@ -11,7 +11,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import android.text.format.DateUtils
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import be.jellepauwels.wtracker.export.HikeImage
+import be.jellepauwels.wtracker.ui.theme.TrackColors
+import org.maplibre.android.maps.MapView
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -54,7 +66,6 @@ import be.jellepauwels.wtracker.ui.formatDistance
 import be.jellepauwels.wtracker.ui.formatDuration
 import be.jellepauwels.wtracker.ui.formatSpeed
 import be.jellepauwels.wtracker.ui.map.ElevationProfile
-import be.jellepauwels.wtracker.ui.map.StatCell
 import be.jellepauwels.wtracker.ui.map.formatMeters
 import be.jellepauwels.wtracker.ui.map.rememberMapViewWithLifecycle
 import be.jellepauwels.wtracker.ui.map.trackGeoJson
@@ -80,6 +91,9 @@ fun HikeSummaryScreen(hikeId: Long, onBack: () -> Unit) {
     var summary by remember(hikeId) { mutableStateOf<HikeSummary?>(null) }
     var renaming by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
+    var shareMenu by remember { mutableStateOf(false) }
+    // Texture mode: this map lies on top of the main map, two surfaces would fight.
+    val mapView = rememberMapViewWithLifecycle(context, textureMode = true)
 
     // Right after Stop the service is still saving: recalculate once the hike is finished.
     LaunchedEffect(hikeId, hike?.endTime, hike?.kcal) {
@@ -102,8 +116,34 @@ fun HikeSummaryScreen(hikeId: Long, onBack: () -> Unit) {
                         IconButton(onClick = { renaming = true }) {
                             Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.hike_rename))
                         }
-                        IconButton(onClick = { scope.launch { GpxExport.share(context, hikeId) } }) {
-                            Icon(painterResource(R.drawable.ic_share), stringResource(R.string.gpx_share))
+                        Box {
+                            IconButton(onClick = { shareMenu = true }) {
+                                Icon(painterResource(R.drawable.ic_share), stringResource(R.string.action_share))
+                            }
+                            DropdownMenu(expanded = shareMenu, onDismissRequest = { shareMenu = false }) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.share_image)) },
+                                    onClick = {
+                                        shareMenu = false
+                                        val s = summary ?: return@DropdownMenuItem
+                                        val h = hike ?: return@DropdownMenuItem
+                                        mapView.getMapAsync { map ->
+                                            map.snapshot { bitmap ->
+                                                scope.launch {
+                                                    HikeImage.share(context, s, title, timeRange(context, h), bitmap)
+                                                }
+                                            }
+                                        }
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.share_gpx)) },
+                                    onClick = {
+                                        shareMenu = false
+                                        scope.launch { GpxExport.share(context, hikeId) }
+                                    },
+                                )
+                            }
                         }
                         IconButton(onClick = { deleting = true }) {
                             Icon(painterResource(R.drawable.ic_delete), stringResource(R.string.hike_delete))
@@ -121,8 +161,12 @@ fun HikeSummaryScreen(hikeId: Long, onBack: () -> Unit) {
             return@Scaffold
         }
         Column(Modifier.fillMaxSize().padding(padding)) {
-            OverviewMap(s, Modifier.fillMaxWidth().height(300.dp))
-            SummaryStats(s, Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp))
+            OverviewMap(s, mapView, Modifier.fillMaxWidth().height(260.dp))
+            SummaryStats(
+                s,
+                hike?.let { timeRange(context, it) } ?: "",
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
+            )
         }
     }
 
@@ -173,57 +217,95 @@ fun HikeSummaryScreen(hikeId: Long, onBack: () -> Unit) {
 }
 
 @Composable
-private fun SummaryStats(s: HikeSummary, modifier: Modifier) {
+private fun SummaryStats(s: HikeSummary, when_: String, modifier: Modifier) {
     val context = LocalContext.current
     val stats = s.stats
     val elevation = stats.elevation
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row {
-            StatCell(stringResource(R.string.stat_distance), formatDistance(context, stats.distanceM), Modifier.weight(1f))
-            StatCell(stringResource(R.string.stat_time), formatDuration(stats.totalMs), Modifier.weight(1f))
+        Text(when_, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+        // The three numbers that matter most, big.
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+            Row(Modifier.fillMaxWidth().padding(vertical = 16.dp, horizontal = 8.dp)) {
+                HeroStat(formatDistance(context, stats.distanceM), stringResource(R.string.stat_distance), Modifier.weight(1f))
+                HeroStat(formatDuration(stats.totalMs), stringResource(R.string.stat_time), Modifier.weight(1f))
+                HeroStat(formatMeters(elevation.ascentM), stringResource(R.string.stat_ascent), Modifier.weight(1f))
+            }
         }
-        Row {
-            StatCell(stringResource(R.string.stat_moving_time), formatDuration(stats.movingMs), Modifier.weight(1f), small = true)
-            StatCell(
-                stringResource(R.string.stat_rests),
-                stringResource(R.string.stat_rests_value, stats.restCount, formatDuration(stats.restMs)),
-                Modifier.weight(1f), small = true,
-            )
+
+        Section(stringResource(R.string.section_pace)) {
+            StatRow(stringResource(R.string.stat_moving_time), formatDuration(stats.movingMs))
+            StatRow(stringResource(R.string.stat_rests), stringResource(R.string.stat_rests_value, stats.restCount, formatDuration(stats.restMs)))
+            StatRow(stringResource(R.string.stat_average), formatSpeed(context, stats.averageKmh))
+            StatRow(stringResource(R.string.stat_walking_average), formatSpeed(context, stats.walkingAverageKmh))
         }
-        Row {
-            StatCell(stringResource(R.string.stat_average), formatSpeed(context, stats.averageKmh), Modifier.weight(1f), small = true)
-            StatCell(stringResource(R.string.stat_walking_average), formatSpeed(context, stats.walkingAverageKmh), Modifier.weight(1f), small = true)
+
+        Section(stringResource(R.string.section_elevation)) {
+            if (s.profile.size >= 2) {
+                ElevationProfile(s.profile, Modifier.padding(bottom = 8.dp), height = 120.dp, showPosition = false)
+            }
+            StatRow(stringResource(R.string.stat_ascent), formatMeters(elevation.ascentM))
+            StatRow(stringResource(R.string.stat_descent), formatMeters(elevation.descentM))
+            StatRow(stringResource(R.string.stat_highest), elevation.maxM?.let(::formatMeters) ?: "–")
+            StatRow(stringResource(R.string.stat_lowest), elevation.minM?.let(::formatMeters) ?: "–")
         }
-        Row {
-            StatCell(stringResource(R.string.stat_ascent), formatMeters(elevation.ascentM), Modifier.weight(1f), small = true)
-            StatCell(stringResource(R.string.stat_descent), formatMeters(elevation.descentM), Modifier.weight(1f), small = true)
-        }
-        Row {
-            StatCell(stringResource(R.string.stat_highest), elevation.maxM?.let(::formatMeters) ?: "–", Modifier.weight(1f), small = true)
-            StatCell(stringResource(R.string.stat_lowest), elevation.minM?.let(::formatMeters) ?: "–", Modifier.weight(1f), small = true)
-        }
+
         stats.kcal?.let { kcal ->
-            StatCell(stringResource(R.string.stat_kcal), stringResource(R.string.stat_kcal_value, kcal.roundToInt()), small = true)
+            Section(stringResource(R.string.section_energy)) {
+                StatRow(stringResource(R.string.stat_kcal), stringResource(R.string.stat_kcal_value, kcal.roundToInt()))
+            }
         }
+
         if (s.ignoredM >= 10) {
             Text(
                 stringResource(R.string.hike_ignored, formatDistance(context, s.ignoredM)),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-        }
-        if (s.profile.size >= 2) {
-            ElevationProfile(s.profile, Modifier.fillMaxWidth().height(140.dp))
         }
     }
 }
 
+@Composable
+private fun HeroStat(value: String, label: String, modifier: Modifier) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TrackColors.recorded, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+    }
+}
+
+@Composable
+private fun Section(title: String, content: @Composable () -> Unit) {
+    OutlinedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.height(8.dp))
+            content()
+        }
+    }
+}
+
+/** Label left, value right. */
+@Composable
+private fun StatRow(label: String, value: String) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+/** "wo 3 dec. 2026, 14:05 – 16:30". */
+private fun timeRange(context: android.content.Context, hike: be.jellepauwels.wtracker.data.Hike): String =
+    DateUtils.formatDateRange(
+        context, hike.startTime, hike.endTime ?: hike.startTime,
+        DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR or DateUtils.FORMAT_SHOW_TIME or
+            DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_ALL,
+    )
+
 /** The hike on the map: route pink, ignored stretches grey dashed, start green and end red. */
 @Composable
-private fun OverviewMap(s: HikeSummary, modifier: Modifier) {
+private fun OverviewMap(s: HikeSummary, mapView: MapView, modifier: Modifier) {
     val context = LocalContext.current
-    // Texture mode: this map lies on top of the main map, two surfaces would fight.
-    val mapView = rememberMapViewWithLifecycle(context, textureMode = true)
     LaunchedEffect(s) {
         val json = MapStyle.build(context, MapFiles.imported(context))
         mapView.getMapAsync { map ->

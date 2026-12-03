@@ -2,4 +2,6 @@
 <paths>
     <!-- GPX exports, shared through the share menu. -->
     <cache-path name="gpx" path="gpx/" />
+    <!-- Pictures of a hike (map + numbers), shared through the share menu. -->
+    <cache-path name="share" path="share/" />
 </paths>
