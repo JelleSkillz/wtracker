@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Cut Belgium (or a small test area) out of the Mapterhorn world elevation data.
+# Cut Belgium, the Netherlands and Luxembourg (regions/all.geojson) or a small test area
+# out of the Mapterhorn world elevation data. One file for all countries: no seams.
 # The tiles are terrarium-encoded WebP images: the app uses them for the relief
 # shading (hillshade) and to look up the height of a point.
 # Only the needed part is downloaded (HTTP range requests).
 #
 # Usage:
-#   ./02_terrain.sh          -> output/terrain.pmtiles       (bbox from config.yaml)
+#   ./02_terrain.sh          -> output/terrain.pmtiles       (regions/all.geojson)
 #   ./02_terrain.sh --test   -> output/terrain-test.pmtiles  (hills_test_bbox: Durbuy)
 #
 # Needs the pmtiles CLI: in PATH, or in data-pipeline/tools/ (pmtiles or pmtiles.exe).
@@ -18,9 +19,9 @@ cfg() {
 }
 
 if [[ "${1:-}" == "--test" ]]; then
-  BBOX="$(cfg hills_test_bbox)"; OUT_NAME="terrain-test.pmtiles"
+  AREA="--bbox=$(cfg hills_test_bbox)"; OUT_NAME="terrain-test.pmtiles"
 else
-  BBOX="$(cfg bbox)"; OUT_NAME="terrain.pmtiles"
+  AREA="--region=regions/all.geojson"; OUT_NAME="terrain.pmtiles"
 fi
 SOURCE="$(cfg terrain_source)"
 MAXZOOM="$(cfg terrain_maxzoom)"
@@ -40,11 +41,11 @@ TMP="$OUT_DIR/$OUT_NAME.tmp"
 rm -f "$TMP"
 
 echo "Source : $SOURCE"
-echo "Bbox   : $BBOX"
+echo "Area   : $AREA"
 echo "Maxzoom: $MAXZOOM"
 echo "Output : $OUT_DIR/$OUT_NAME"
 
-"$PMTILES" extract "$SOURCE" "$TMP" --bbox="$BBOX" --maxzoom="$MAXZOOM"
+"$PMTILES" extract "$SOURCE" "$TMP" "$AREA" --maxzoom="$MAXZOOM"
 mv -f "$TMP" "$OUT_DIR/$OUT_NAME"
 
 "$PMTILES" show "$OUT_DIR/$OUT_NAME" | head -n 20

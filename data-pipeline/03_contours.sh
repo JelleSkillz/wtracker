@@ -7,7 +7,7 @@
 #        -> tippecanoe -> contours.pmtiles (layer "contours", attributes ele and major).
 #
 # Usage:
-#   ./03_contours.sh          -> output/contours.pmtiles       (from output/terrain.pmtiles)
+#   ./03_contours.sh          -> output/contours.pmtiles       (from output/terrain.pmtiles, cut to regions/all.geojson)
 #   ./03_contours.sh --test   -> output/contours-test.pmtiles  (from output/terrain-test.pmtiles)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -17,9 +17,9 @@ cfg() {
 }
 
 if [[ "${1:-}" == "--test" ]]; then
-  BBOX="$(cfg hills_test_bbox)"; SUFFIX="-test"
+  BBOX="$(cfg hills_test_bbox)"; SUFFIX="-test"; CLIP=(-clipdst ${BBOX//,/ })
 else
-  BBOX="$(cfg bbox)"; SUFFIX=""
+  BBOX="$(cfg bbox)"; SUFFIX=""; CLIP=(-clipdst regions/all.geojson)
 fi
 INTERVAL="$(cfg contour_interval)"
 MAJOR="$(cfg contour_major)"
@@ -80,8 +80,7 @@ gdal_calc --quiet -A "$WORK/rgb.vrt" --A_band=1 -B "$WORK/rgb.vrt" --B_band=2 -C
 
 # 3. Contour lines, reprojected to WGS84 and cut to the bbox; "major" marks every $MAJOR m.
 gdal_contour -q -i "$INTERVAL" -a ele -nln contours -f FlatGeobuf "$WORK/elevation.tif" "$WORK/contours-3857.fgb"
-IFS=, read -r W S E N <<< "$BBOX"
-ogr2ogr -f GeoJSONSeq -t_srs EPSG:4326 -clipdst "$W" "$S" "$E" "$N" -dialect SQLite \
+ogr2ogr -f GeoJSONSeq -t_srs EPSG:4326 "${CLIP[@]}" -dialect SQLite \
   -sql "SELECT GEOMETRY, CAST(ROUND(ele) AS INTEGER) AS ele, CASE WHEN CAST(ROUND(ele) AS INTEGER) % $MAJOR = 0 THEN 1 ELSE 0 END AS major FROM contours WHERE ele > 0" \
   "$WORK/contours.geojsonl" "$WORK/contours-3857.fgb"
 

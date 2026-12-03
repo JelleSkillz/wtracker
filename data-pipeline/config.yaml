@@ -1,8 +1,9 @@
 # Settings for the data-pipeline scripts.
 # bbox = min_lon,min_lat,max_lon,max_lat (WGS84)
 
-# Whole Belgium (with a small margin around the border)
-bbox: "2.52,49.48,6.42,51.51"
+# Outer box of all regions (Belgium, the Netherlands, Luxembourg: regions/all.geojson).
+# The map files themselves are cut along the country outlines in regions/.
+bbox: "2.48,49.40,7.24,53.60"
 
 # Small test area around Brasschaat (use: ./01_basemap.sh --test)
 test_bbox: "4.42,51.26,4.58,51.34"

@@ -12,7 +12,7 @@ Een rustige kaartapp die alleen doet wat je bij het wandelen nodig hebt, volledi
 **In scope**
 - Alleen Android, voor eigen gebruik (geen Play Store)
 - Talen: Nederlands en Engels, via vertaalbestanden (`strings.xml`), zodat later extra talen makkelijk kunnen
-- Offline basiskaart van België (Protomaps, PMTiles)
+- Offline basiskaart van België, Nederland en Luxemburg (Protomaps, PMTiles; één bestand per land)
 - Kaartlagen: reliëfschaduw, hoogtelijnen, GR-paden (België), elk aan/uit te zetten
 - Eigen positie op de kaart
 - Wandeling opnemen en opslaan als GPX
@@ -96,9 +96,11 @@ wtracker/
 ├── app/                   Android-project (Kotlin, Compose)
 ├── data-pipeline/
 │   ├── config.yaml        gebied (bbox), zoomniveaus, interval hoogtelijnen
-│   ├── 01_basemap.sh      Protomaps-uitsnede → basemap.pmtiles
-│   ├── 02_terrain.sh      hoogtedata → terrain.pmtiles (reliëf)
-│   ├── 03_contours.sh     hoogtedata → contours.pmtiles
+│   ├── 00_regions.sh      landsgrenzen (Natural Earth) → regions/be|nl|lu|all.geojson
+│   ├── regions/           omtrek per land, iets ruimer dan de grens (wel in git)
+│   ├── 01_basemap.sh      Protomaps-uitsnede per land → basemap-be|nl|lu.pmtiles
+│   ├── 02_terrain.sh      hoogtedata (Mapterhorn) → terrain.pmtiles (reliëf, alle landen samen)
+│   ├── 03_contours.sh     hoogtedata → contours.pmtiles (WSL: GDAL + tippecanoe)
 │   ├── 04_gr_routes.sh    OSM → gr.pmtiles
 │   ├── 05_search_index.py OSM → search.db
 │   └── output/            gegenereerde bestanden (niet in git)

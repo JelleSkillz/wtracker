@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Cut Belgium (or a small test area) out of the Protomaps daily world build.
+# Cut one country (or a small test area) out of the Protomaps daily world build,
+# along the outline in regions/<code>.geojson (made by 00_regions.sh).
 # Only the needed part is downloaded (HTTP range requests).
 #
 # Usage:
-#   ./01_basemap.sh          -> output/basemap.pmtiles       (bbox from config.yaml)
+#   ./01_basemap.sh be       -> output/basemap-be.pmtiles    (Belgium; also nl, lu)
 #   ./01_basemap.sh --test   -> output/basemap-test.pmtiles  (test_bbox from config.yaml)
 #
 # Needs the pmtiles CLI: in PATH, or in data-pipeline/tools/ (pmtiles or pmtiles.exe).
@@ -15,10 +16,12 @@ cfg() {
   grep -E "^[[:space:]]*$1:" config.yaml | head -n1 | sed -E "s/^[^:]*:[[:space:]]*//; s/[[:space:]]+#.*$//; s/\"//g"
 }
 
-if [[ "${1:-}" == "--test" ]]; then
-  BBOX="$(cfg test_bbox)"; OUT_NAME="basemap-test.pmtiles"
+REGION="${1:-be}"
+if [[ "$REGION" == "--test" ]]; then
+  AREA="--bbox=$(cfg test_bbox)"; OUT_NAME="basemap-test.pmtiles"
 else
-  BBOX="$(cfg bbox)"; OUT_NAME="basemap.pmtiles"
+  [[ -f "regions/$REGION.geojson" ]] || { echo "Unknown region '$REGION' (see regions/)" >&2; exit 1; }
+  AREA="--region=regions/$REGION.geojson"; OUT_NAME="basemap-$REGION.pmtiles"
 fi
 BUILD="$(cfg build)"
 MAXZOOM="$(cfg maxzoom)"
@@ -45,11 +48,11 @@ TMP="$OUT_DIR/$OUT_NAME.tmp"
 rm -f "$TMP"
 
 echo "Source : $SOURCE"
-echo "Bbox   : $BBOX"
+echo "Area   : $AREA"
 echo "Maxzoom: $MAXZOOM"
 echo "Output : $OUT_DIR/$OUT_NAME"
 
-"$PMTILES" extract "$SOURCE" "$TMP" --bbox="$BBOX" --maxzoom="$MAXZOOM"
+"$PMTILES" extract "$SOURCE" "$TMP" "$AREA" --maxzoom="$MAXZOOM"
 mv -f "$TMP" "$OUT_DIR/$OUT_NAME"
 
 "$PMTILES" show "$OUT_DIR/$OUT_NAME" | head -n 20
