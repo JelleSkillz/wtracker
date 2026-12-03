@@ -3,15 +3,18 @@ package be.jellepauwels.wtracker
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import be.jellepauwels.wtracker.ui.help.RecordingHelpScreen
+import be.jellepauwels.wtracker.ui.hikes.HikeSummaryScreen
+import be.jellepauwels.wtracker.ui.hikes.HikesScreen
 import be.jellepauwels.wtracker.ui.map.MapScreen
 import be.jellepauwels.wtracker.ui.settings.SettingsScreen
 
 /** The screens of the app. Kept as a simple enum: no navigation library needed yet. */
-enum class Screen { Map, Settings, RecordingHelp }
+enum class Screen { Map, Settings, RecordingHelp, Hikes, HikeSummary }
 
 /**
  * Root composable. The map always stays composed (so it keeps its position);
@@ -20,10 +23,19 @@ enum class Screen { Map, Settings, RecordingHelp }
 @Composable
 fun WandelApp() {
     var screen by rememberSaveable { mutableStateOf(Screen.Map) }
+    var hikeId by rememberSaveable { mutableLongStateOf(0L) }
+    // Where Back goes from the summary: the list if it was opened from there, else the map.
+    var summaryFromList by rememberSaveable { mutableStateOf(false) }
 
     MapScreen(
         onOpenSettings = { screen = Screen.Settings },
         onOpenRecordingHelp = { screen = Screen.RecordingHelp },
+        onOpenHikes = { screen = Screen.Hikes },
+        onOpenHike = {
+            hikeId = it
+            summaryFromList = false
+            screen = Screen.HikeSummary
+        },
     )
 
     when (screen) {
@@ -38,6 +50,22 @@ fun WandelApp() {
         Screen.RecordingHelp -> {
             BackHandler { screen = Screen.Map }
             RecordingHelpScreen(onBack = { screen = Screen.Map })
+        }
+        Screen.Hikes -> {
+            BackHandler { screen = Screen.Map }
+            HikesScreen(
+                onBack = { screen = Screen.Map },
+                onOpenHike = {
+                    hikeId = it
+                    summaryFromList = true
+                    screen = Screen.HikeSummary
+                },
+            )
+        }
+        Screen.HikeSummary -> {
+            val back = { screen = if (summaryFromList) Screen.Hikes else Screen.Map }
+            BackHandler(onBack = back)
+            HikeSummaryScreen(hikeId = hikeId, onBack = back)
         }
     }
 }

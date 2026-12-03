@@ -46,8 +46,6 @@
     <string name="interrupted_text">The recording of %1$s was interrupted, for example because the phone closed the app. Do you want to keep recording or save the hike as it is?</string>
     <string name="interrupted_save">Save</string>
     <string name="gpx_share">Share hike as GPX</string>
-    <string name="stopped_title">Hike saved</string>
-    <string name="stopped_text">%1$s in %2$s.</string>
     <string name="action_ok">OK</string>
     <string name="help_title">Recording stops by itself?</string>
     <string name="help_battery_ok">✓ Android does not limit wtracker to save battery.</string>
@@ -105,4 +103,13 @@
     <string name="settings_body_note">Only kept on this phone. Without a body weight no calories are shown.</string>
     <string name="stat_kcal">Energy (estimate)</string>
     <string name="stat_kcal_value">%1$d kcal</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="hikes_title">My hikes</string>
+    <string name="hikes_empty">No hikes yet. Record one with the button at the bottom of the map.</string>
+    <string name="hikes_total">%1$s · %2$d · %3$s</string>
+    <string name="hike_rename">Rename</string>
+    <string name="hike_delete">Delete</string>
+    <string name="hike_delete_title">Delete hike?</string>
+    <string name="hike_delete_text">%1$s is deleted for good. This cannot be undone.</string>
+    <string name="hike_ignored">%1$s not counted (vehicle or GPS jumps), grey dashed on the map.</string>
 </resources>

@@ -3,7 +3,9 @@ package be.jellepauwels.wtracker.data
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface HikeDao {
@@ -15,6 +17,37 @@ interface HikeDao {
 
     @Query("SELECT * FROM hikes WHERE id = :id")
     suspend fun hike(id: Long): Hike?
+
+    @Query("SELECT * FROM hikes WHERE id = :id")
+    fun hikeFlow(id: Long): Flow<Hike?>
+
+    /** Finished hikes, newest first. */
+    @Query("SELECT * FROM hikes WHERE state = 'Finished' ORDER BY startTime DESC")
+    fun finishedHikes(): Flow<List<Hike>>
+
+    @Query("SELECT * FROM hikes WHERE state = 'Finished' AND distanceM IS NULL")
+    suspend fun hikesWithoutSummary(): List<Hike>
+
+    @Query("UPDATE hikes SET name = :name WHERE id = :id")
+    suspend fun rename(id: Long, name: String?)
+
+    @Query("DELETE FROM hikes WHERE id = :id")
+    suspend fun deleteHike(id: Long)
+
+    @Query("SELECT * FROM hike_runs WHERE hikeId = :hikeId ORDER BY start")
+    suspend fun runs(hikeId: Long): List<HikeRun>
+
+    @Query("DELETE FROM hike_runs WHERE hikeId = :hikeId")
+    suspend fun deleteRuns(hikeId: Long)
+
+    @Insert
+    suspend fun insertRuns(runs: List<HikeRun>)
+
+    @Transaction
+    suspend fun replaceRuns(hikeId: Long, runs: List<HikeRun>) {
+        deleteRuns(hikeId)
+        insertRuns(runs)
+    }
 
     /** A hike that was still recording when the app stopped (crash, killed by the system). */
     @Query("SELECT * FROM hikes WHERE state != 'Finished' ORDER BY startTime DESC LIMIT 1")

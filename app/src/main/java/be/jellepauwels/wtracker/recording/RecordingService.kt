@@ -114,6 +114,7 @@ class RecordingService : Service() {
                 RecordingState.mutableTrack.value = emptyList()
                 RecordingState.mutableProfile.value = emptyList()
                 RecordingState.mutable.value = Recording(hikeId = id)
+                saveRuns()
                 requestLocation()
             }
         }
@@ -124,14 +125,29 @@ class RecordingService : Service() {
         fullTracking.stop()
         notificationManager.cancel(ALERT_ID)
         val recording = RecordingState.recording.value
+        val end = System.currentTimeMillis()
+        closeRun(end, RunEnd.Manual)
+        // The numbers of the summary: the same calculation the summary screen repeats later.
+        val final = if (recording != null && runs.isNotEmpty()) computeStats(end) else null
+        val finalRuns = recording?.let { HikeReplay.toHikeRuns(it.hikeId, runs) }
         RecordingState.mutable.value = null
         RecordingState.mutableTrack.value = emptyList()
         RecordingState.mutableProfile.value = emptyList()
         scope.launch {
             writeLock.withLock {
                 recording?.let { r ->
+                    finalRuns?.let { dao.replaceRuns(r.hikeId, it) }
                     dao.hike(r.hikeId)?.let {
-                        dao.updateHike(it.copy(endTime = System.currentTimeMillis(), state = HikeState.Finished))
+                        dao.updateHike(
+                            it.copy(
+                                endTime = end,
+                                state = HikeState.Finished,
+                                distanceM = final?.distanceM ?: 0.0,
+                                totalMs = final?.totalMs ?: 0,
+                                ascentM = final?.elevation?.ascentM ?: 0.0,
+                                kcal = final?.kcal,
+                            ),
+                        )
                     }
                 }
             }
@@ -157,6 +173,7 @@ class RecordingService : Service() {
                 return@launch
             }
             val points = dao.points(hikeId)
+            val savedRuns = HikeReplay.runsFrom(dao.runs(hikeId))
             launch(Dispatchers.Main) {
                 filter = TrackFilter()
                 runs.clear()
@@ -170,13 +187,17 @@ class RecordingService : Service() {
                         filter.newSegment()
                         RecordingState.newSegment()
                     }
-                    if (p.flag != PointFlag.Vehicle) {
-                        val raw = RawPoint(p.time, p.lat, p.lon, p.accuracy, p.speed)
-                        applyResult(raw, filter.add(raw), p.height)
-                    }
+                    // All points through the filter, exactly as live (see HikeReplay).
+                    val raw = RawPoint(p.time, p.lat, p.lon, p.accuracy, p.speed)
+                    applyResult(raw, filter.add(raw), p.height)
                     previous = p
                 }
                 previous?.let { closeRun(it.time, RunEnd.Manual) }
+                // Saved pause times are more exact than the segments; the open run ends at the last point.
+                if (savedRuns.isNotEmpty()) {
+                    runs.clear()
+                    runs += savedRuns.map { if (it.end == null) it.copy(end = maxOf(previous?.time ?: it.start, it.start)) else it }
+                }
                 segment = (points.maxOfOrNull { it.segment } ?: -1) + 1
                 filter.newSegment()
                 RecordingState.newSegment()
@@ -189,6 +210,7 @@ class RecordingService : Service() {
                     elapsedBeforeMs = elapsed,
                     stats = computeStats(now),
                 )
+                saveRuns()
                 setHikeState(hikeId, HikeState.Recording)
                 requestLocation()
             }
@@ -221,6 +243,7 @@ class RecordingService : Service() {
         filter.newSegment() // Do not count the distance covered during the pause.
         RecordingState.newSegment()
         runs += Run(System.currentTimeMillis())
+        saveRuns()
         val running = recording.copy(paused = false, vehicle = false, runningSince = SystemClock.elapsedRealtime())
         RecordingState.mutable.value = running
         notificationManager.notify(NOTIFICATION_ID, buildNotification(running))
@@ -231,6 +254,14 @@ class RecordingService : Service() {
     private fun closeRun(end: Long, endedBy: RunEnd) {
         val last = runs.lastOrNull() ?: return
         if (last.end == null) runs[runs.size - 1] = last.copy(end = maxOf(end, last.start), endedBy = endedBy)
+        saveRuns()
+    }
+
+    /** Keeps the pause times in the database, so the hike can be recalculated exactly later. */
+    private fun saveRuns() {
+        val hikeId = RecordingState.recording.value?.hikeId ?: return
+        val copy = HikeReplay.toHikeRuns(hikeId, runs)
+        scope.launch { writeLock.withLock { dao.replaceRuns(hikeId, copy) } }
     }
 
     private fun setHikeState(hikeId: Long, state: HikeState) {

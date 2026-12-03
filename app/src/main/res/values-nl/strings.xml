@@ -42,8 +42,6 @@
     <string name="interrupted_text">De opname van %1$s is onderbroken, bijvoorbeeld omdat de telefoon de app heeft afgesloten. Wil je verder opnemen of de wandeling bewaren zoals ze is?</string>
     <string name="interrupted_save">Bewaren</string>
     <string name="gpx_share">Wandeling delen als GPX</string>
-    <string name="stopped_title">Wandeling bewaard</string>
-    <string name="stopped_text">%1$s in %2$s.</string>
     <string name="action_ok">OK</string>
     <string name="help_title">Opname stopt vanzelf?</string>
     <string name="help_battery_ok">✓ Android beperkt wtracker niet om batterij te sparen.</string>
@@ -101,4 +99,13 @@
     <string name="settings_body_note">Wordt alleen op deze telefoon bewaard. Zonder lichaamsgewicht worden geen calorieën getoond.</string>
     <string name="stat_kcal">Verbruik (schatting)</string>
     <string name="stat_kcal_value">%1$d kcal</string>
+    <string name="action_cancel">Annuleren</string>
+    <string name="hikes_title">Mijn wandelingen</string>
+    <string name="hikes_empty">Nog geen wandelingen. Neem er een op met de knop onderaan de kaart.</string>
+    <string name="hikes_total">%1$s · %2$d · %3$s</string>
+    <string name="hike_rename">Naam wijzigen</string>
+    <string name="hike_delete">Verwijderen</string>
+    <string name="hike_delete_title">Wandeling verwijderen?</string>
+    <string name="hike_delete_text">%1$s wordt definitief verwijderd. Dit kan niet ongedaan gemaakt worden.</string>
+    <string name="hike_ignored">%1$s niet meegeteld (voertuig of GPS-sprongen), grijs gestreept op de kaart.</string>
 </resources>

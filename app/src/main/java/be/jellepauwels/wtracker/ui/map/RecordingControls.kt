@@ -187,11 +187,11 @@ fun RecordingControls(
     }
 }
 
-/** One statistic: a small label above a big, easy to read value. */
-private fun formatMeters(m: Double) = "${m.roundToInt()} m"
+internal fun formatMeters(m: Double) = "${m.roundToInt()} m"
 
+/** One statistic: a small label above a big, easy to read value. */
 @Composable
-private fun StatCell(label: String, value: String, modifier: Modifier = Modifier, small: Boolean = false) {
+internal fun StatCell(label: String, value: String, modifier: Modifier = Modifier, small: Boolean = false) {
     Column(modifier = modifier) {
         Text(text = label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(text = value, fontSize = if (small) 20.sp else 28.sp, fontWeight = FontWeight.Bold, maxLines = 1)

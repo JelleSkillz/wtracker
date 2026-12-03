@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [Hike::class, TrackPoint::class], version = 2, exportSchema = false)
+@Database(entities = [Hike::class, TrackPoint::class, HikeRun::class], version = 3, exportSchema = false)
 abstract class WandelDatabase : RoomDatabase() {
     abstract fun hikeDao(): HikeDao
 
@@ -20,6 +20,22 @@ abstract class WandelDatabase : RoomDatabase() {
             }
         }
 
+        /** Phase 8: saved runs and a summary per hike. */
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE hikes ADD COLUMN distanceM REAL")
+                db.execSQL("ALTER TABLE hikes ADD COLUMN totalMs INTEGER")
+                db.execSQL("ALTER TABLE hikes ADD COLUMN ascentM REAL")
+                db.execSQL("ALTER TABLE hikes ADD COLUMN kcal REAL")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS hike_runs (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "hikeId INTEGER NOT NULL, start INTEGER NOT NULL, `end` INTEGER, endedBy TEXT NOT NULL, " +
+                        "FOREIGN KEY(hikeId) REFERENCES hikes(id) ON UPDATE NO ACTION ON DELETE CASCADE)",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_hike_runs_hikeId ON hike_runs (hikeId)")
+            }
+        }
+
         @Volatile private var instance: WandelDatabase? = null
 
         fun get(context: Context): WandelDatabase =
@@ -28,7 +44,7 @@ abstract class WandelDatabase : RoomDatabase() {
                     context.applicationContext,
                     WandelDatabase::class.java,
                     "wtracker.db",
-                ).addMigrations(MIGRATION_1_2).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { instance = it }
             }
     }
 }

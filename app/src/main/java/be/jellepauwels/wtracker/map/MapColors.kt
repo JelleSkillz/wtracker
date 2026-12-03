@@ -9,6 +9,13 @@ object MapColors {
     /** Recorded (walked) track: pink. */
     const val RECORDED_TRACK = "#EC407A"
 
+    /** Stretches that did not count (vehicle, GPS jump), dashed on the summary map: grey. */
+    const val IGNORED_TRACK = "#757575"
+
+    /** Start and end point of a hike on the summary map. */
+    const val START = "#2E7D32"
+    const val END = "#C62828"
+
     /** Imported GPX route to follow: dark blue (phase 10). */
     const val IMPORTED_ROUTE = "#0D47A1"
 

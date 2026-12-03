@@ -13,6 +13,7 @@ import android.os.Build
 import be.jellepauwels.wtracker.recording.RecordingService
 import be.jellepauwels.wtracker.recording.RecordingState
 import be.jellepauwels.wtracker.recording.Heights
+import be.jellepauwels.wtracker.recording.HikeRepository
 import be.jellepauwels.wtracker.recording.InterruptedHike
 import be.jellepauwels.wtracker.recording.BatteryCheck
 import be.jellepauwels.wtracker.recording.Recording
@@ -102,6 +103,7 @@ import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.sources.GeoJsonSource
+import org.maplibre.android.maps.MapLibreMapOptions
 import be.jellepauwels.wtracker.recording.LatLon
 
 /** Initial camera: centre of Belgium. */
@@ -115,7 +117,13 @@ private val START_POSITION = CameraPosition.Builder()
  * The final controls and layout are still to be decided (README "Open punten").
  */
 @Composable
-fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modifier: Modifier = Modifier) {
+fun MapScreen(
+    onOpenSettings: () -> Unit,
+    onOpenRecordingHelp: () -> Unit,
+    onOpenHikes: () -> Unit,
+    onOpenHike: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val mapView = rememberMapViewWithLifecycle(context)
@@ -154,8 +162,6 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
     // recording also works without it, the notification is then just not visible.
     val recording by RecordingState.recording.collectAsState()
     val track by RecordingState.track.collectAsState()
-    // The hike that was just stopped, for the "saved" dialog with GPX sharing.
-    var stopped by remember { mutableStateOf<Recording?>(null) }
 
     // A hike that was still recording when the app stopped: offer to continue or save it.
     var interrupted by remember { mutableStateOf<Hike?>(null) }
@@ -279,6 +285,7 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
     // Points recorded before phase 7 (or before the elevation data) get their height.
     LaunchedEffect(mapFiles) {
         withContext(Dispatchers.IO) { runCatching { Heights.backfill(context) } }
+        runCatching { HikeRepository.backfillSummaries(context) }
     }
     LaunchedEffect(mapFiles) {
         val json = MapStyle.build(context, mapFiles)
@@ -377,6 +384,19 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
             )
         }
 
+        SmallFloatingActionButton(
+            onClick = onOpenHikes,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .safeDrawingPadding()
+                .padding(start = 12.dp, top = 64.dp),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_list),
+                contentDescription = stringResource(R.string.hikes_title),
+            )
+        }
+
         Column(
             modifier = Modifier
                 .align(Alignment.TopEnd)
@@ -423,8 +443,9 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
             recording = recording,
             onStart = startRecording,
             onStop = {
-                recording?.let { stopped = it.copy(runningSince = null, elapsedBeforeMs = it.elapsedMs()) }
+                val id = recording?.hikeId
                 RecordingService.stop(context)
+                if (id != null) onOpenHike(id)
             },
             onPauseResume = {
                 if (recording?.paused == true) RecordingService.resume(context) else RecordingService.pause(context)
@@ -583,31 +604,6 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
         )
     }
 
-    stopped?.let { hike ->
-        AlertDialog(
-            onDismissRequest = { stopped = null },
-            title = { Text(stringResource(R.string.stopped_title)) },
-            text = {
-                Text(
-                    stringResource(
-                        R.string.stopped_text,
-                        formatDistance(context, hike.distanceM),
-                        formatDuration(hike.elapsedMs()),
-                    ),
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { stopped = null }) { Text(stringResource(R.string.action_ok)) }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    stopped = null
-                    scope.launch { GpxExport.share(context, hike.hikeId) }
-                }) { Text(stringResource(R.string.gpx_share)) }
-            },
-        )
-    }
-
     interrupted?.let { hike ->
         val started = DateUtils.formatDateTime(
             context, hike.startTime,
@@ -734,9 +730,10 @@ private fun ImportProgressCard(progress: Float, modifier: Modifier = Modifier) {
 
 /** Creates a [MapView] and forwards the Compose lifecycle to it. */
 @Composable
-private fun rememberMapViewWithLifecycle(context: Context): MapView {
+internal fun rememberMapViewWithLifecycle(context: Context, textureMode: Boolean = false): MapView {
     val mapView = remember {
-        MapView(context).apply {
+        val options = MapLibreMapOptions.createFromAttributes(context).textureMode(textureMode)
+        MapView(context, options).apply {
             onCreate(Bundle())
             getMapAsync { map ->
                 map.cameraPosition = START_POSITION
@@ -802,7 +799,7 @@ private const val ORIENTATION_ANIMATION_MS = 300L
 private const val AHEAD_FRACTION = 0.4
 
 /** The recorded track as GeoJSON: one MultiLineString, one line per segment. */
-private fun trackGeoJson(segments: List<List<LatLon>>): String {
+internal fun trackGeoJson(segments: List<List<LatLon>>): String {
     val lines = segments.filter { it.size >= 2 }.joinToString(",") { segment ->
         segment.joinToString(",", "[", "]") { "[${it.lon},${it.lat}]" }
     }
