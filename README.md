@@ -177,7 +177,8 @@ Twee veelvoorkomende fouten bij wandelapps moeten voorkomen worden: **sprongen n
 - Het stuk tussen het laatste goede punt vóór en het eerste goede punt ná de onderbreking:
   - Schijnbare snelheid ≤ ± 7 km/h → telt mee als rechte lijn, gemarkeerd als "geschat" (bv. een tunnel of dicht bos).
   - Hoger → telt **niet** mee voor afstand; de track wordt daar opgesplitst in twee segmenten.
-- Uitgefilterde punten worden wel bewaard (met een vlag), zodat de filters later te controleren en bij te stellen zijn.
+- **Uitschieters worden nooit geregistreerd in de wandeling**: ze verschijnen niet in de getekende track, niet in afstand, snelheid, tijd of hoogtemeters, niet in het hoogteprofiel en niet in de GPX-export. Zo zijn gekke pieken in de track uitgesloten.
+- Uitgefilterde punten worden alleen intern bewaard (met een vlag), zodat de filters later te controleren en bij te stellen zijn.
 
 **Voertuig gedetecteerd (auto, bus, trein)**
 - Is de snelheid **langer dan ± 30 s hoger dan ± 12 km/h**, dan pauzeert de opname automatisch: "Hoge snelheid gedetecteerd".
