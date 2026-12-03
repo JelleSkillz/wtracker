@@ -39,6 +39,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
+import be.jellepauwels.wtracker.ui.theme.TrackColors
+import be.jellepauwels.wtracker.location.GnssQuality
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -596,7 +602,7 @@ fun MapScreen(
             )
         }
 
-        RecordingControls(
+        if (recording != null) RecordingControls(
             recording = recording,
             onStart = startRecording,
             onStop = {
@@ -614,13 +620,29 @@ fun MapScreen(
                 .onSizeChanged { controlsHeight = it.height },
         )
 
-        LocationButton(
-            following = following,
+        Column(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .safeDrawingPadding()
                 .padding(bottom = bottomLift)
                 .padding(12.dp),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+        val accuracy = lastLocation?.takeIf { it.hasAccuracy() }?.accuracy
+        if (settings?.showGps != false && (gnss != null || accuracy != null)) GpsBadge(accuracy, gnss)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (recording == null) {
+            SmallFloatingActionButton(
+                onClick = startRecording,
+                containerColor = TrackColors.recorded,
+                contentColor = Color.White,
+            ) {
+                Icon(painterResource(R.drawable.ic_record), stringResource(R.string.recording_start))
+            }
+        }
+        LocationButton(
+            following = following,
             onClick = {
                 val component = mapRef?.locationComponent
                 when {
@@ -670,6 +692,8 @@ fun MapScreen(
                 }
             },
         )
+        }
+        }
 
         val progress = importProgress
         if (progress != null) {
@@ -691,24 +715,6 @@ fun MapScreen(
                 .padding(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            val accuracy = lastLocation?.takeIf { it.hasAccuracy() }?.accuracy
-            if (settings?.showGps != false && (gnss != null || accuracy != null)) {
-                val parts = buildList {
-                    accuracy?.let { add(stringResource(R.string.gps_accuracy, it.roundToInt())) }
-                    gnss?.let { q ->
-                        add(stringResource(R.string.gps_satellites, q.used, q.visible))
-                        if (q.dualFrequency) add(stringResource(R.string.gps_dual_frequency))
-                    }
-                }
-                Text(
-                    text = stringResource(R.string.gps_label) + " " + parts.joinToString(" · "),
-                    fontSize = 11.sp,
-                    color = Color(0xFF333333),
-                    modifier = Modifier
-                        .background(Color(0xB3FFFFFF), RoundedCornerShape(4.dp))
-                        .padding(horizontal = 6.dp, vertical = 2.dp),
-                )
-            }
             elevation?.takeIf { settings?.showElevation != false }?.let { height ->
                 Text(
                     text = stringResource(R.string.current_elevation, height.roundToInt()),
@@ -921,6 +927,46 @@ internal fun rememberMapViewWithLifecycle(context: Context, textureMode: Boolean
     }
     return mapView
 }
+
+/**
+ * GPS quality at a glance: a coloured dot and word (green good, orange fair, red weak)
+ * with the accuracy, and below it the satellites in use.
+ */
+@Composable
+private fun GpsBadge(accuracy: Float?, gnss: GnssQuality?) {
+    val (color, label) = when {
+        accuracy == null -> Color(0xFF9E9E9E) to R.string.gps_quality_searching
+        accuracy <= GPS_GOOD_M -> Color(0xFF2E7D32) to R.string.gps_quality_good
+        accuracy <= GPS_FAIR_M -> Color(0xFFEF6C00) to R.string.gps_quality_fair
+        else -> Color(0xFFC62828) to R.string.gps_quality_weak
+    }
+    Column(
+        horizontalAlignment = Alignment.End,
+        modifier = Modifier
+            .background(Color(0xE6FFFFFF), RoundedCornerShape(10.dp))
+            .border(2.dp, color, RoundedCornerShape(10.dp))
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(10.dp).background(color, CircleShape))
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = stringResource(label) + (accuracy?.let { " · " + stringResource(R.string.gps_accuracy, it.roundToInt()) } ?: ""),
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                color = color,
+            )
+        }
+        gnss?.let { q ->
+            val sats = stringResource(R.string.gps_satellites, q.used, q.visible) +
+                if (q.dualFrequency) " · " + stringResource(R.string.gps_dual_frequency) else ""
+            Text(sats, fontSize = 11.sp, color = Color(0xFF444444))
+        }
+    }
+}
+
+private const val GPS_GOOD_M = 10f
+private const val GPS_FAIR_M = 25f
 
 /** Centre on my position and follow me. Filled (primary colour) while the map follows. */
 @Composable

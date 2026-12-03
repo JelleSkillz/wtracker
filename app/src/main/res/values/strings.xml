@@ -194,4 +194,8 @@
     <string name="about_code_title">Software</string>
     <string name="about_maplibre">MapLibre Native (BSD license)</string>
     <string name="about_privacy">wtracker has no internet access: your hikes, routes and position never leave the phone, unless you share them yourself.</string>
+    <string name="gps_quality_good">GPS good</string>
+    <string name="gps_quality_fair">GPS fair</string>
+    <string name="gps_quality_weak">GPS weak</string>
+    <string name="gps_quality_searching">GPS searching</string>
 </resources>

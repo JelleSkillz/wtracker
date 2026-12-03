@@ -190,4 +190,8 @@
     <string name="about_code_title">Software</string>
     <string name="about_maplibre">MapLibre Native (BSD-licentie)</string>
     <string name="about_privacy">wtracker heeft geen internettoegang: je wandelingen, routes en positie verlaten de telefoon nooit, tenzij je ze zelf deelt.</string>
+    <string name="gps_quality_good">GPS goed</string>
+    <string name="gps_quality_fair">GPS matig</string>
+    <string name="gps_quality_weak">GPS zwak</string>
+    <string name="gps_quality_searching">GPS zoekt</string>
 </resources>
