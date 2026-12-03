@@ -1215,6 +1215,134 @@
       }
     },
     {
+      "id": "poi-heritage",
+      "type": "symbol",
+      "source": "basemap",
+      "source-layer": "pois",
+      "filter": [
+        "any",
+        [
+          "all",
+          [
+            "in",
+            [
+              "get",
+              "kind"
+            ],
+            [
+              "literal",
+              [
+                "castle",
+                "fort"
+              ]
+            ]
+          ],
+          [
+            ">=",
+            [
+              "zoom"
+            ],
+            13
+          ]
+        ],
+        [
+          "all",
+          [
+            "in",
+            [
+              "get",
+              "kind"
+            ],
+            [
+              "literal",
+              [
+                "ruins",
+                "monument"
+              ]
+            ]
+          ],
+          [
+            ">=",
+            [
+              "zoom"
+            ],
+            15
+          ]
+        ],
+        [
+          "all",
+          [
+            "in",
+            [
+              "get",
+              "kind"
+            ],
+            [
+              "literal",
+              [
+                "wayside_cross",
+                "wayside_shrine"
+              ]
+            ]
+          ],
+          [
+            ">=",
+            [
+              "zoom"
+            ],
+            16
+          ]
+        ]
+      ],
+      "minzoom": 13,
+      "layout": {
+        "icon-image": "heritage",
+        "icon-allow-overlap": false,
+        "text-field": [
+          "case",
+          [
+            "in",
+            [
+              "get",
+              "kind"
+            ],
+            [
+              "literal",
+              [
+                "castle",
+                "fort",
+                "ruins"
+              ]
+            ]
+          ],
+          [
+            "coalesce",
+            [
+              "get",
+              "name"
+            ],
+            ""
+          ],
+          ""
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": 11,
+        "text-offset": [
+          0,
+          0.9
+        ],
+        "text-anchor": "top",
+        "text-optional": true
+      },
+      "paint": {
+        "text-color": "#5D4037",
+        "text-halo-color": "#FFFFFF",
+        "text-halo-width": 1.5
+      }
+    },
+    {
       "id": "poi-worship",
       "type": "symbol",
       "source": "basemap",

@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
@@ -73,6 +75,16 @@ fun LayersSheet(
             LegendRow(stringResource(R.string.legend_contour_minor)) { lineSample(CONTOUR.copy(alpha = 0.55f), 1.5f) }
             LegendRow(stringResource(R.string.legend_contour_major)) { lineSample(CONTOUR.copy(alpha = 0.75f), 3f) }
             LegendRow(stringResource(R.string.legend_peak)) { peakSample() }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_heritage),
+                    contentDescription = null,
+                    tint = Color.Unspecified,
+                    modifier = Modifier.width(40.dp),
+                )
+                Spacer(Modifier.width(16.dp))
+                Text(stringResource(R.string.legend_heritage), style = MaterialTheme.typography.bodyMedium)
+            }
             LegendRow(stringResource(R.string.legend_track)) { lineSample(TRACK, 6f) }
         }
     }

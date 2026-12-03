@@ -296,7 +296,7 @@ OpenStreetMap bevat veel meer dan een wandelaar nodig heeft. De kaart toont alle
 | Water | Behouden | Rivieren, beken, meren, bronnen (water lichtblauw, zie "Kleuren"). |
 | Wandelvoorzieningen | Behouden | Bankjes, picknicktafels, schuilhutten, drinkwater, toiletten. |
 | Uitzicht en reliëf | Behouden | Uitzichtpunten, toppen met hoogte. |
-| Bezienswaardigheden | Vereenvoudigen | Alleen erfgoed buiten: kapellen, kruisen, ruïnes, kastelen, monumenten. Geen musea. |
+| Bezienswaardigheden | Vereenvoudigen | Alleen erfgoed buiten: kapellen, kruisen, ruïnes, kastelen, forten, monumenten. Geen musea. Versie 1: laag "poi-heritage" met een eigen kasteelicoon. **Versie 2**: ook objecten met een `historic=*`-label die als iets anders zijn ingevuld (bv. Kasteel Rivierenhof in Deurne staat in OSM als restaurant); Protomaps gooit dat label weg. |
 | Bereikbaarheid | Behouden | Parkings, bus- en treinhaltes, stations. |
 | Plaatsnamen | Behouden | Tot op het niveau van gehucht. |
 | GR- en streek-GR-paden | Behouden | Eigen laag (zie fase 9). |

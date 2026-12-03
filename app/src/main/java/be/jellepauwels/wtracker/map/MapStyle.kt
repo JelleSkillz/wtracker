@@ -213,6 +213,9 @@ object MapStyle {
 
     const val RECORDED_TRACK_SOURCE = "recorded-track"
 
+    /** Icon for heritage (castles, forts, ruins, monuments), used by the layer "poi-heritage". */
+    const val HERITAGE_ICON = "heritage"
+
     private const val TERRAIN_SOURCE = "terrain"
     /** Id prefix of the relief layers (one per elevation file); used by the layers menu. */
     const val HILLSHADE_LAYER = "hillshade"

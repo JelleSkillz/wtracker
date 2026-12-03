@@ -87,6 +87,7 @@ import be.jellepauwels.wtracker.map.MapOrientationStore
 import be.jellepauwels.wtracker.map.MapStyle
 import be.jellepauwels.wtracker.map.MapLayersStore
 import kotlinx.coroutines.launch
+import androidx.core.graphics.drawable.toBitmap
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -277,7 +278,8 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
     LaunchedEffect(mapFiles) {
         val json = MapStyle.build(context, mapFiles)
         mapView.getMapAsync { map ->
-            map.setStyle(Style.Builder().fromJson(json)) { style ->
+            val heritageIcon = ContextCompat.getDrawable(context, R.drawable.ic_heritage)!!.toBitmap()
+            map.setStyle(Style.Builder().fromJson(json).withImage(MapStyle.HERITAGE_ICON, heritageIcon)) { style ->
                 val component = map.locationComponent
                 if (!component.isLocationComponentActivated) {
                     component.activateLocationComponent(
