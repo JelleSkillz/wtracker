@@ -37,6 +37,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import be.jellepauwels.wtracker.R
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import be.jellepauwels.wtracker.recording.Recording
 import be.jellepauwels.wtracker.ui.formatDistance
 import be.jellepauwels.wtracker.ui.formatDuration
@@ -195,5 +201,33 @@ internal fun StatCell(label: String, value: String, modifier: Modifier = Modifie
     Column(modifier = modifier) {
         Text(text = label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(text = value, fontSize = if (small) 20.sp else 28.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+    }
+}
+
+/** Narrow bar for full screen: recording time and distance, ticking every second. */
+@Composable
+fun RecordingStrip(recording: Recording, modifier: Modifier = Modifier) {
+    var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    LaunchedEffect(recording.runningSince) {
+        while (true) {
+            now = SystemClock.elapsedRealtime()
+            delay(1000)
+        }
+    }
+    val context = LocalContext.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .background(Color(0xE6FFFFFF), RoundedCornerShape(16.dp))
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+    ) {
+        Box(Modifier.size(8.dp).background(if (recording.paused) Color.Gray else TrackColors.recorded, CircleShape))
+        Spacer(Modifier.width(8.dp))
+        Text(
+            formatDuration(recording.elapsedMs(now)) + "  ·  " + formatDistance(context, recording.distanceM),
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color(0xFF333333),
+        )
     }
 }

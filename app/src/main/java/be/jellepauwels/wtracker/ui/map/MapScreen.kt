@@ -40,6 +40,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import android.app.Activity
+import androidx.activity.compose.BackHandler
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.material3.IconButton
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Spacer
@@ -194,6 +201,7 @@ fun MapScreen(
     var hasLocation by remember { mutableStateOf(hasLocationPermission(context)) }
     LaunchedEffect(resumed) { hasLocation = hasLocationPermission(context) }
     var showRationale by rememberSaveable { mutableStateOf(!hasLocation) }
+    var fullscreen by rememberSaveable { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { result ->
@@ -381,7 +389,16 @@ fun MapScreen(
             tappedRoutes != null
         }
         map.addOnMapClickListener(listener)
-        onDispose { map.removeOnMapClickListener(listener) }
+        // Long press on the map: full screen (only the map).
+        val longClick = MapLibreMap.OnMapLongClickListener {
+            fullscreen = true
+            true
+        }
+        map.addOnMapLongClickListener(longClick)
+        onDispose {
+            map.removeOnMapClickListener(listener)
+            map.removeOnMapLongClickListener(longClick)
+        }
     }
     // Relief and contour lines on or off (layers menu).
     LaunchedEffect(layers, styleVersion) {
@@ -390,6 +407,17 @@ fun MapScreen(
     }
     // Screen stays on during a recording, if chosen in the settings.
     val view = LocalView.current
+    // Full screen: also hide the status bar and the navigation bar (a swipe from the edge shows them briefly).
+    DisposableEffect(fullscreen) {
+        val window = (view.context as? Activity)?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+        if (fullscreen) {
+            controller?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller?.hide(WindowInsetsCompat.Type.systemBars())
+        }
+        onDispose { controller?.show(WindowInsetsCompat.Type.systemBars()) }
+    }
+    BackHandler(enabled = fullscreen) { fullscreen = false }
     val keepOn = recording != null && settings?.keepScreenOn == true
     DisposableEffect(keepOn) {
         view.keepScreenOn = keepOn
@@ -499,6 +527,23 @@ fun MapScreen(
             factory = { mapView },
             modifier = Modifier.fillMaxSize(),
         )
+
+        if (fullscreen) {
+            FullscreenOverlay(
+                recording = recording,
+                onClose = { fullscreen = false },
+            )
+            tappedRoutes?.let { routes ->
+                RouteCard(
+                    routes = routes,
+                    onClose = { tappedRoutes = null },
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .safeDrawingPadding()
+                        .padding(start = 56.dp, end = 56.dp, top = 12.dp),
+                )
+            }
+        } else {
 
         SmallFloatingActionButton(
             onClick = { if (importProgress == null) picker.launch(arrayOf("*/*")) },
@@ -753,6 +798,7 @@ fun MapScreen(
                     .padding(horizontal = 4.dp, vertical = 1.dp),
             )
         }
+        }
     }
 
     if (showLayers) {
@@ -944,6 +990,44 @@ internal fun rememberMapViewWithLifecycle(context: Context, textureMode: Boolean
         }
     }
     return mapView
+}
+
+/**
+ * Full screen: only the map, a subtle cross at the top right to close it, the map credits,
+ * and while recording a narrow bar with time and distance.
+ */
+@Composable
+private fun BoxScope.FullscreenOverlay(recording: Recording?, onClose: () -> Unit) {
+    IconButton(
+        onClick = onClose,
+        modifier = Modifier
+            .align(Alignment.TopEnd)
+            .safeDrawingPadding()
+            .padding(8.dp)
+            .size(36.dp)
+            .background(Color(0x66FFFFFF), CircleShape),
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_close),
+            stringResource(R.string.fullscreen_close),
+            tint = Color(0x99333333),
+            modifier = Modifier.size(20.dp),
+        )
+    }
+    Column(
+        modifier = Modifier.align(Alignment.BottomStart).safeDrawingPadding().padding(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (recording != null) RecordingStrip(recording)
+        Text(
+            text = stringResource(R.string.map_attribution),
+            fontSize = 10.sp,
+            color = Color(0xFF444444),
+            modifier = Modifier
+                .background(Color(0xB3FFFFFF), RoundedCornerShape(4.dp))
+                .padding(horizontal = 4.dp, vertical = 1.dp),
+        )
+    }
 }
 
 /** GPS quality as one satellite icon that turns from red (weak) to green (good). Tap: full info in Settings. */

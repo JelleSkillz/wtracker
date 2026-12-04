@@ -209,4 +209,5 @@
     <string name="route_link_website">Website</string>
     <string name="route_link_waymarked">Map and profile (Waymarked Trails)</string>
     <string name="route_link_no_browser">No browser found to open the link</string>
+    <string name="fullscreen_close">Close full screen</string>
 </resources>
