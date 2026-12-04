@@ -1,0 +1,297 @@
+# wtracker base map (version 2), built with Planetiler from OpenStreetMap.
+#
+# Only what a hiker needs (README "Selectie van OSM-data"). The layer and attribute names follow
+# the Protomaps basemap schema (earth, landuse, water, boundaries, roads, pois, places; kind,
+# kind_detail, name, min_zoom, sort_key), so the app's map style works on both maps.
+#
+# Run with 06_basemap_v2.sh. Highest zoom is 14: the app zooms further by stretching zoom 14.
+schema_name: wtracker
+schema_description: Hiking base map for wtracker
+attribution: '<a href="https://www.openstreetmap.org/copyright">&copy; OpenStreetMap</a>'
+
+args:
+  osm_path:
+    description: OSM extract (.osm.pbf)
+    default: cache/osm/belgium-latest.osm.pbf
+  maxzoom: 14
+
+sources:
+  osm:
+    type: osm
+    local_path: '${ args.osm_path }'
+  land:
+    type: shapefile
+    url: https://osmdata.openstreetmap.de/download/land-polygons-split-3857.zip
+    local_path: cache/land-polygons-split-3857.zip
+
+tag_mappings:
+  ele: double
+
+definitions:
+  name: &name
+    key: name
+    tag_value: name
+
+layers:
+  # Land (the background colour of the style is the sea).
+  - id: earth
+    features:
+      - source: land
+        geometry: polygon
+        attributes:
+          - key: kind
+            value: earth
+    tile_post_process:
+      merge_polygons:
+        min_area: 0
+
+  - id: landuse
+    features:
+      - source: osm
+        geometry: polygon
+        min_size: 2
+        include_when:
+          landuse: [residential, industrial, commercial, retail, railway, military, construction, brownfield,
+                    grass, meadow, village_green, recreation_ground, cemetery, allotments, quarry, forest]
+          natural: [grassland, scrub, heath, sand, beach, bare_rock, wetland, wood]
+          leisure: [park, garden, dog_park, golf_course, playground, pitch, recreation_ground, nature_reserve]
+          amenity: [hospital, school, university, college]
+          aeroway: aerodrome
+          boundary: [national_park, protected_area]
+        min_zoom:
+          default_value: 11
+          overrides:
+            5: { boundary: national_park }
+            7:
+              landuse: forest
+              natural: [wood, heath, wetland, sand, beach]
+              leisure: nature_reserve
+            6: { landuse: residential }
+            8: { landuse: [industrial, commercial, retail] }
+        attributes:
+          - key: kind
+            value: '${ match_value }'
+          - *name
+    # Join touching areas of the same kind (fewer, smoother shapes when zoomed out).
+    tile_post_process:
+      merge_polygons:
+        min_area: 2
+        tolerance: 0.5
+        tolerance_at_max_zoom: 0.125
+
+  - id: water
+    features:
+      - source: osm
+        geometry: polygon
+        min_size: 2
+        include_when:
+          natural: water
+          waterway: riverbank
+          landuse: [reservoir, basin]
+        exclude_when:
+          water: [swimming_pool, wastewater]
+          leisure: swimming_pool
+        min_zoom: 6
+        attributes:
+          - key: kind
+            value: water
+          - *name
+      - source: osm
+        geometry: line
+        include_when:
+          waterway: [river, canal, stream, ditch, drain]
+        exclude_when:
+          tunnel: [yes, culvert]
+        min_zoom:
+          default_value: 14
+          overrides:
+            8: { waterway: river }
+            9: { waterway: canal }
+            12: { waterway: stream }
+        attributes:
+          - key: kind
+            value: '${ match_value }'
+          - *name
+
+  - id: boundaries
+    features:
+      - source: osm
+        geometry: line
+        include_when:
+          __all__:
+            boundary: administrative
+            admin_level: "2"
+        exclude_when:
+          maritime: yes
+          natural: coastline
+        attributes:
+          - key: kind
+            value: country
+    tile_post_process:
+      merge_line_strings:
+        min_length: 0
+        tolerance: 0.5
+        buffer: 4
+
+  - id: roads
+    features:
+      - source: osm
+        geometry: line
+        include_when:
+          highway: [motorway, motorway_link, trunk, trunk_link, primary, primary_link, secondary, secondary_link,
+                    tertiary, tertiary_link, residential, unclassified, living_street, road, service, pedestrian,
+                    footway, path, bridleway, steps, cycleway, track]
+        exclude_when:
+          __any__:
+            - footway: crossing
+              cycleway: crossing
+              path: crossing
+              area: yes
+              access: private
+            # Short footpaths across a street without a crossing tag.
+            - "${ feature.tags.highway == 'footway' && feature.length('m') < 15.0 }"
+        min_zoom:
+          default_value: 12
+          overrides:
+            6: { highway: [motorway, trunk] }
+            7: { highway: primary }
+            9: { highway: [secondary, motorway_link, trunk_link] }
+            10: { highway: [tertiary, primary_link] }
+            11: { highway: [secondary_link, tertiary_link] }
+            13: { highway: [service, pedestrian] }
+        attributes:
+          - key: kind
+            value:
+              highway: { highway: [motorway, motorway_link, trunk, trunk_link] }
+              major_road: { highway: [primary, primary_link, secondary, secondary_link, tertiary, tertiary_link] }
+              minor_road: { highway: [residential, unclassified, living_street, road, service] }
+              path: otherwise
+          - key: kind_detail
+            value: '${ match_value.replace("_link", "") }'
+          - key: is_link
+            value: true
+            include_when: { highway: "%_link" }
+          - key: is_tunnel
+            value: true
+            include_when: { tunnel: __any__ }
+            exclude_when: { tunnel: "no" }
+          - key: is_bridge
+            value: true
+            include_when: { bridge: __any__ }
+            exclude_when: { bridge: "no" }
+          - key: surface
+            tag_value: surface
+            min_zoom: 12
+          - key: sac_scale
+            tag_value: sac_scale
+            min_zoom: 12
+          - key: trail_visibility
+            tag_value: trail_visibility
+            min_zoom: 12
+          - key: name
+            tag_value: name
+            min_zoom: 13
+      - source: osm
+        geometry: line
+        include_when:
+          railway: rail
+        exclude_when:
+          service: [yard, siding, spur, crossover]
+        min_zoom: 9
+        attributes:
+          - key: kind
+            value: rail
+          - key: is_tunnel
+            value: true
+            include_when: { tunnel: __any__ }
+            exclude_when: { tunnel: "no" }
+    tile_post_process:
+      merge_line_strings:
+        min_length: 0.5
+        tolerance: 0.5
+        buffer: 4
+
+  - id: pois
+    features:
+      - source: osm
+        geometry: innermost_point
+        include_when:
+          natural: [peak, volcano, spring]
+          tourism: [viewpoint, information]
+          historic: [castle, fort, ruins, monument, wayside_cross, wayside_shrine, memorial, archaeological_site]
+          amenity: [parking, place_of_worship, bench, drinking_water, toilets, shelter]
+          leisure: picnic_table
+          railway: [station, halt]
+          highway: bus_stop
+        exclude_when:
+          __any__:
+            # Only information boards, not offices or guideposts.
+            - __all__:
+                tourism: information
+                __not__: { information: [board, map] }
+            # Only public parkings, not the ones of a shop or a house.
+            - __all__:
+                amenity: parking
+                access: [private, customers, "no"]
+        min_zoom:
+          default_value: 14
+          overrides:
+            10: { natural: [peak, volcano] }
+            12: { railway: station, historic: [castle, fort] }
+            13: { historic: ruins, tourism: viewpoint }
+        attributes:
+          - key: kind
+            value:
+              - if: { natural: [peak, volcano] }
+                value: peak
+              - if: { railway: [station, halt] }
+                value: train_station
+              - if: { amenity: shelter }
+                value: shelter
+              - if: { tourism: information }
+                value: information_board
+              - else: '${ match_value }'
+          - key: elevation
+            tag_value: ele
+            include_when: { natural: [peak, volcano] }
+          - *name
+
+  - id: places
+    features:
+      - source: osm
+        geometry: point
+        include_when:
+          place: [country, city, town, village, hamlet, suburb, quarter, neighbourhood, isolated_dwelling, locality]
+        exclude_when:
+          name: ""
+        min_zoom: &place_zoom
+          default_value: 14
+          overrides:
+            0: { place: country }
+            6: { place: city }
+            9: { place: town }
+            11: { place: village }
+            12: { place: suburb }
+            13: { place: [hamlet, quarter] }
+        attributes:
+          - key: kind
+            value:
+              country: { place: country }
+              neighbourhood: { place: [suburb, quarter, neighbourhood] }
+              locality: otherwise
+          - key: kind_detail
+            tag_value: place
+          - key: min_zoom
+            value: *place_zoom
+            type: integer
+          - key: sort_key
+            type: integer
+            value:
+              default_value: 9
+              overrides:
+                1: { place: country }
+                2: { place: city }
+                3: { place: town }
+                4: { place: [village, suburb] }
+                5: { place: [hamlet, quarter] }
+          - *name

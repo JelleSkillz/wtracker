@@ -27,3 +27,4 @@ Thumbs.db
 
 # Downloaded pipeline tools (pmtiles CLI, ...)
 data-pipeline/tools/
+data-pipeline/tools/planetiler.jar
