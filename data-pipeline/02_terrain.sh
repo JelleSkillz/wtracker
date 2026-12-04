@@ -8,6 +8,7 @@
 # Usage:
 #   ./02_terrain.sh          -> output/terrain.pmtiles       (regions/all.geojson)
 #   ./02_terrain.sh --test   -> output/terrain-test.pmtiles  (hills_test_bbox: Durbuy)
+#   ./02_terrain.sh fr       -> output/terrain-fr.pmtiles    (regions/fr.geojson)
 #
 # Needs the pmtiles CLI: in PATH, or in data-pipeline/tools/ (pmtiles or pmtiles.exe).
 set -euo pipefail
@@ -20,6 +21,10 @@ cfg() {
 
 if [[ "${1:-}" == "--test" ]]; then
   AREA="--bbox=$(cfg hills_test_bbox)"; OUT_NAME="terrain-test.pmtiles"
+elif [[ -n "${1:-}" ]]; then
+  # One country from regions/ (e.g. "fr"): output/terrain-fr.pmtiles
+  [[ -f "regions/$1.geojson" ]] || { echo "Unknown region '$1' (see regions/)" >&2; exit 1; }
+  AREA="--region=regions/$1.geojson"; OUT_NAME="terrain-$1.pmtiles"
 else
   AREA="--region=regions/all.geojson"; OUT_NAME="terrain.pmtiles"
 fi
