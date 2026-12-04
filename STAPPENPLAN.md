@@ -395,4 +395,5 @@ Zie "Wandelstatistieken" in de README voor de rekenwijze.
 - **Versie 2**: eigen kaart met Planetiler en kaarten per regio downloaden (zie README). Daarbij ook:
   - **GPX importeren controleert de kaart**: bij het importeren van een GPX kijkt de app of de regio's waar de route door loopt al gedownload zijn. Ontbreekt er een, dan vraagt de app "Deze regio's downloaden?" met de namen en de grootte.
   - **Punt opslaan**: lang drukken op de knop "mijn locatie" opent "Sla dit punt op". Je kan er een naam, een notitie en een foto (camera of galerij) aan toevoegen. Opgeslagen punten staan op de kaart en in een lijst, en de foto blijft op de telefoon.
+  - **Gemeente bij een wandeling**: in het overzicht van de wandelingen staat bij elke tocht de gemeente van het start- en eindpunt, bv. "Brasschaat → Kapellen". Is het een lus of bijna een lus (eindpunt dicht bij het startpunt, bv. binnen 500 m), dan staat er "Lus Brasschaat". De gemeente komt uit de zoekindex van de gedownloade regio's, dus zonder internet.
 - **Versie 3**: eventueel publicatie in de Play Store (zie README).

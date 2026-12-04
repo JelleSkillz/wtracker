@@ -346,6 +346,7 @@ De selectie staat op één plek (kaartstijl in versie 1, Planetiler-profiel in v
    - Bij het importeren van een GPX: nakijken of de regio's van de route gedownload zijn, en anders voorstellen om ze te downloaden (met namen en grootte).
    - Optioneel: voorstel "Regio downloaden?" als je naar een gebied zonder kaart zoomt.
    - Punt opslaan: lang drukken op "mijn locatie" geeft "Sla dit punt op", met naam, notitie en foto.
+   - Overzicht van wandelingen: gemeente van start- en eindpunt ("Brasschaat → Kapellen"), of "Lus Brasschaat" als start en einde dicht bij elkaar liggen.
 
 **Technisch aandachtspunt**: aangrenzende regio's zijn aparte bestanden. Uitzoeken hoe MapLibre die naadloos samen toont (bv. één bron per regio met dezelfde stijllagen, of per land samenvoegen), zonder dubbele labels aan de grenzen.
 
