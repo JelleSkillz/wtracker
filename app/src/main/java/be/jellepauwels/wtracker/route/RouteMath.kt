@@ -145,4 +145,25 @@ object RouteMath {
             cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) * sin(dLon / 2).let { it * it }
         return 2 * 6_371_008.8 * asin(sqrt(h))
     }
+
+    /** Compass bearing in degrees (0 = north, 90 = east) from the first to the second point. */
+    fun bearing(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+        val f1 = Math.toRadians(lat1)
+        val f2 = Math.toRadians(lat2)
+        val dLon = Math.toRadians(lon2 - lon1)
+        val y = sin(dLon) * cos(f2)
+        val x = cos(f1) * sin(f2) - sin(f1) * cos(f2) * cos(dLon)
+        return (Math.toDegrees(kotlin.math.atan2(y, x)) + 360) % 360
+    }
+
+    /** Walking direction at the start: towards the first point at least [aheadM] metres along. */
+    fun startBearing(points: List<RoutePoint>, aheadM: Double = START_AHEAD_M): Double? {
+        if (points.size < 2) return null
+        val first = points.first()
+        val target = points.firstOrNull { it.distanceM - first.distanceM >= aheadM } ?: points.last()
+        if (target === first) return null
+        return bearing(first.lat, first.lon, target.lat, target.lon)
+    }
+
+    private const val START_AHEAD_M = 40.0
 }

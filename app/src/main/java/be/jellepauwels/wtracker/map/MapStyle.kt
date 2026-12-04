@@ -289,12 +289,25 @@ object MapStyle {
             .put("source", IMPORTED_ROUTE_SOURCE)
             .put("filter", JSONArray("""["==", ["geometry-type"], "Point"]"""))
             .put("paint", JSONObject()
-                .put("circle-radius", 7)
+                // The start is bigger: it holds the arrow with the walking direction.
+                .put("circle-radius", JSONArray("""["case", ["has", "start"], 10, 7]"""))
                 .put("circle-color", JSONArray("""["get", "color"]"""))
                 .put("circle-stroke-color", "#FFFFFF")
                 .put("circle-stroke-width", 2))
+        val arrow = JSONObject()
+            .put("id", "$IMPORTED_ROUTE_SOURCE-arrow")
+            .put("type", "symbol")
+            .put("source", IMPORTED_ROUTE_SOURCE)
+            .put("filter", JSONArray("""["has", "bearing"]"""))
+            .put("layout", JSONObject()
+                .put("icon-image", ROUTE_ARROW_ICON)
+                .put("icon-rotate", JSONArray("""["get", "bearing"]"""))
+                .put("icon-rotation-alignment", "map")
+                .put("icon-allow-overlap", true)
+                .put("icon-ignore-placement", true))
         insert(layers, firstSymbolIndex(layers), line)
         insert(layers, firstSymbolIndex(layers), ends)
+        layers.put(arrow)
     }
 
     /** Pin for a search result, on top of everything. Filled in at runtime. */
@@ -345,6 +358,7 @@ object MapStyle {
 
     /** Icon for heritage (castles, forts, ruins, monuments), used by the layer "poi-heritage". */
     const val HERITAGE_ICON = "heritage"
+    const val ROUTE_ARROW_ICON = "route-arrow"
 
     private const val TERRAIN_SOURCE = "terrain"
     /** Id prefix of the relief layers (one per elevation file); used by the layers menu. */

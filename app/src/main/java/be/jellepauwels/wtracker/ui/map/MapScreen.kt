@@ -343,7 +343,12 @@ fun MapScreen(
         val json = MapStyle.build(context, mapFiles)
         mapView.getMapAsync { map ->
             val heritageIcon = ContextCompat.getDrawable(context, R.drawable.ic_heritage)!!.toBitmap()
-            map.setStyle(Style.Builder().fromJson(json).withImage(MapStyle.HERITAGE_ICON, heritageIcon)) { style ->
+            val arrowIcon = ContextCompat.getDrawable(context, R.drawable.ic_route_arrow)!!.toBitmap()
+            map.setStyle(
+                Style.Builder().fromJson(json)
+                    .withImage(MapStyle.HERITAGE_ICON, heritageIcon)
+                    .withImage(MapStyle.ROUTE_ARROW_ICON, arrowIcon),
+            ) { style ->
                 val component = map.locationComponent
                 if (!component.isLocationComponentActivated) {
                     component.activateLocationComponent(
@@ -1106,11 +1111,13 @@ private fun routeGeoJson(route: LoadedRoute?): String {
     val lines = RouteMath.parts(points).joinToString(",", "[", "]") { part ->
         part.joinToString(",", "[", "]") { "[${it.lon},${it.lat}]" }
     }
-    fun point(p: RoutePoint, color: String) =
-        """{"type":"Feature","properties":{"color":"$color"},"geometry":{"type":"Point","coordinates":[${p.lon},${p.lat}]}}"""
+    fun point(p: RoutePoint, color: String, extra: String = "") =
+        """{"type":"Feature","properties":{"color":"$color"$extra},"geometry":{"type":"Point","coordinates":[${p.lon},${p.lat}]}}"""
+    // The start goes last, so it lies on top of the end point on a loop; it carries the walking direction.
+    val bearing = RouteMath.startBearing(points)?.let { ""","start":true,"bearing":$it""" } ?: ""","start":true"""
     return """{"type":"FeatureCollection","features":[""" +
         """{"type":"Feature","properties":{},"geometry":{"type":"MultiLineString","coordinates":$lines}},""" +
-        point(points.first(), MapColors.START) + "," + point(points.last(), MapColors.END) + "]}"
+        point(points.last(), MapColors.END) + "," + point(points.first(), MapColors.START, bearing) + "]}"
 }
 
 /** The recorded track as GeoJSON: one MultiLineString, one line per segment. */
