@@ -959,7 +959,7 @@
           ]
         ]
       ],
-      "minzoom": 12,
+      "minzoom": 15,
       "layout": {
         "line-cap": "round",
         "line-join": "round"
