@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import be.jellepauwels.wtracker.R
+import be.jellepauwels.wtracker.route.RouteMath
 import be.jellepauwels.wtracker.map.MapColors
 import be.jellepauwels.wtracker.route.LoadedRoute
 import be.jellepauwels.wtracker.route.RouteProgress
@@ -89,8 +90,10 @@ fun RouteBar(route: LoadedRoute, progress: RouteProgress?, onHide: () -> Unit, m
                 ElevationProfile(
                     stats.profile,
                     Modifier.padding(top = 4.dp, end = 12.dp),
-                    showPosition = progress?.onRoute == true,
+                    showPosition = progress != null && progress.offRouteM <= RouteMath.SHOW_POSITION_M,
                     markerDistanceM = progress?.doneM,
+                    markerColor = BLUE,
+                    markerNear = progress?.onRoute == false,
                 )
             }
         }

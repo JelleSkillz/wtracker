@@ -15,6 +15,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -37,6 +39,12 @@ fun ElevationProfile(
     showPosition: Boolean = true,
     /** Where to put the dot (distance along the profile, m); null = at the end. */
     markerDistanceM: Double? = null,
+    /**
+     * Route mode: a clear "you are here" with a vertical line in this colour, and the part
+     * already walked filled darker. [markerNear] = beside the route (dashed line, hollow dot).
+     */
+    markerColor: Color? = null,
+    markerNear: Boolean = false,
 ) {
     if (profile.size < 2) return
     val context = LocalContext.current
@@ -69,6 +77,25 @@ fun ElevationProfile(
             drawPath(line, lineColor, style = Stroke(width = 2.dp.toPx(), join = StrokeJoin.Round))
             if (!showPosition) return@Canvas
             val now = markerDistanceM?.let { d -> at(points, d) } ?: points.last()
+            if (markerColor != null) {
+                val nx = x(now)
+                // Walked part darker, so the position is clear at a glance.
+                if (!markerNear) clipRect(right = nx) { drawPath(area, lineColor.copy(alpha = 0.35f)) }
+                drawLine(
+                    markerColor,
+                    Offset(nx, -10.dp.toPx()),
+                    Offset(nx, size.height),
+                    strokeWidth = 2.dp.toPx(),
+                    pathEffect = if (markerNear) PathEffect.dashPathEffect(floatArrayOf(6f, 6f)) else null,
+                )
+                drawCircle(Color.White, radius = 7.dp.toPx(), center = Offset(nx, y(now)))
+                if (markerNear) {
+                    drawCircle(markerColor, radius = 5.dp.toPx(), center = Offset(nx, y(now)), style = Stroke(2.5.dp.toPx()))
+                } else {
+                    drawCircle(markerColor, radius = 5.dp.toPx(), center = Offset(nx, y(now)))
+                }
+                return@Canvas
+            }
             drawCircle(Color.White, radius = 5.dp.toPx(), center = Offset(x(now), y(now)))
             drawCircle(lineColor, radius = 3.5.dp.toPx(), center = Offset(x(now), y(now)))
         }
