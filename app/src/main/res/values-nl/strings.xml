@@ -200,4 +200,7 @@
     <string name="settings_gps_visible">Satellieten zichtbaar</string>
     <string name="settings_gps_dual">Tweede frequentie (L5)</string>
     <string name="settings_gps_note">Groen: nauwkeurig tot %1$d m of beter. Oranje: tot %2$d m. Rood: minder nauwkeurig. Grijs: nog aan het zoeken. Onder open hemel is de GPS meestal binnen een minuut groen.</string>
+    <string name="route_link_website">Website</string>
+    <string name="route_link_waymarked">Kaart en profiel (Waymarked Trails)</string>
+    <string name="route_link_no_browser">Geen browser gevonden om de link te openen</string>
 </resources>

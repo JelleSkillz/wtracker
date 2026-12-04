@@ -206,4 +206,7 @@
     <string name="settings_gps_note">Green: accurate to %1$d m or better. Orange: up to %2$d m. Red: less accurate. Grey: still searching. Under the open sky the GPS is usually green within a minute.</string>
     <string name="yes">Yes</string>
     <string name="no">No</string>
+    <string name="route_link_website">Website</string>
+    <string name="route_link_waymarked">Map and profile (Waymarked Trails)</string>
+    <string name="route_link_no_browser">No browser found to open the link</string>
 </resources>

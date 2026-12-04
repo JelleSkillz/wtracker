@@ -6,7 +6,8 @@
 # Steps: Geofabrik extracts (BE, NL, LU) -> osmium tags-filter (only routes, nodes, MTB ways)
 #        -> ogr2ogr (OSM driver builds route relations as lines) -> tippecanoe
 #        -> routes.pmtiles with three layers:
-#             hiking  route=hiking/foot with network iwn/nwn/rwn (not node networks); ref, name, network
+#             hiking  route=hiking/foot with network iwn/nwn/rwn (not node networks); ref, name, network,
+#                     osm_id (relation, for Waymarked Trails), website, wikipedia
 #             nodes   hiking node numbers (rwn_ref); ref
 #             mtb     route=mtb relations, mtb=designated, and path/track/bridleway for bikes only.
 #                     Not mtb:scale: that is a difficulty rating mappers add to almost every forest path.
@@ -54,14 +55,15 @@ CONF="$WORK/osmconf.ini"
 sed -E \
   -e '/^\[points\]/,/^\[/ s/^attributes=.*/attributes=name,rwn_ref,network:type/' \
   -e '/^\[lines\]/,/^\[/ s/^attributes=.*/attributes=name,highway,mtb,bicycle,foot/' \
-  -e '/^\[multilinestrings\]/,/^\[/ s/^attributes=.*/attributes=name,ref,route,network,network:type,osmc:symbol/' \
+  -e '/^\[multilinestrings\]/,/^\[/ s/^attributes=.*/attributes=name,ref,route,network,network:type,osmc:symbol,website,url,wikipedia/' \
   /usr/share/gdal/osmconf.ini > "$CONF"
 export OSM_CONFIG_FILE="$CONF"
 export OSM_MAX_TMPFILE_SIZE=2000
 
 rm -f "$WORK"/*.geojsonl
 ogr2ogr -f GeoJSONSeq "$WORK/hiking.geojsonl" "$WORK/all.osm.pbf" -dialect SQLite -sql \
-  "SELECT geometry, COALESCE(ref, name) AS ref, name, network FROM multilinestrings
+  "SELECT geometry, COALESCE(ref, name) AS ref, name, network, osm_id,
+          COALESCE(website, url) AS website, wikipedia FROM multilinestrings
    WHERE route IN ('hiking','foot') AND network IN ('iwn','nwn','rwn')
      AND COALESCE(network_type, '') <> 'node_network'
      AND NOT COALESCE(ref, '') GLOB '[0-9]*-[0-9]*'"
