@@ -33,6 +33,7 @@ import org.maplibre.android.location.OnCameraTrackingChangedListener
 import org.maplibre.android.location.modes.CameraMode
 import org.maplibre.android.location.modes.RenderMode
 import android.os.Bundle
+import android.os.SystemClock
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -65,6 +66,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.draw.rotate
@@ -180,6 +182,7 @@ fun MapScreen(
     val settings by AppSettings.flow(context).collectAsState()
     // True while the camera follows my position ("Volg mij").
     var following by remember { mutableStateOf(false) }
+    var lastOrientationTap by remember { mutableLongStateOf(0L) }
     val setOrientation: (MapOrientation) -> Unit = {
         orientation = it
         MapOrientationStore.save(context, it)
@@ -368,7 +371,10 @@ fun MapScreen(
             SearchTarget.clear()
             tappedRoutes = if (ids.isEmpty()) null else map
                 .queryRenderedFeatures(RectF(p.x - radius, p.y - radius, p.x + radius, p.y + radius), *ids.toTypedArray())
-                .map { RouteInfo(it.getStringProperty("ref"), it.getStringProperty("name"), it.getStringProperty("network")) }
+                .map {
+                        fun text(key: String) = it.getProperty(key)?.takeIf { p -> !p.isJsonNull }?.asString
+                        RouteInfo(text("ref"), text("name"), text("network"), text("osm_id"), text("website"), text("wikipedia"))
+                    }
                 .distinct()
                 .take(4)
                 .ifEmpty { null }
@@ -549,7 +555,12 @@ fun MapScreen(
             OrientationButton(
                 orientation = orientation,
                 bearing = bearing,
-                onClick = {
+                onClick = click@{
+                    // Ignore taps while the map is still turning from the previous tap:
+                    // quick taps used to leave the button and the map out of step.
+                    val now = SystemClock.elapsedRealtime()
+                    if (now - lastOrientationTap < ORIENTATION_TAP_GAP_MS) return@click
+                    lastOrientationTap = now
                     val next = when {
                         orientation == MapOrientation.HeadingUp -> MapOrientation.NorthUp
                         abs(bearing) > 0.5f && abs(bearing - 360f) > 0.5f -> MapOrientation.NorthUp
@@ -557,11 +568,18 @@ fun MapScreen(
                     }
                     if (next == MapOrientation.HeadingUp && !compass.isAvailable) {
                         Toast.makeText(context, R.string.orientation_no_compass, Toast.LENGTH_SHORT).show()
-                    } else {
-                        setOrientation(next)
-                        // While following, the camera-mode effect above turns the map.
-                        if (next == MapOrientation.NorthUp && !following) {
-                            mapRef?.animateCamera(CameraUpdateFactory.bearingTo(0.0), 300)
+                        return@click
+                    }
+                    setOrientation(next)
+                    if (next == MapOrientation.NorthUp) {
+                        // Always turn the map back to north, also when the orientation was
+                        // already "north up" (then the camera-mode effect does not run again).
+                        val map = mapRef ?: return@click
+                        val component = map.locationComponent
+                        if (following && component.isLocationComponentActivated) {
+                            component.setCameraMode(CameraMode.TRACKING, ORIENTATION_ANIMATION_MS, null, 0.0, null, null)
+                        } else {
+                            map.animateCamera(CameraUpdateFactory.bearingTo(0.0), ORIENTATION_ANIMATION_MS.toInt())
                         }
                     }
                 },
@@ -970,6 +988,7 @@ private const val FLY_MIN_MS = 1500.0
 private const val FLY_MS_PER_KM = 15.0
 private const val FLY_MAX_MS = 3500L
 private const val ORIENTATION_ANIMATION_MS = 300L
+private const val ORIENTATION_TAP_GAP_MS = 400L
 
 /** Top padding as part of the map height: 0.4 puts my position 20 % below the middle. */
 private const val AHEAD_FRACTION = 0.4
