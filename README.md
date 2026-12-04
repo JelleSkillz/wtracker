@@ -343,9 +343,18 @@ De selectie staat op één plek (kaartstijl in versie 1, Planetiler-profiel in v
    - Scherm "Kaarten" met de boom (land → regio), grootte, status (gedownload / update beschikbaar).
    - Downloaden op de achtergrond, hervatbaar, met controle op vrije opslag en optie "alleen via wifi".
    - Verwijderen en bijwerken per regio.
-   - Optioneel: voorstel "Regio downloaden?" als je naar een gebied zonder kaart zoomt of een GPX importeert.
+   - Bij het importeren van een GPX: nakijken of de regio's van de route gedownload zijn, en anders voorstellen om ze te downloaden (met namen en grootte).
+   - Optioneel: voorstel "Regio downloaden?" als je naar een gebied zonder kaart zoomt.
+   - Punt opslaan: lang drukken op "mijn locatie" geeft "Sla dit punt op", met naam, notitie en foto.
 
 **Technisch aandachtspunt**: aangrenzende regio's zijn aparte bestanden. Uitzoeken hoe MapLibre die naadloos samen toont (bv. één bron per regio met dezelfde stijllagen, of per land samenvoegen), zonder dubbele labels aan de grenzen.
+
+**Stand (4 december 2026, tak `v2`)**: kaarten voorbereid voor België, Nederland en Luxemburg.
+- `data-pipeline/planetiler/wtracker.yml`: eigen Planetiler-profiel met de selectie hierboven. Zelfde laag- en veldnamen als Protomaps, zodat de huidige kaartstijl blijft werken. Tot zoom 14. Kastelen met een `historic`-label komen mee (ook Kasteel Rivierenhof), korte voetpaadjes over een straat (< 15 m) en oversteekplaatsen niet.
+- `06_basemap_v2.sh`: basiskaart BE + NL + LU = 515 MB (Protomaps: 2,1 GB). België alleen: 233 MB in plaats van 825 MB. Bouwen duurt een paar minuten.
+- `07_regions_v2.sh`: 35 regio's van Organic Maps (BE 10 provincies, NL 24, LU 1). De grensbestanden zijn OpenStreetMap-data (ODbL), volgens `.reuse/dep5` in hun repository.
+- `08_packages_v2.sh`: per regio een pakket (basiskaart, reliëf, hoogtelijnen, routes, zoekindex) en `output/v2/catalog.json` met grootte en sha256.
+- Nog te doen: hosting kiezen, het downloadscherm in de app, en meerdere zoekindexen tegelijk kunnen gebruiken.
 
 ## Versie 3 – Play Store (optioneel)
 

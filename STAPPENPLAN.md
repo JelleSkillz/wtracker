@@ -392,5 +392,7 @@ Zie "Wandelstatistieken" in de README voor de rekenwijze.
 
 ## Daarna
 
-- **Versie 2**: eigen kaart met Planetiler en kaarten per regio downloaden (zie README).
+- **Versie 2**: eigen kaart met Planetiler en kaarten per regio downloaden (zie README). Daarbij ook:
+  - **GPX importeren controleert de kaart**: bij het importeren van een GPX kijkt de app of de regio's waar de route door loopt al gedownload zijn. Ontbreekt er een, dan vraagt de app "Deze regio's downloaden?" met de namen en de grootte.
+  - **Punt opslaan**: lang drukken op de knop "mijn locatie" opent "Sla dit punt op". Je kan er een naam, een notitie en een foto (camera of galerij) aan toevoegen. Opgeslagen punten staan op de kaart en in een lijst, en de foto blijft op de telefoon.
 - **Versie 3**: eventueel publicatie in de Play Store (zie README).
