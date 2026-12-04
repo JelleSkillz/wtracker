@@ -29,6 +29,9 @@ data class RouteProgress(
     val remainingM: Double,
     /** Distance from me to the route (m). */
     val offRouteM: Double,
+    /** The nearest point on the route. */
+    val lat: Double = 0.0,
+    val lon: Double = 0.0,
 ) {
     val onRoute get() = offRouteM <= RouteMath.ON_ROUTE_M
 }
@@ -37,6 +40,9 @@ object RouteMath {
 
     /** Within this distance of the route you are "on" it (m). */
     const val ON_ROUTE_M = 50.0
+
+    /** Further than this from the route, the map shows no "you are here" point on it. */
+    const val SHOW_POSITION_M = 2_000.0
 
     /** Duration estimate: walking pace plus extra time per metre of climbing. */
     const val PACE_KMH = 4.5
@@ -114,6 +120,8 @@ object RouteMath {
         val ky = 110_574.0
         var best = Double.MAX_VALUE
         var bestAlong = 0.0
+        var bestLat = points[0].lat
+        var bestLon = points[0].lon
         for (i in 0 until points.size - 1) {
             val a = points[i]
             val b = points[i + 1]
@@ -132,10 +140,12 @@ object RouteMath {
             if (d2 < best) {
                 best = d2
                 bestAlong = a.distanceM + t * (b.distanceM - a.distanceM)
+                bestLat = a.lat + t * (b.lat - a.lat)
+                bestLon = a.lon + t * (b.lon - a.lon)
             }
         }
         val total = points.last().distanceM
-        return RouteProgress(bestAlong, total - bestAlong, sqrt(best))
+        return RouteProgress(bestAlong, total - bestAlong, sqrt(best), bestLat, bestLon)
     }
 
     fun distance(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {

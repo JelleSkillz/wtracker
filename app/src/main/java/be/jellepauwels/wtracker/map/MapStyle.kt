@@ -308,6 +308,36 @@ object MapStyle {
         insert(layers, firstSymbolIndex(layers), line)
         insert(layers, firstSymbolIndex(layers), ends)
         layers.put(arrow)
+        // "You are here" on the route: white dot with a thick route-blue ring, above the route.
+        sources.put(
+            ROUTE_POSITION_SOURCE,
+            JSONObject().put("type", "geojson")
+                .put("data", JSONObject().put("type", "FeatureCollection").put("features", JSONArray())),
+        )
+        layers.put(
+            JSONObject()
+                .put("id", "$ROUTE_POSITION_SOURCE-line")
+                .put("type", "line")
+                .put("source", ROUTE_POSITION_SOURCE)
+                .put("filter", JSONArray("""["==", ["geometry-type"], "LineString"]"""))
+                .put("layout", JSONObject().put("line-cap", "round"))
+                .put("paint", JSONObject()
+                    .put("line-color", MapColors.IMPORTED_ROUTE)
+                    .put("line-width", 2)
+                    .put("line-dasharray", JSONArray("[2, 2]"))),
+        )
+        layers.put(
+            JSONObject()
+                .put("id", "$ROUTE_POSITION_SOURCE-point")
+                .put("type", "circle")
+                .put("source", ROUTE_POSITION_SOURCE)
+                .put("filter", JSONArray("""["==", ["geometry-type"], "Point"]"""))
+                .put("paint", JSONObject()
+                    .put("circle-radius", 7)
+                    .put("circle-color", "#FFFFFF")
+                    .put("circle-stroke-color", MapColors.IMPORTED_ROUTE)
+                    .put("circle-stroke-width", 4)),
+        )
     }
 
     /** Pin for a search result, on top of everything. Filled in at runtime. */
@@ -359,6 +389,7 @@ object MapStyle {
     /** Icon for heritage (castles, forts, ruins, monuments), used by the layer "poi-heritage". */
     const val HERITAGE_ICON = "heritage"
     const val ROUTE_ARROW_ICON = "route-arrow"
+    const val ROUTE_POSITION_SOURCE = "route-position"
 
     private const val TERRAIN_SOURCE = "terrain"
     /** Id prefix of the relief layers (one per elevation file); used by the layers menu. */

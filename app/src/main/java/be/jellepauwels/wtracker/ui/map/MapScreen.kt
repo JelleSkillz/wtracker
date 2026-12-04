@@ -110,6 +110,7 @@ import be.jellepauwels.wtracker.route.IncomingGpx
 import be.jellepauwels.wtracker.route.RoutePoint
 import be.jellepauwels.wtracker.route.LoadedRoute
 import be.jellepauwels.wtracker.route.RouteMath
+import be.jellepauwels.wtracker.route.RouteProgress
 import be.jellepauwels.wtracker.route.RouteRepository
 import be.jellepauwels.wtracker.route.ShownRoute
 import android.graphics.RectF
@@ -430,6 +431,19 @@ fun MapScreen(
     }
     // Imported route in dark blue, with start and end points.
     LaunchedEffect(Unit) { ShownRoute.restore(context) }
+    // Where I am on the shown route: a point on the route, and a dashed line to it when I am beside it.
+    val routeProgress = remember(shownRoute, lastLocation) {
+        val route = shownRoute
+        val location = lastLocation
+        if (route == null || location == null) null
+        else RouteMath.progress(route.points, location.latitude, location.longitude)
+    }
+    LaunchedEffect(routeProgress, styleVersion) {
+        val style = mapRef?.style?.takeIf { it.isFullyLoaded } ?: return@LaunchedEffect
+        val location = lastLocation
+        style.getSourceAs<GeoJsonSource>(MapStyle.ROUTE_POSITION_SOURCE)
+            ?.setGeoJson(routePositionGeoJson(routeProgress, location))
+    }
     LaunchedEffect(shownRoute, styleVersion) {
         val style = mapRef?.style?.takeIf { it.isFullyLoaded } ?: return@LaunchedEffect
         style.getSourceAs<GeoJsonSource>(MapStyle.IMPORTED_ROUTE_SOURCE)?.setGeoJson(routeGeoJson(shownRoute))
@@ -644,13 +658,9 @@ fun MapScreen(
 
 
         shownRoute?.let { route ->
-            val location = lastLocation
-            val progress = remember(route, location) {
-                location?.let { RouteMath.progress(route.points, it.latitude, it.longitude) }
-            }
             RouteBar(
                 route = route,
-                progress = progress,
+                progress = routeProgress,
                 onHide = { ShownRoute.hide(context) },
                 modifier = Modifier
                     .align(Alignment.TopCenter)
@@ -1118,6 +1128,17 @@ private fun routeGeoJson(route: LoadedRoute?): String {
     return """{"type":"FeatureCollection","features":[""" +
         """{"type":"Feature","properties":{},"geometry":{"type":"MultiLineString","coordinates":$lines}},""" +
         point(points.last(), MapColors.END) + "," + point(points.first(), MapColors.START, bearing) + "]}"
+}
+
+/** "You are here" on the route (within [RouteMath.SHOW_POSITION_M]), with a dashed line from me when off the route. */
+private fun routePositionGeoJson(progress: RouteProgress?, me: Location?): String {
+    if (progress == null || me == null || progress.offRouteM > RouteMath.SHOW_POSITION_M) {
+        return """{"type":"FeatureCollection","features":[]}"""
+    }
+    val point = """{"type":"Feature","properties":{},"geometry":{"type":"Point","coordinates":[${progress.lon},${progress.lat}]}}"""
+    val line = if (progress.onRoute) "" else
+        """,{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[${me.longitude},${me.latitude}],[${progress.lon},${progress.lat}]]}}"""
+    return """{"type":"FeatureCollection","features":[$point$line]}"""
 }
 
 /** The recorded track as GeoJSON: one MultiLineString, one line per segment. */
