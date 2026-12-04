@@ -359,6 +359,8 @@ object MapStyle {
     private const val TERRAIN_TILE_SIZE = 512
     private const val ROUTES_SOURCE = "routes"
     /** Id prefixes of the route layers; used by the layers menu and for tapping a GR path. */
+    /** All layers of routes.pmtiles (GR paths, node numbers, MTB) start with this. */
+    const val ROUTES_LAYER_PREFIX = "routes-"
     const val GR_LAYER = "routes-gr"
     const val NODE_LAYER = "routes-node"
     const val MTB_LAYER = "routes-mtb"

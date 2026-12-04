@@ -54,6 +54,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import be.jellepauwels.wtracker.R
+import kotlinx.coroutines.delay
+import org.maplibre.android.style.layers.Property
 import be.jellepauwels.wtracker.data.WandelDatabase
 import be.jellepauwels.wtracker.export.GpxExport
 import be.jellepauwels.wtracker.map.MapColors
@@ -128,9 +130,16 @@ fun HikeSummaryScreen(hikeId: Long, onBack: () -> Unit) {
                                         val s = summary ?: return@DropdownMenuItem
                                         val h = hike ?: return@DropdownMenuItem
                                         mapView.getMapAsync { map ->
-                                            map.snapshot { bitmap ->
-                                                scope.launch {
-                                                    HikeImage.share(context, s, title, timeRange(context, h), bitmap)
+                                            // No GR paths, node numbers or MTB paths on the shared picture.
+                                            val routeLayers = map.style?.layers.orEmpty().filter { it.id.startsWith(MapStyle.ROUTES_LAYER_PREFIX) }
+                                            routeLayers.forEach { it.setProperties(PropertyFactory.visibility(Property.NONE)) }
+                                            scope.launch {
+                                                delay(SNAPSHOT_RENDER_MS) // let the map draw once without them
+                                                map.snapshot { bitmap ->
+                                                    routeLayers.forEach { it.setProperties(PropertyFactory.visibility(Property.VISIBLE)) }
+                                                    scope.launch {
+                                                        HikeImage.share(context, s, title, timeRange(context, h), bitmap)
+                                                    }
                                                 }
                                             }
                                         }
@@ -360,3 +369,5 @@ private fun endsGeoJson(start: LatLon, end: LatLon): String {
 
 private const val IGNORED_SOURCE = "ignored-stretches"
 private const val ENDS_SOURCE = "hike-ends"
+
+private const val SNAPSHOT_RENDER_MS = 200L
