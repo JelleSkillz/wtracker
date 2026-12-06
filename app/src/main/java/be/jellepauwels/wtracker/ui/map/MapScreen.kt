@@ -38,6 +38,15 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import be.jellepauwels.wtracker.ui.places.NewPlace
+import be.jellepauwels.wtracker.ui.places.PlaceSheet
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import android.app.Activity
@@ -164,6 +173,8 @@ fun MapScreen(
     var mapFiles by remember { mutableStateOf(MapFiles.imported(context)) }
     var layers by remember { mutableStateOf(MapLayersStore.load(context)) }
     var showLayers by remember { mutableStateOf(false) }
+    // "Save this place" after a long press on the location button (v2).
+    var newPlace by remember { mutableStateOf<NewPlace?>(null) }
     // The imported route on the map (phase 10) and where I am on it.
     val shownRoute by ShownRoute.route.collectAsState()
     val routeFitRequests by ShownRoute.fitRequests.collectAsState()
@@ -721,6 +732,14 @@ fun MapScreen(
         }
         LocationButton(
             following = following,
+            onLongClick = {
+                val location = lastLocation
+                when {
+                    !hasLocation -> showRationale = true
+                    location == null -> Toast.makeText(context, R.string.location_waiting, Toast.LENGTH_SHORT).show()
+                    else -> newPlace = NewPlace(location.latitude, location.longitude)
+                }
+            },
             onClick = {
                 val component = mapRef?.locationComponent
                 when {
@@ -816,6 +835,7 @@ fun MapScreen(
         }
     }
 
+    newPlace?.let { place -> PlaceSheet(newPlace = place, existing = null, onDismiss = { newPlace = null }) }
     if (showLayers) {
         LayersSheet(
             layers = layers,
@@ -1057,23 +1077,40 @@ private fun GpsIcon(level: GpsLevel, onClick: () -> Unit) {
     }
 }
 
-/** Centre on my position and follow me. Filled (primary colour) while the map follows. */
+/**
+ * Centre on my position and follow me. Filled (primary colour) while the map follows.
+ * Long press: save this place (v2). Looks like the other small buttons, but also takes a long press.
+ */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun LocationButton(following: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    SmallFloatingActionButton(
-        onClick = onClick,
-        modifier = modifier,
-        containerColor = if (following) MaterialTheme.colorScheme.primary
+private fun LocationButton(following: Boolean, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier = Modifier) {
+    val haptics = LocalHapticFeedback.current
+    val longPressLabel = stringResource(R.string.location_long_press)
+    Surface(
+        modifier = modifier
+            .size(40.dp)
+            .clip(FloatingActionButtonDefaults.smallShape)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClickLabel = longPressLabel,
+                onLongClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onLongClick()
+                },
+            ),
+        shape = FloatingActionButtonDefaults.smallShape,
+        color = if (following) MaterialTheme.colorScheme.primary
         else MaterialTheme.colorScheme.primaryContainer,
         contentColor = if (following) MaterialTheme.colorScheme.onPrimary
         else MaterialTheme.colorScheme.onPrimaryContainer,
+        shadowElevation = 6.dp,
     ) {
-        Icon(
+        Box(contentAlignment = Alignment.Center) { Icon(
             painter = painterResource(R.drawable.ic_my_location),
             contentDescription = stringResource(
                 if (following) R.string.location_following else R.string.location_center,
             ),
-        )
+        ) }
     }
 }
 

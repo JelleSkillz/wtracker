@@ -210,4 +210,16 @@
     <string name="route_link_waymarked">Map and profile (Waymarked Trails)</string>
     <string name="route_link_no_browser">No browser found to open the link</string>
     <string name="fullscreen_close">Close full screen</string>
+    <string name="place_save_title">Save this place</string>
+    <string name="place_edit_title">Edit place</string>
+    <string name="place_name">Name</string>
+    <string name="place_note">Note</string>
+    <string name="place_save">Save</string>
+    <string name="place_cancel">Cancel</string>
+    <string name="place_saved">Place saved</string>
+    <string name="location_long_press">Long press: save this place</string>
+    <string name="place_photo_camera">Camera</string>
+    <string name="place_photo_gallery">Gallery</string>
+    <string name="place_photo_remove">Remove photo</string>
+    <string name="place_photo_failed">Could not read the photo</string>
 </resources>

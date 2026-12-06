@@ -204,4 +204,16 @@
     <string name="route_link_waymarked">Kaart en profiel (Waymarked Trails)</string>
     <string name="route_link_no_browser">Geen browser gevonden om de link te openen</string>
     <string name="fullscreen_close">Volledig scherm sluiten</string>
+    <string name="place_save_title">Sla dit punt op</string>
+    <string name="place_edit_title">Punt bewerken</string>
+    <string name="place_name">Naam</string>
+    <string name="place_note">Notitie</string>
+    <string name="place_save">Opslaan</string>
+    <string name="place_cancel">Annuleren</string>
+    <string name="place_saved">Punt opgeslagen</string>
+    <string name="location_long_press">Lang drukken: sla dit punt op</string>
+    <string name="place_photo_camera">Camera</string>
+    <string name="place_photo_gallery">Galerij</string>
+    <string name="place_photo_remove">Foto weg</string>
+    <string name="place_photo_failed">De foto kon niet gelezen worden</string>
 </resources>
