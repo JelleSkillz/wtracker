@@ -29,6 +29,10 @@ object RouteCoverage {
         }
     }
 
+    /** Country key of a point ("belgium", "netherlands", "luxembourg", "france"), or null outside the known regions. */
+    fun countryOf(context: Context, lat: Double, lon: Double): String? =
+        regions(context).firstOrNull { it.contains(lat, lon) }?.id?.substringBefore('-')
+
     /** "Frankrijk (12 km), Luik (3 km)": the missing regions, the biggest part first. */
     fun describe(context: Context, coverage: Coverage): String {
         val dutch = context.resources.configuration.locales[0].language == "nl"

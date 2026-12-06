@@ -25,7 +25,13 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.res.pluralStringResource
 import be.jellepauwels.wtracker.route.RouteRepository
-import be.jellepauwels.wtracker.route.RouteCoverage
+import be.jellepauwels.wtracker.route.RouteFacts
+import be.jellepauwels.wtracker.route.RouteFactsRepository
+import be.jellepauwels.wtracker.route.RouteMath
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Checkbox
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -80,22 +86,30 @@ fun RoutesList(onShowRoute: () -> Unit) {
         // Later copies of the same route; recounted when the list changes.
         val duplicates by produceState(emptyList<ImportedRoute>(), list) { value = RouteRepository.duplicates(context) }
         var confirmCleanup by remember { mutableStateOf(false) }
-        // Routes that leave the maps on this phone: id -> missing regions.
-        val missingMaps by produceState(emptyMap<Long, String>(), list) {
-            value = list.mapNotNull { r ->
-                val c = runCatching { RouteCoverage.check(context, r.id) }.getOrNull()
-                if (c == null || c.complete) null else r.id to RouteCoverage.describe(context, c)
-            }.toMap()
+        // Start country and municipality, and missing maps, per route (looked up once, offline).
+        val facts by produceState(emptyMap<Long, RouteFacts>(), list) {
+            value = list.mapNotNull { r -> RouteFactsRepository.facts(context, r.id)?.let { r.id to it } }.toMap()
         }
+        // Countries that are switched off in the filter (remembered).
+        var hiddenCountries by remember { mutableStateOf(prefs.getStringSet("hidden_countries", emptySet())!!.toSet()) }
+        val countries = facts.values.mapNotNull { it.country }.distinct().sortedBy { RouteFactsRepository.countryName(context, it) }
+        val here = be.jellepauwels.wtracker.search.LastPosition.value
 
         val needle = query.trim().lowercase()
         val shownList = list
-            .filter { needle.isEmpty() || it.name.lowercase().contains(needle) }
+            .filter { needle.isEmpty() || it.name.lowercase().contains(needle) ||
+                facts[it.id]?.municipality?.lowercase()?.contains(needle) == true }
+            .filter { r -> facts[r.id]?.country.let { it == null || it !in hiddenCountries } }
             .let { l ->
                 when (sort) {
                     RouteSort.NEWEST -> l.sortedByDescending { it.importedAt }
                     RouteSort.NAME -> l.sortedBy { it.name.lowercase() }
                     RouteSort.DISTANCE -> l.sortedBy { it.distanceM }
+                    RouteSort.NEARBY -> l.sortedBy { r ->
+                        val f = facts[r.id]
+                        if (here == null || f == null) Double.MAX_VALUE
+                        else RouteMath.distance(here.first, here.second, f.startLat, f.startLon)
+                    }
                 }
             }
         Column(Modifier.fillMaxSize()) {
@@ -114,11 +128,30 @@ fun RoutesList(onShowRoute: () -> Unit) {
                     TextButton(onClick = { sortMenu = true }) { Text(stringResource(sort.label)) }
                     DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
                         for (option in RouteSort.entries) {
-                            DropdownMenuItem(text = { Text(stringResource(option.label)) }, onClick = {
+                            DropdownMenuItem(enabled = option != RouteSort.NEARBY || here != null, text = { Text(stringResource(option.label)) }, onClick = {
                                 sortMenu = false
                                 sort = option
                                 prefs.edit().putInt("sort", option.ordinal).apply()
                             })
+                        }
+                    }
+                }
+            }
+            if (countries.size > 1) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    for (country in countries) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.clickable {
+                                hiddenCountries = if (country in hiddenCountries) hiddenCountries - country else hiddenCountries + country
+                                prefs.edit().putStringSet("hidden_countries", hiddenCountries).apply()
+                            }.padding(end = 8.dp),
+                        ) {
+                            Checkbox(checked = country !in hiddenCountries, onCheckedChange = null, modifier = Modifier.padding(8.dp))
+                            Text(RouteFactsRepository.countryName(context, country))
                         }
                     }
                 }
@@ -143,7 +176,7 @@ fun RoutesList(onShowRoute: () -> Unit) {
                     RouteItem(
                         route = r,
                         isShown = shown?.route?.id == r.id,
-                        missingMap = missingMaps[r.id],
+                        facts = facts[r.id],
                         onShow = { show(r) },
                         onRename = { renaming = r },
                         onDelete = { deleting = r },
@@ -207,12 +240,19 @@ fun RoutesList(onShowRoute: () -> Unit) {
 }
 
 @Composable
-private fun RouteItem(route: ImportedRoute, isShown: Boolean, missingMap: String?, onShow: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit) {
+private fun RouteItem(route: ImportedRoute, isShown: Boolean, facts: RouteFacts?, onShow: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit) {
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
     ElevatedCard(onClick = onShow, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
+                val place = listOfNotNull(
+                    facts?.country?.let { RouteFactsRepository.countryName(context, it) },
+                    facts?.municipality,
+                ).joinToString(" · ")
+                if (place.isNotEmpty()) {
+                    Text(place, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 Text(
                     route.name,
                     style = MaterialTheme.typography.titleMedium,
@@ -225,7 +265,7 @@ private fun RouteItem(route: ImportedRoute, isShown: Boolean, missingMap: String
                     Text("↑ ${route.ascentM.roundToInt()} m", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text("± ${formatDuration(route.estimatedMs)}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (missingMap != null) {
+                facts?.missingMap?.let { missingMap ->
                     Text(
                         stringResource(R.string.coverage_list, missingMap),
                         style = MaterialTheme.typography.labelMedium,
@@ -259,6 +299,7 @@ private enum class RouteSort(val label: Int) {
     NEWEST(R.string.routes_sort_newest),
     NAME(R.string.routes_sort_name),
     DISTANCE(R.string.routes_sort_distance),
+    NEARBY(R.string.routes_sort_nearby),
 }
 
 private val BLUE = Color(android.graphics.Color.parseColor(MapColors.IMPORTED_ROUTE))

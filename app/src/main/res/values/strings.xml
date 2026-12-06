@@ -257,4 +257,9 @@
     <string name="coverage_text">There is no map on this phone for: %1$s. Downloading regions comes later; until then you see the route there without a map.</string>
     <string name="coverage_list">No map: %1$s</string>
     <string name="coverage_unknown_region">outside the known regions</string>
+    <string name="routes_sort_nearby">Nearby</string>
+    <string name="country_belgium">Belgium</string>
+    <string name="country_netherlands">Netherlands</string>
+    <string name="country_luxembourg">Luxembourg</string>
+    <string name="country_france">France</string>
 </resources>

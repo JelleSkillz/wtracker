@@ -93,6 +93,18 @@ object SearchIndex {
                 .take(RESULTS)
         }
 
+    /** Municipality of the place in the index nearest to (lat, lon), within about 5 km; null when none. */
+    fun municipalityNear(context: Context, lat: Double, lon: Double): String? {
+        val db = synchronized(this) { open(context) } ?: return null
+        val d = 0.05
+        db.rawQuery(
+            "SELECT municipality FROM places WHERE municipality IS NOT NULL AND lat BETWEEN ? AND ? AND lon BETWEEN ? AND ? " +
+                "ORDER BY (lat - ?) * (lat - ?) + (lon - ?) * (lon - ?) * ? LIMIT 1",
+            arrayOf(lat - d, lat + d, lon - d, lon + d, lat, lat, lon, lon, Math.cos(Math.toRadians(lat)).let { it * it })
+                .map { it.toString() }.toTypedArray(),
+        ).use { c -> return if (c.moveToFirst()) c.getString(0) else null }
+    }
+
     private fun open(context: Context): SQLiteDatabase? {
         val file = MapFiles.searchDb(context) ?: return null
         db?.let { if (dbPath == file.absolutePath && it.isOpen) return it }

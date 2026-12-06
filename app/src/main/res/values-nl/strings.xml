@@ -251,4 +251,9 @@
     <string name="coverage_text">Op deze telefoon staat geen kaart van: %1$s. Regio\'s downloaden komt later; tot dan zie je de route daar zonder kaart.</string>
     <string name="coverage_list">Geen kaart: %1$s</string>
     <string name="coverage_unknown_region">buiten de bekende regio\'s</string>
+    <string name="routes_sort_nearby">Dichtbij</string>
+    <string name="country_belgium">België</string>
+    <string name="country_netherlands">Nederland</string>
+    <string name="country_luxembourg">Luxemburg</string>
+    <string name="country_france">Frankrijk</string>
 </resources>
