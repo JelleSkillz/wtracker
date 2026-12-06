@@ -267,4 +267,21 @@
         <item quantity="one">%1$d punt wissen?</item>
         <item quantity="other">%1$d punten wissen?</item>
     </plurals>
+    <string name="places_export">Exporteren naar map (%1$d)</string>
+    <string name="places_exporting">Bezig met exporteren…</string>
+    <string name="places_export_no_tag">zonder tag</string>
+    <string name="places_export_done_title">Export klaar</string>
+    <plurals name="places_export_added">
+        <item quantity="one">%1$d nieuwe foto in %2$s, een map per tag.</item>
+        <item quantity="other">%1$d nieuwe foto\'s in %2$s, een map per tag.</item>
+    </plurals>
+    <plurals name="places_export_skipped">
+        <item quantity="one">%1$d foto stond er al.</item>
+        <item quantity="other">%1$d foto\'s stonden er al.</item>
+    </plurals>
+    <plurals name="places_export_failed">
+        <item quantity="one">%1$d foto kon niet geschreven worden.</item>
+        <item quantity="other">%1$d foto\'s konden niet geschreven worden.</item>
+    </plurals>
+    <string name="places_export_other_folder">Andere map kiezen</string>
 </resources>

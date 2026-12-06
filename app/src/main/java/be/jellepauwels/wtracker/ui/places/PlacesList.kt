@@ -45,6 +45,9 @@ import be.jellepauwels.wtracker.data.PlaceWithTags
 import be.jellepauwels.wtracker.places.PlaceFilter
 import be.jellepauwels.wtracker.places.PlaceFocus
 import be.jellepauwels.wtracker.places.PlacePhotos
+import be.jellepauwels.wtracker.places.PlaceExport
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import be.jellepauwels.wtracker.places.PlaceRepository
 import kotlinx.coroutines.launch
 import java.text.DateFormat
@@ -64,6 +67,26 @@ fun PlacesList(onShowPlace: () -> Unit) {
     var selecting by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf(emptySet<Long>()) }
     var confirmDelete by remember { mutableStateOf(false) }
+    // Export to a folder: the places waiting for a folder choice, the running export, and its result.
+    var exportWaiting by remember { mutableStateOf<List<PlaceWithTags>?>(null) }
+    var exporting by remember { mutableStateOf(false) }
+    var exportResult by remember { mutableStateOf<Pair<PlaceExport.Result, String>?>(null) }
+    fun runExport(folder: android.net.Uri, list: List<PlaceWithTags>) {
+        exporting = true
+        scope.launch {
+            val result = PlaceExport.export(context, folder, list)
+            exporting = false
+            exportResult = result to PlaceExport.folderName(context, folder)
+        }
+    }
+    val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        val list = exportWaiting
+        exportWaiting = null
+        if (uri != null) {
+            PlaceExport.remember(context, uri)
+            if (list != null) runExport(uri, list)
+        }
+    }
     val all = places ?: return
     if (all.isEmpty()) {
         Text(stringResource(R.string.places_empty), Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge)
@@ -108,6 +131,15 @@ fun PlacesList(onShowPlace: () -> Unit) {
                     Icon(painterResource(R.drawable.ic_share), null)
                     Text(stringResource(R.string.places_share_photos, withPhoto), Modifier.padding(start = 8.dp))
                 }
+                OutlinedButton(enabled = !exporting, onClick = {
+                    val folder = PlaceExport.folder(context)
+                    if (folder != null) runExport(folder, target) else {
+                        exportWaiting = target
+                        pickFolder.launch(null)
+                    }
+                }) {
+                    Text(stringResource(if (exporting) R.string.places_exporting else R.string.places_export, withPhoto))
+                }
             }
         }
         LazyColumn(
@@ -137,6 +169,28 @@ fun PlacesList(onShowPlace: () -> Unit) {
         }
     }
 
+    exportResult?.let { (result, folderName) ->
+        val list = target
+        AlertDialog(
+            onDismissRequest = { exportResult = null },
+            title = { Text(stringResource(R.string.places_export_done_title)) },
+            text = {
+                Text(
+                    pluralStringResource(R.plurals.places_export_added, result.added, result.added, folderName) +
+                        (if (result.skipped > 0) "\n" + pluralStringResource(R.plurals.places_export_skipped, result.skipped, result.skipped) else "") +
+                        (if (result.failed > 0) "\n" + pluralStringResource(R.plurals.places_export_failed, result.failed, result.failed) else ""),
+                )
+            },
+            confirmButton = { TextButton(onClick = { exportResult = null }) { Text(stringResource(R.string.action_ok)) } },
+            dismissButton = {
+                TextButton(onClick = {
+                    exportResult = null
+                    exportWaiting = list
+                    pickFolder.launch(null)
+                }) { Text(stringResource(R.string.places_export_other_folder)) }
+            },
+        )
+    }
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },

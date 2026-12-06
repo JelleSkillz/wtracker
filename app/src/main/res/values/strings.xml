@@ -273,4 +273,21 @@
         <item quantity="one">Delete %1$d place?</item>
         <item quantity="other">Delete %1$d places?</item>
     </plurals>
+    <string name="places_export">Export to folder (%1$d)</string>
+    <string name="places_exporting">Exporting…</string>
+    <string name="places_export_no_tag">no tag</string>
+    <string name="places_export_done_title">Export done</string>
+    <plurals name="places_export_added">
+        <item quantity="one">%1$d new photo in %2$s, one folder per tag.</item>
+        <item quantity="other">%1$d new photos in %2$s, one folder per tag.</item>
+    </plurals>
+    <plurals name="places_export_skipped">
+        <item quantity="one">%1$d photo was already there.</item>
+        <item quantity="other">%1$d photos were already there.</item>
+    </plurals>
+    <plurals name="places_export_failed">
+        <item quantity="one">%1$d photo could not be written.</item>
+        <item quantity="other">%1$d photos could not be written.</item>
+    </plurals>
+    <string name="places_export_other_folder">Choose another folder</string>
 </resources>
