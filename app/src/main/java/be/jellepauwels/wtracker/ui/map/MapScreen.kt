@@ -184,6 +184,8 @@ fun MapScreen(
     val places by remember { PlaceRepository.all(context) }.collectAsState(initial = emptyList())
     var tappedPlaceId by remember { mutableStateOf<Long?>(null) }
     var editedPlace by remember { mutableStateOf<PlaceWithTags?>(null) }
+    val placeFilter by be.jellepauwels.wtracker.places.PlaceFilter.tag.collectAsState()
+    val placeFocus by be.jellepauwels.wtracker.places.PlaceFocus.request.collectAsState()
     // The imported route on the map (phase 10) and where I am on it.
     val shownRoute by ShownRoute.route.collectAsState()
     val routeFitRequests by ShownRoute.fitRequests.collectAsState()
@@ -527,9 +529,25 @@ fun MapScreen(
         map.animateCamera(update, 1200)
     }
     // Saved places (v2).
-    LaunchedEffect(places, styleVersion) {
+    LaunchedEffect(places, placeFilter, styleVersion) {
         val style = mapRef?.style?.takeIf { it.isFullyLoaded } ?: return@LaunchedEffect
-        style.getSourceAs<GeoJsonSource>(MapStyle.PLACES_SOURCE)?.setGeoJson(placesGeoJson(places))
+        style.getSourceAs<GeoJsonSource>(MapStyle.PLACES_SOURCE)?.setGeoJson(placesGeoJson(be.jellepauwels.wtracker.places.PlaceFilter.apply(places, placeFilter?.takeIf { f -> places.any { f in it.tags } })))
+    }
+    // A place picked in the list: move there, make sure it is visible, and show its details.
+    LaunchedEffect(placeFocus, mapRef, places) {
+        val map = mapRef ?: return@LaunchedEffect
+        val id = placeFocus ?: return@LaunchedEffect
+        val place = places.firstOrNull { it.place.id == id } ?: return@LaunchedEffect
+        be.jellepauwels.wtracker.places.PlaceFocus.consume()
+        if (!layers.places) {
+            layers = layers.copy(places = true)
+            MapLayersStore.save(context, layers)
+        }
+        following = false
+        if (map.locationComponent.isLocationComponentActivated) map.locationComponent.cameraMode = CameraMode.NONE
+        val zoom = maxOf(map.cameraPosition.zoom, 16.0)
+        map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(place.place.lat, place.place.lon), zoom), 1000)
+        tappedPlaceId = id
     }
     // Recorded track in pink.
     LaunchedEffect(track, styleVersion) {
@@ -879,6 +897,7 @@ fun MapScreen(
             hasRelief = mapFiles.terrains.isNotEmpty(),
             hasContours = mapFiles.contours.isNotEmpty(),
             hasRoutes = mapFiles.routes.isNotEmpty(),
+            placeTags = be.jellepauwels.wtracker.places.PlaceFilter.tagsOf(places),
             onChange = {
                 layers = it
                 MapLayersStore.save(context, it)

@@ -233,4 +233,7 @@
     <string name="place_delete_title">Delete this place?</string>
     <string name="place_delete_text">The place and its photo in wtracker are deleted. A copy in your gallery stays.</string>
     <string name="layer_places">My places</string>
+    <string name="tab_places">Places</string>
+    <string name="places_empty">No saved places yet. Long press the my-location button on the map to save one.</string>
+    <string name="places_filter_all">All</string>
 </resources>

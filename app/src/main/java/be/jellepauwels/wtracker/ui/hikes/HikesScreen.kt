@@ -58,7 +58,7 @@ import kotlin.math.roundToInt
 /** List of recorded hikes, newest first, grouped per month with totals per month and year. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HikesScreen(onBack: () -> Unit, onOpenHike: (Long) -> Unit, onShowRoute: () -> Unit) {
+fun HikesScreen(onBack: () -> Unit, onOpenHike: (Long) -> Unit, onShowRoute: () -> Unit, onShowPlace: () -> Unit = onShowRoute) {
     val context = LocalContext.current
     val hikes by remember { WandelDatabase.get(context).hikeDao().finishedHikes() }.collectAsState(initial = null)
     var tab by rememberSaveable { mutableIntStateOf(0) }
@@ -80,8 +80,13 @@ fun HikesScreen(onBack: () -> Unit, onOpenHike: (Long) -> Unit, onShowRoute: () 
             PrimaryTabRow(selectedTabIndex = tab) {
                 Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.tab_hikes)) })
                 Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.tab_routes)) })
+                Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text(stringResource(R.string.tab_places)) })
             }
-            if (tab == 0) HikesList(hikes, onOpenHike) else RoutesList(onShowRoute)
+            when (tab) {
+                0 -> HikesList(hikes, onOpenHike)
+                1 -> RoutesList(onShowRoute)
+                else -> be.jellepauwels.wtracker.ui.places.PlacesList(onShowPlace)
+            }
         }
     }
 }

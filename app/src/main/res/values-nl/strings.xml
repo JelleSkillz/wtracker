@@ -227,4 +227,7 @@
     <string name="place_delete_title">Dit punt wissen?</string>
     <string name="place_delete_text">Het punt en de foto in wtracker worden gewist. Een kopie in je galerij blijft staan.</string>
     <string name="layer_places">Mijn punten</string>
+    <string name="tab_places">Punten</string>
+    <string name="places_empty">Nog geen opgeslagen punten. Druk op de kaart lang op de knop &quot;mijn locatie&quot; om er een op te slaan.</string>
+    <string name="places_filter_all">Alles</string>
 </resources>

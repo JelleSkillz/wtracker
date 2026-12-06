@@ -25,6 +25,8 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +55,7 @@ fun LayersSheet(
     hasRelief: Boolean,
     hasContours: Boolean,
     hasRoutes: Boolean,
+    placeTags: List<String>,
     onChange: (MapLayers) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -103,6 +106,14 @@ fun LayersSheet(
                 checked = layers.places,
                 onCheckedChange = { onChange(layers.copy(places = it)) },
             )
+            if (layers.places) {
+                val filter by be.jellepauwels.wtracker.places.PlaceFilter.tag.collectAsState()
+                be.jellepauwels.wtracker.ui.places.TagFilterRow(
+                    tags = placeTags,
+                    selected = filter?.takeIf { it in placeTags },
+                    onSelect = be.jellepauwels.wtracker.places.PlaceFilter::set,
+                )
+            }
             HorizontalDivider()
             Text(stringResource(R.string.legend_title), style = MaterialTheme.typography.titleMedium)
             LegendRow(stringResource(R.string.legend_relief)) { reliefSample() }
