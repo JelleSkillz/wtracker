@@ -43,8 +43,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Surface
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import be.jellepauwels.wtracker.ui.places.NewPlace
 import be.jellepauwels.wtracker.ui.places.PlaceSheet
 import be.jellepauwels.wtracker.ui.places.PlaceDetailsSheet
@@ -1140,7 +1138,7 @@ private fun GpsIcon(level: GpsLevel, onClick: () -> Unit) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun LocationButton(following: Boolean, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier = Modifier) {
-    val haptics = LocalHapticFeedback.current
+    val tickContext = androidx.compose.ui.platform.LocalContext.current
     val longPressLabel = stringResource(R.string.location_long_press)
     Surface(
         modifier = modifier
@@ -1150,7 +1148,7 @@ private fun LocationButton(following: Boolean, onClick: () -> Unit, onLongClick:
                 onClick = onClick,
                 onLongClickLabel = longPressLabel,
                 onLongClick = {
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    be.jellepauwels.wtracker.ui.longPressTick(tickContext)
                     onLongClick()
                 },
             ),

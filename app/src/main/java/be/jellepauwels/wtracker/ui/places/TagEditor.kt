@@ -28,9 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -117,7 +115,7 @@ fun TagChip(
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
 ) {
-    val haptics = LocalHapticFeedback.current
+    val tickContext = androidx.compose.ui.platform.LocalContext.current
     val shape = RoundedCornerShape(8.dp)
     Surface(
         shape = shape,
@@ -130,7 +128,7 @@ fun TagChip(
                 onClick = { onClick?.invoke() },
                 onLongClick = onLongClick?.let { long ->
                     {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        be.jellepauwels.wtracker.ui.longPressTick(tickContext)
                         long()
                     }
                 },

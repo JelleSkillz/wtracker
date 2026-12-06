@@ -12,6 +12,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- A short tick after a long press (saved places, v2). Granted at install, no question to the user. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <!-- No internet: all maps are offline. MapLibre asks for INTERNET; remove it from the merged manifest.
          ACCESS_NETWORK_STATE stays: MapLibre crashes without it, and it only tells whether a network exists. -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
