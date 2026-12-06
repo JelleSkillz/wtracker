@@ -13,6 +13,8 @@ data class MapLayers(
     val nodes: Boolean = true,
     /** Off by default: only needed to recognise MTB paths in the woods. */
     val mtb: Boolean = false,
+    /** Saved places (v2). */
+    val places: Boolean = true,
 ) {
 
     /** Shows or hides the relief and contour layers in [style]. */
@@ -24,6 +26,7 @@ data class MapLayers(
                 layer.id.startsWith(MapStyle.GR_LAYER) -> gr
                 layer.id.startsWith(MapStyle.NODE_LAYER) -> nodes
                 layer.id.startsWith(MapStyle.MTB_LAYER) -> mtb
+                layer.id == MapStyle.PLACES_LAYER -> places
                 else -> continue
             }
             layer.setProperties(PropertyFactory.visibility(if (visible) Property.VISIBLE else Property.NONE))
@@ -39,6 +42,7 @@ object MapLayersStore {
     private const val KEY_GR = "layer_gr"
     private const val KEY_NODES = "layer_nodes"
     private const val KEY_MTB = "layer_mtb"
+    private const val KEY_PLACES = "layer_places"
 
     fun load(context: Context): MapLayers {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -48,6 +52,7 @@ object MapLayersStore {
             gr = prefs.getBoolean(KEY_GR, true),
             nodes = prefs.getBoolean(KEY_NODES, true),
             mtb = prefs.getBoolean(KEY_MTB, false),
+            places = prefs.getBoolean(KEY_PLACES, true),
         )
     }
 
@@ -58,6 +63,7 @@ object MapLayersStore {
             .putBoolean(KEY_GR, layers.gr)
             .putBoolean(KEY_NODES, layers.nodes)
             .putBoolean(KEY_MTB, layers.mtb)
+            .putBoolean(KEY_PLACES, layers.places)
             .apply()
     }
 }

@@ -61,6 +61,7 @@ fun PlaceSheet(newPlace: NewPlace?, existing: PlaceWithTags?, onDismiss: () -> U
     // The photo shown in the sheet: stored at once, deleted again when the sheet closes without saving.
     val originalPhoto = existing?.place?.photo
     var photo by rememberSaveable { mutableStateOf(originalPhoto) }
+    var tags by rememberSaveable { mutableStateOf(existing?.tags ?: emptyList()) }
     var photoBusy by remember { mutableStateOf(false) }
     var cameraFile by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -91,15 +92,18 @@ fun PlaceSheet(newPlace: NewPlace?, existing: PlaceWithTags?, onDismiss: () -> U
         onDismiss()
     }
 
+    // Tags only go with a photo.
+    fun tagsToSave() = if (photo != null) tags else emptyList()
+
     val save: () -> Unit = save@{
         if (saving) return@save
         saving = true
         scope.launch {
             if (existing != null) {
-                PlaceRepository.update(context, existing.place.copy(name = name, note = note, photo = photo), existing.tags)
+                PlaceRepository.update(context, existing.place.copy(name = name, note = note, photo = photo), tagsToSave())
                 if (photo != originalPhoto) PlacePhotos.delete(context, originalPhoto)
             } else if (newPlace != null) {
-                PlaceRepository.add(context, newPlace.lat, newPlace.lon, name, note, photo = photo, tags = emptyList())
+                PlaceRepository.add(context, newPlace.lat, newPlace.lon, name, note, photo = photo, tags = tagsToSave())
                 Toast.makeText(context, R.string.place_saved, Toast.LENGTH_SHORT).show()
             }
             onDismiss()
@@ -160,6 +164,7 @@ fun PlaceSheet(newPlace: NewPlace?, existing: PlaceWithTags?, onDismiss: () -> U
                     ) { Text(stringResource(R.string.place_photo_remove)) }
                 }
             }
+            if (photo != null) TagEditor(tags, onChange = { tags = it }, modifier = Modifier.fillMaxWidth())
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),

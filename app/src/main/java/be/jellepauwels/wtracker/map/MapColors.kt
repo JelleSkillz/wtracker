@@ -41,4 +41,7 @@ object MapColors {
     const val SEARCH_PIN = "#6A1B9A"
     const val SEARCH_HIGHLIGHT = "#FFD600"
     const val CONTOUR_LABEL = "#6E6E6E"
+
+    /** Saved places (v2): pins in teal. Also used in res/drawable/ic_place_pin.xml and ic_place_photo_pin.xml. */
+    const val PLACE = "#00838F"
 }

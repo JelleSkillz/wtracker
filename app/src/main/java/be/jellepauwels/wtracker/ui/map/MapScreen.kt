@@ -47,6 +47,11 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import be.jellepauwels.wtracker.ui.places.NewPlace
 import be.jellepauwels.wtracker.ui.places.PlaceSheet
+import be.jellepauwels.wtracker.ui.places.PlaceDetailsSheet
+import be.jellepauwels.wtracker.data.PlaceWithTags
+import be.jellepauwels.wtracker.places.PlaceRepository
+import org.json.JSONArray
+import org.json.JSONObject
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import android.app.Activity
@@ -175,6 +180,10 @@ fun MapScreen(
     var showLayers by remember { mutableStateOf(false) }
     // "Save this place" after a long press on the location button (v2).
     var newPlace by remember { mutableStateOf<NewPlace?>(null) }
+    // Saved places on the map; the tapped one (details) and the one being edited.
+    val places by remember { PlaceRepository.all(context) }.collectAsState(initial = emptyList())
+    var tappedPlaceId by remember { mutableStateOf<Long?>(null) }
+    var editedPlace by remember { mutableStateOf<PlaceWithTags?>(null) }
     // The imported route on the map (phase 10) and where I am on it.
     val shownRoute by ShownRoute.route.collectAsState()
     val routeFitRequests by ShownRoute.fitRequests.collectAsState()
@@ -356,10 +365,14 @@ fun MapScreen(
         mapView.getMapAsync { map ->
             val heritageIcon = ContextCompat.getDrawable(context, R.drawable.ic_heritage)!!.toBitmap()
             val arrowIcon = ContextCompat.getDrawable(context, R.drawable.ic_route_arrow)!!.toBitmap()
+            val placeIcon = ContextCompat.getDrawable(context, R.drawable.ic_place_pin)!!.toBitmap()
+            val placePhotoIcon = ContextCompat.getDrawable(context, R.drawable.ic_place_photo_pin)!!.toBitmap()
             map.setStyle(
                 Style.Builder().fromJson(json)
                     .withImage(MapStyle.HERITAGE_ICON, heritageIcon)
-                    .withImage(MapStyle.ROUTE_ARROW_ICON, arrowIcon),
+                    .withImage(MapStyle.ROUTE_ARROW_ICON, arrowIcon)
+                    .withImage(MapStyle.PLACE_ICON, placeIcon)
+                    .withImage(MapStyle.PLACE_PHOTO_ICON, placePhotoIcon),
             ) { style ->
                 val component = map.locationComponent
                 if (!component.isLocationComponentActivated) {
@@ -392,6 +405,14 @@ fun MapScreen(
         val radius = 16 * context.resources.displayMetrics.density
         val listener = MapLibreMap.OnMapClickListener { latLng ->
             val p = map.projection.toScreenLocation(latLng)
+            // A saved place under the finger: show its details.
+            val placeHit = map.queryRenderedFeatures(
+                RectF(p.x - radius, p.y - radius * 2, p.x + radius, p.y + radius / 2), MapStyle.PLACES_LAYER,
+            ).firstOrNull()?.getNumberProperty("id")?.toLong()
+            if (placeHit != null) {
+                tappedPlaceId = placeHit
+                return@OnMapClickListener true
+            }
             val ids = map.style?.layers.orEmpty().map { it.id }.filter { it.startsWith(MapStyle.GR_LAYER) }
             SearchTarget.clear()
             tappedRoutes = if (ids.isEmpty()) null else map
@@ -504,6 +525,11 @@ fun MapScreen(
             CameraUpdateFactory.newLatLngZoom(LatLng(t.lat, t.lon), zoomFor(t.kind))
         }
         map.animateCamera(update, 1200)
+    }
+    // Saved places (v2).
+    LaunchedEffect(places, styleVersion) {
+        val style = mapRef?.style?.takeIf { it.isFullyLoaded } ?: return@LaunchedEffect
+        style.getSourceAs<GeoJsonSource>(MapStyle.PLACES_SOURCE)?.setGeoJson(placesGeoJson(places))
     }
     // Recorded track in pink.
     LaunchedEffect(track, styleVersion) {
@@ -836,6 +862,17 @@ fun MapScreen(
     }
 
     newPlace?.let { place -> PlaceSheet(newPlace = place, existing = null, onDismiss = { newPlace = null }) }
+    tappedPlaceId?.let { id -> places.firstOrNull { it.place.id == id } }?.let { place ->
+        PlaceDetailsSheet(
+            place = place,
+            onEdit = {
+                tappedPlaceId = null
+                editedPlace = place
+            },
+            onDismiss = { tappedPlaceId = null },
+        )
+    }
+    editedPlace?.let { place -> PlaceSheet(newPlace = null, existing = place, onDismiss = { editedPlace = null }) }
     if (showLayers) {
         LayersSheet(
             layers = layers,
@@ -1112,6 +1149,25 @@ private fun LocationButton(following: Boolean, onClick: () -> Unit, onLongClick:
             ),
         ) }
     }
+}
+
+/** Saved places as GeoJSON points, with the icon (with or without photo) and the name. */
+private fun placesGeoJson(places: List<PlaceWithTags>): String {
+    val features = JSONArray()
+    for (p in places) {
+        features.put(
+            JSONObject()
+                .put("type", "Feature")
+                .put("properties", JSONObject()
+                    .put("id", p.place.id)
+                    .put("name", p.place.name)
+                    .put("icon", if (p.place.photo != null) MapStyle.PLACE_PHOTO_ICON else MapStyle.PLACE_ICON))
+                .put("geometry", JSONObject()
+                    .put("type", "Point")
+                    .put("coordinates", JSONArray().put(p.place.lon).put(p.place.lat))),
+        )
+    }
+    return JSONObject().put("type", "FeatureCollection").put("features", features).toString()
 }
 
 private const val CENTER_ANIMATION_MS = 750L

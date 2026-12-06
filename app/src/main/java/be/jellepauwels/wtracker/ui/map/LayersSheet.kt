@@ -97,6 +97,12 @@ fun LayersSheet(
                 checked = layers.mtb && hasRoutes,
                 onCheckedChange = { onChange(layers.copy(mtb = it)) },
             )
+            LayerRow(
+                title = stringResource(R.string.layer_places),
+                missing = false,
+                checked = layers.places,
+                onCheckedChange = { onChange(layers.copy(places = it)) },
+            )
             HorizontalDivider()
             Text(stringResource(R.string.legend_title), style = MaterialTheme.typography.titleMedium)
             LegendRow(stringResource(R.string.legend_relief)) { reliefSample() }

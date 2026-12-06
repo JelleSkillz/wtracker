@@ -222,4 +222,15 @@
     <string name="place_photo_gallery">Gallery</string>
     <string name="place_photo_remove">Remove photo</string>
     <string name="place_photo_failed">Could not read the photo</string>
+    <string name="place_tags">Tags</string>
+    <string name="place_tag_add">Add a tag</string>
+    <string name="place_tag_remove">Remove tag %1$s</string>
+    <string name="place_tag_hide">Stop suggesting %1$s</string>
+    <string name="place_unnamed">Point of %1$s</string>
+    <string name="place_height">%1$d m</string>
+    <string name="place_edit">Edit</string>
+    <string name="place_delete">Delete</string>
+    <string name="place_delete_title">Delete this place?</string>
+    <string name="place_delete_text">The place and its photo in wtracker are deleted. A copy in your gallery stays.</string>
+    <string name="layer_places">My places</string>
 </resources>

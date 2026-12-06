@@ -54,6 +54,7 @@ object MapStyle {
         addRoutes(sources, result, files.routes)
         addImportedRoute(sources, result)
         addRecordedTrack(sources, result)
+        addPlaces(sources, result)
         addSearchPin(sources, result)
         template.put("layers", result)
         return template.toString()
@@ -340,6 +341,36 @@ object MapStyle {
         )
     }
 
+    /** Saved places (v2): a pin, with a camera when there is a photo, and the name from zoom 15. Filled in at runtime. */
+    private fun addPlaces(sources: JSONObject, layers: JSONArray) {
+        sources.put(
+            PLACES_SOURCE,
+            JSONObject().put("type", "geojson")
+                .put("data", JSONObject().put("type", "FeatureCollection").put("features", JSONArray())),
+        )
+        layers.put(
+            JSONObject()
+                .put("id", PLACES_LAYER)
+                .put("type", "symbol")
+                .put("source", PLACES_SOURCE)
+                .put("layout", JSONObject()
+                    .put("icon-image", JSONArray("""["get", "icon"]"""))
+                    .put("icon-anchor", "bottom")
+                    .put("icon-allow-overlap", true)
+                    .put("icon-ignore-placement", true)
+                    .put("text-field", JSONArray("""["step", ["zoom"], "", 15, ["get", "name"]]"""))
+                    .put("text-font", JSONArray("""["Noto Sans Medium"]"""))
+                    .put("text-size", 12)
+                    .put("text-anchor", "top")
+                    .put("text-offset", JSONArray("[0, 0.2]"))
+                    .put("text-optional", true))
+                .put("paint", JSONObject()
+                    .put("text-color", MapColors.PLACE)
+                    .put("text-halo-color", "#FFFFFF")
+                    .put("text-halo-width", 1.5)),
+        )
+    }
+
     /** Pin for a search result, on top of everything. Filled in at runtime. */
     private fun addSearchPin(sources: JSONObject, layers: JSONArray) {
         sources.put(
@@ -383,6 +414,11 @@ object MapStyle {
     const val RECORDED_TRACK_SOURCE = "recorded-track"
     const val IMPORTED_ROUTE_SOURCE = "imported-route"
     const val SEARCH_PIN_SOURCE = "search-pin"
+    const val PLACES_SOURCE = "places"
+    /** Layer of the saved places; used by the layers menu and for taps. */
+    const val PLACES_LAYER = "places"
+    const val PLACE_ICON = "place"
+    const val PLACE_PHOTO_ICON = "place-photo"
     /** Id prefix of the route glow for a search result (one per routes file). */
     const val SEARCH_HIGHLIGHT_LAYER = "search-highlight"
 
