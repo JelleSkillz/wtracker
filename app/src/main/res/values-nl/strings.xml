@@ -256,4 +256,15 @@
     <string name="country_netherlands">Nederland</string>
     <string name="country_luxembourg">Luxemburg</string>
     <string name="country_france">Frankrijk</string>
+    <string name="places_select">Selecteren</string>
+    <string name="places_select_all">Alles selecteren</string>
+    <string name="places_select_none">Niets selecteren</string>
+    <plurals name="places_selected">
+        <item quantity="one">%1$d geselecteerd</item>
+        <item quantity="other">%1$d geselecteerd</item>
+    </plurals>
+    <plurals name="places_delete_title">
+        <item quantity="one">%1$d punt wissen?</item>
+        <item quantity="other">%1$d punten wissen?</item>
+    </plurals>
 </resources>

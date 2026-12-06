@@ -262,4 +262,15 @@
     <string name="country_netherlands">Netherlands</string>
     <string name="country_luxembourg">Luxembourg</string>
     <string name="country_france">France</string>
+    <string name="places_select">Select</string>
+    <string name="places_select_all">Select all</string>
+    <string name="places_select_none">Select none</string>
+    <plurals name="places_selected">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <plurals name="places_delete_title">
+        <item quantity="one">Delete %1$d place?</item>
+        <item quantity="other">Delete %1$d places?</item>
+    </plurals>
 </resources>
