@@ -49,7 +49,11 @@ object RouteRepository {
             val first = points.firstOrNull()
             val newKey = fingerprint(points.size, stats.distanceM, first?.lat, first?.lon)
             for (existing in dao.allRoutes()) {
-                if (fingerprint(context, existing) == newKey) return@withContext ImportResult.AlreadyThere(existing.id, existing.name)
+                if (fingerprint(context, existing) == newKey) {
+                    // Imported again: no copy, but it moves to the top of the list (newest first).
+                    dao.touch(existing.id, System.currentTimeMillis())
+                    return@withContext ImportResult.AlreadyThere(existing.id, existing.name)
+                }
             }
             val route = ImportedRoute(
                 name = cleanName,
@@ -94,25 +98,30 @@ object RouteRepository {
     }
 
     /**
-     * Deletes the later copies (the first import stays) and cleans up website prefixes in names.
+     * Deletes the later copies (the first import stays, with the date of the latest import) and cleans up website prefixes in names.
      * If a deleted copy was on the map, the kept route is shown instead. Returns how many were deleted.
      */
     suspend fun removeDuplicates(context: Context): Int = withContext(Dispatchers.IO) {
         val dao = WandelDatabase.get(context).routeDao()
-        val kept = HashMap<String, Long>()
+        val kept = HashMap<String, ImportedRoute>()
         var removed = 0
         val shownId = ShownRoute.route.value?.route?.id
         for (route in dao.allRoutes()) {
             val key = fingerprint(context, route)
             val original = kept[key]
             if (original == null) {
-                kept[key] = route.id
+                kept[key] = route
                 val clean = cleanName(route.name)
                 if (clean != route.name) dao.rename(route.id, clean)
             } else {
                 dao.delete(route.id)
                 removed++
-                if (route.id == shownId) ShownRoute.show(context, original)
+                // The kept route takes the date of the latest import, so it sits where you expect it.
+                if (route.importedAt > original.importedAt) {
+                    dao.touch(original.id, route.importedAt)
+                    kept[key] = original.copy(importedAt = route.importedAt)
+                }
+                if (route.id == shownId) ShownRoute.show(context, original.id)
             }
         }
         shownId?.let { ShownRoute.refresh(context, it) }

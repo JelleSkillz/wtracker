@@ -34,7 +34,7 @@ interface RouteDao {
     @Query("SELECT * FROM route_points WHERE routeId = :routeId ORDER BY seq")
     suspend fun points(routeId: Long): List<RoutePointEntity>
 
-    @Query("SELECT * FROM routes ORDER BY importedAt, id")
+    @Query("SELECT * FROM routes ORDER BY id")
     suspend fun allRoutes(): List<ImportedRoute>
 
     @Query("SELECT COUNT(*) FROM route_points WHERE routeId = :routeId")
@@ -42,6 +42,9 @@ interface RouteDao {
 
     @Query("SELECT * FROM route_points WHERE routeId = :routeId ORDER BY seq LIMIT 1")
     suspend fun firstPoint(routeId: Long): RoutePointEntity?
+
+    @Query("UPDATE routes SET importedAt = :time WHERE id = :id")
+    suspend fun touch(id: Long, time: Long)
 
     @Query("UPDATE routes SET name = :name WHERE id = :id")
     suspend fun rename(id: Long, name: String)
