@@ -50,9 +50,14 @@ import be.jellepauwels.wtracker.places.Tags
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TagEditor(tags: List<String>, onChange: (List<String>) -> Unit, modifier: Modifier = Modifier) {
+fun TagEditor(
+    tags: List<String>,
+    onChange: (List<String>) -> Unit,
+    typed: String,
+    onTypedChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
-    var typed by rememberSaveable { mutableStateOf("") }
     var hidden by remember { mutableStateOf(HiddenTags.load(context)) }
     val used by produceState(emptyList<String>()) { value = WandelDatabase.get(context).placeDao().usedTags() }
     val suggestions = Tags.suggestions(used, hidden, tags, typed)
@@ -64,7 +69,7 @@ fun TagEditor(tags: List<String>, onChange: (List<String>) -> Unit, modifier: Mo
             HiddenTags.show(context, tag)
             hidden = hidden - tag
         }
-        typed = ""
+        onTypedChange("")
     }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -88,7 +93,7 @@ fun TagEditor(tags: List<String>, onChange: (List<String>) -> Unit, modifier: Mo
             OutlinedTextField(
                 value = typed,
                 onValueChange = {
-                    typed = it
+                    onTypedChange(it)
                     expanded = true
                 },
                 label = { Text(stringResource(R.string.place_tag_add)) },

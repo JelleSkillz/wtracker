@@ -62,6 +62,9 @@ fun PlaceSheet(newPlace: NewPlace?, existing: PlaceWithTags?, onDismiss: () -> U
     val originalPhoto = existing?.place?.photo
     var photo by rememberSaveable { mutableStateOf(originalPhoto) }
     var tags by rememberSaveable { mutableStateOf(existing?.tags ?: emptyList()) }
+    // Text in the tag field that was not confirmed with Enter yet: it still counts as a tag when saving.
+    var typedTag by rememberSaveable { mutableStateOf("") }
+    fun tagsToSave() = (tags + listOfNotNull(be.jellepauwels.wtracker.places.Tags.normalize(typedTag))).distinct()
     var photoBusy by remember { mutableStateOf(false) }
     var cameraFile by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -98,10 +101,10 @@ fun PlaceSheet(newPlace: NewPlace?, existing: PlaceWithTags?, onDismiss: () -> U
         saving = true
         scope.launch {
             if (existing != null) {
-                PlaceRepository.update(context, existing.place.copy(name = name, note = note, photo = photo), tags)
+                PlaceRepository.update(context, existing.place.copy(name = name, note = note, photo = photo), tagsToSave())
                 if (photo != originalPhoto) PlacePhotos.delete(context, originalPhoto)
             } else if (newPlace != null) {
-                PlaceRepository.add(context, newPlace.lat, newPlace.lon, name, note, photo = photo, tags = tags)
+                PlaceRepository.add(context, newPlace.lat, newPlace.lon, name, note, photo = photo, tags = tagsToSave())
                 Toast.makeText(context, R.string.place_saved, Toast.LENGTH_SHORT).show()
             }
             onDismiss()
@@ -162,7 +165,7 @@ fun PlaceSheet(newPlace: NewPlace?, existing: PlaceWithTags?, onDismiss: () -> U
                     ) { Text(stringResource(R.string.place_photo_remove)) }
                 }
             }
-            TagEditor(tags, onChange = { tags = it }, modifier = Modifier.fillMaxWidth())
+            TagEditor(tags, onChange = { tags = it }, typed = typedTag, onTypedChange = { typedTag = it }, modifier = Modifier.fillMaxWidth())
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
