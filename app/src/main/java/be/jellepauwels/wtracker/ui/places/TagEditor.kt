@@ -13,6 +13,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -42,6 +48,7 @@ import be.jellepauwels.wtracker.places.Tags
  * The tags of a place: the chosen ones (tap x to remove), a field to add one,
  * and suggestions from earlier tags (tap to add; x or long press takes it out of the suggestions).
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TagEditor(tags: List<String>, onChange: (List<String>) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
@@ -74,29 +81,41 @@ fun TagEditor(tags: List<String>, onChange: (List<String>) -> Unit, modifier: Mo
                 }
             }
         }
-        OutlinedTextField(
-            value = typed,
-            onValueChange = { typed = it },
-            label = { Text(stringResource(R.string.place_tag_add)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { add(Tags.normalize(typed)) }),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        if (suggestions.isNotEmpty()) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // The field opens a dropdown with earlier tags at once (most used first), narrowed while typing.
+        // Tap a tag to add it; the x takes it out of the suggestions.
+        var expanded by remember { mutableStateOf(false) }
+        ExposedDropdownMenuBox(expanded = expanded && suggestions.isNotEmpty(), onExpandedChange = { expanded = it }) {
+            OutlinedTextField(
+                value = typed,
+                onValueChange = {
+                    typed = it
+                    expanded = true
+                },
+                label = { Text(stringResource(R.string.place_tag_add)) },
+                singleLine = true,
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded && suggestions.isNotEmpty()) },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = {
+                    add(Tags.normalize(typed))
+                    expanded = false
+                }),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
+            )
+            ExposedDropdownMenu(expanded = expanded && suggestions.isNotEmpty(), onDismissRequest = { expanded = false }) {
                 for (tag in suggestions) {
-                    val hide = {
-                        HiddenTags.hide(context, tag)
-                        hidden = hidden + tag
-                    }
-                    TagChip(
-                        tag = tag,
-                        selected = false,
-                        removeLabel = stringResource(R.string.place_tag_hide, tag),
+                    DropdownMenuItem(
+                        text = { Text(tag) },
                         onClick = { add(tag) },
-                        onLongClick = hide,
-                        onRemove = hide,
+                        trailingIcon = {
+                            IconButton(onClick = {
+                                HiddenTags.hide(context, tag)
+                                hidden = hidden + tag
+                            }) {
+                                Icon(painterResource(R.drawable.ic_close), stringResource(R.string.place_tag_hide, tag), Modifier.size(16.dp))
+                            }
+                        },
                     )
                 }
             }
