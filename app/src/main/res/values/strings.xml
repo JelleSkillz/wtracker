@@ -253,4 +253,8 @@
     </plurals>
     <string name="places_share_photos">Share photos (%1$d)</string>
     <string name="places_share_title">Photos of my places</string>
+    <string name="coverage_title">Map missing for part of this route</string>
+    <string name="coverage_text">There is no map on this phone for: %1$s. Downloading regions comes later; until then you see the route there without a map.</string>
+    <string name="coverage_list">No map: %1$s</string>
+    <string name="coverage_unknown_region">outside the known regions</string>
 </resources>

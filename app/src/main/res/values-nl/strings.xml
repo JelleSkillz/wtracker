@@ -247,4 +247,8 @@
     </plurals>
     <string name="places_share_photos">Foto\'s delen (%1$d)</string>
     <string name="places_share_title">Foto\'s van mijn punten</string>
+    <string name="coverage_title">Kaart ontbreekt voor een deel van deze route</string>
+    <string name="coverage_text">Op deze telefoon staat geen kaart van: %1$s. Regio\'s downloaden komt later; tot dan zie je de route daar zonder kaart.</string>
+    <string name="coverage_list">Geen kaart: %1$s</string>
+    <string name="coverage_unknown_region">buiten de bekende regio\'s</string>
 </resources>

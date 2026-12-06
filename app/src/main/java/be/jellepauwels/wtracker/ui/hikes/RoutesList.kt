@@ -25,6 +25,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.res.pluralStringResource
 import be.jellepauwels.wtracker.route.RouteRepository
+import be.jellepauwels.wtracker.route.RouteCoverage
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -79,6 +80,13 @@ fun RoutesList(onShowRoute: () -> Unit) {
         // Later copies of the same route; recounted when the list changes.
         val duplicates by produceState(emptyList<ImportedRoute>(), list) { value = RouteRepository.duplicates(context) }
         var confirmCleanup by remember { mutableStateOf(false) }
+        // Routes that leave the maps on this phone: id -> missing regions.
+        val missingMaps by produceState(emptyMap<Long, String>(), list) {
+            value = list.mapNotNull { r ->
+                val c = runCatching { RouteCoverage.check(context, r.id) }.getOrNull()
+                if (c == null || c.complete) null else r.id to RouteCoverage.describe(context, c)
+            }.toMap()
+        }
 
         val needle = query.trim().lowercase()
         val shownList = list
@@ -135,6 +143,7 @@ fun RoutesList(onShowRoute: () -> Unit) {
                     RouteItem(
                         route = r,
                         isShown = shown?.route?.id == r.id,
+                        missingMap = missingMaps[r.id],
                         onShow = { show(r) },
                         onRename = { renaming = r },
                         onDelete = { deleting = r },
@@ -198,7 +207,7 @@ fun RoutesList(onShowRoute: () -> Unit) {
 }
 
 @Composable
-private fun RouteItem(route: ImportedRoute, isShown: Boolean, onShow: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit) {
+private fun RouteItem(route: ImportedRoute, isShown: Boolean, missingMap: String?, onShow: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit) {
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
     ElevatedCard(onClick = onShow, modifier = Modifier.fillMaxWidth()) {
@@ -215,6 +224,13 @@ private fun RouteItem(route: ImportedRoute, isShown: Boolean, onShow: () -> Unit
                     Text(formatDistance(context, route.distanceM), fontWeight = FontWeight.SemiBold)
                     Text("↑ ${route.ascentM.roundToInt()} m", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text("± ${formatDuration(route.estimatedMs)}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (missingMap != null) {
+                    Text(
+                        stringResource(R.string.coverage_list, missingMap),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
                 }
                 if (isShown) {
                     Text(

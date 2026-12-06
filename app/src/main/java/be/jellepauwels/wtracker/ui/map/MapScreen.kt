@@ -45,6 +45,7 @@ import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Surface
 import be.jellepauwels.wtracker.ui.places.NewPlace
 import be.jellepauwels.wtracker.ui.places.PlaceSheet
+import be.jellepauwels.wtracker.route.RouteCoverage
 import be.jellepauwels.wtracker.ui.places.PlaceDetailsSheet
 import be.jellepauwels.wtracker.data.PlaceWithTags
 import be.jellepauwels.wtracker.places.PlaceRepository
@@ -178,6 +179,8 @@ fun MapScreen(
     var showLayers by remember { mutableStateOf(false) }
     // "Save this place" after a long press on the location button (v2).
     var newPlace by remember { mutableStateOf<NewPlace?>(null) }
+    // After a GPX import: the regions on the route without map (null = nothing to say).
+    var coverageWarning by remember { mutableStateOf<String?>(null) }
     // Saved places on the map; the tapped one (details) and the one being edited.
     val places by remember { PlaceRepository.all(context) }.collectAsState(initial = emptyList())
     var tappedPlaceId by remember { mutableStateOf<Long?>(null) }
@@ -495,7 +498,7 @@ fun MapScreen(
     LaunchedEffect(incomingGpx) {
         val uri = incomingGpx ?: return@LaunchedEffect
         // Import outside this effect: consume() changes its key, which would cancel the import.
-        scope.launch { importGpx(context, uri) }
+        scope.launch { importGpx(context, uri) { coverageWarning = it } }
         IncomingGpx.consume()
     }
     // Search result: pin (places) or glow (routes), and move the map there.
@@ -573,7 +576,7 @@ fun MapScreen(
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
         if (RouteRepository.isGpxName(RouteRepository.displayName(context, uri))) {
-            scope.launch { importGpx(context, uri) }
+            scope.launch { importGpx(context, uri) { coverageWarning = it } }
             return@rememberLauncherForActivityResult
         }
         importProgress = -1f
@@ -877,6 +880,14 @@ fun MapScreen(
         }
     }
 
+    coverageWarning?.let { text ->
+        AlertDialog(
+            onDismissRequest = { coverageWarning = null },
+            title = { Text(stringResource(R.string.coverage_title)) },
+            text = { Text(text) },
+            confirmButton = { TextButton(onClick = { coverageWarning = null }) { Text(stringResource(R.string.action_ok)) } },
+        )
+    }
     newPlace?.let { place -> PlaceSheet(newPlace = place, existing = null, onDismiss = { newPlace = null }) }
     tappedPlaceId?.let { id -> places.firstOrNull { it.place.id == id } }?.let { place ->
         PlaceDetailsSheet(
@@ -1211,8 +1222,9 @@ private fun zoomFor(kind: String): Double = when (kind) {
 }
 
 /** Imports a GPX file, shows it on the map and says how it went. */
-private suspend fun importGpx(context: Context, uri: Uri) {
-    val message = when (val result = RouteRepository.import(context, uri)) {
+private suspend fun importGpx(context: Context, uri: Uri, onMissingMap: (String) -> Unit) {
+    val result = RouteRepository.import(context, uri)
+    val message = when (result) {
         is RouteRepository.ImportResult.Success -> {
             ShownRoute.show(context, result.id)
             context.getString(R.string.route_imported, result.name)
@@ -1226,6 +1238,14 @@ private suspend fun importGpx(context: Context, uri: Uri) {
             context.getString(R.string.import_failed, result.error.localizedMessage ?: "")
     }
     Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+    // Does the route lie on the maps on this phone? If not, say which regions are missing.
+    val routeId = when (result) {
+        is RouteRepository.ImportResult.Success -> result.id
+        is RouteRepository.ImportResult.AlreadyThere -> result.id
+        else -> return
+    }
+    val coverage = runCatching { RouteCoverage.check(context, routeId) }.getOrNull() ?: return
+    if (!coverage.complete) onMissingMap(context.getString(R.string.coverage_text, RouteCoverage.describe(context, coverage)))
 }
 
 /** The shown route as GeoJSON: the line plus a start (green) and end (red) point. */
