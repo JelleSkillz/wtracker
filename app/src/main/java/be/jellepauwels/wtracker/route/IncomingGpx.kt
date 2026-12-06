@@ -13,6 +13,8 @@ object IncomingGpx {
 
     /** Picks the file out of a VIEW or SEND intent, if there is one. */
     fun handle(intent: Intent?) {
+        // Opened again from the recent apps: Android hands over the old intent; the file is already imported.
+        if (intent != null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         val uri = when (intent?.action) {
             Intent.ACTION_VIEW -> intent.data
             Intent.ACTION_SEND ->

@@ -29,6 +29,12 @@ import androidx.compose.ui.unit.dp
 import be.jellepauwels.wtracker.R
 import be.jellepauwels.wtracker.data.PlaceWithTags
 import be.jellepauwels.wtracker.places.PlaceFilter
+import be.jellepauwels.wtracker.places.PlacePhotos
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.res.painterResource
+import kotlinx.coroutines.launch
 import be.jellepauwels.wtracker.places.PlaceFocus
 import be.jellepauwels.wtracker.places.PlaceRepository
 import java.text.DateFormat
@@ -38,6 +44,7 @@ import java.util.Date
 @Composable
 fun PlacesList(onShowPlace: () -> Unit) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val places by remember { PlaceRepository.all(context) }.collectAsState(initial = null)
     val filter by PlaceFilter.tag.collectAsState()
     val all = places ?: return
@@ -51,6 +58,17 @@ fun PlacesList(onShowPlace: () -> Unit) {
     val shown = PlaceFilter.apply(all, active)
     Column(Modifier.fillMaxSize()) {
         TagFilterRow(tags, active, PlaceFilter::set, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
+        val withPhoto = shown.count { it.place.photo != null }
+        if (withPhoto > 0) {
+            val title = stringResource(R.string.places_share_title)
+            OutlinedButton(
+                onClick = { scope.launch { PlacePhotos.share(context, shown, title) } },
+                modifier = Modifier.padding(start = 16.dp, top = 8.dp),
+            ) {
+                Icon(painterResource(R.drawable.ic_share), null)
+                Text(stringResource(R.string.places_share_photos, withPhoto), Modifier.padding(start = 8.dp))
+            }
+        }
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),

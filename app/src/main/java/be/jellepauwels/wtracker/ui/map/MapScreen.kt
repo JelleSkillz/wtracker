@@ -1217,6 +1217,10 @@ private suspend fun importGpx(context: Context, uri: Uri) {
             ShownRoute.show(context, result.id)
             context.getString(R.string.route_imported, result.name)
         }
+        is RouteRepository.ImportResult.AlreadyThere -> {
+            ShownRoute.show(context, result.id)
+            context.getString(R.string.route_already_there, result.name)
+        }
         RouteRepository.ImportResult.NotGpx -> context.getString(R.string.route_not_gpx)
         is RouteRepository.ImportResult.Failed ->
             context.getString(R.string.import_failed, result.error.localizedMessage ?: "")

@@ -236,4 +236,21 @@
     <string name="tab_places">Places</string>
     <string name="places_empty">No saved places yet. Long press the my-location button on the map to save one.</string>
     <string name="places_filter_all">All</string>
+    <string name="route_already_there">This route is already in your list: %1$s</string>
+    <string name="routes_search">Search by name</string>
+    <string name="routes_sort_newest">Newest</string>
+    <string name="routes_sort_name">Name</string>
+    <string name="routes_sort_distance">Distance</string>
+    <plurals name="routes_duplicates">
+        <item quantity="one">%1$d route is a copy</item>
+        <item quantity="other">%1$d routes are copies</item>
+    </plurals>
+    <string name="routes_cleanup">Clean up</string>
+    <string name="routes_cleanup_title">Remove copies?</string>
+    <plurals name="routes_cleanup_text">
+        <item quantity="one">%1$d copy of a route that was imported more than once is deleted. The first import stays.</item>
+        <item quantity="other">%1$d copies of routes that were imported more than once are deleted. The first import of each stays.</item>
+    </plurals>
+    <string name="places_share_photos">Share photos (%1$d)</string>
+    <string name="places_share_title">Photos of my places</string>
 </resources>

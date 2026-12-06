@@ -116,4 +116,36 @@ object PlacePhotos {
         values.put(MediaStore.Images.Media.IS_PENDING, 0)
         resolver.update(uri, values, null, null)
     }
+
+    /**
+     * Shares the photos of [places] through the share menu (Drive, mail, Quick Share, ...).
+     * Copies get the name of the place as file name, so they are easy to recognise.
+     */
+    suspend fun share(context: Context, places: List<be.jellepauwels.wtracker.data.PlaceWithTags>, title: String) {
+        val uris = withContext(Dispatchers.IO) {
+            val dir = File(context.cacheDir, "share/places")
+            dir.deleteRecursively()
+            dir.mkdirs()
+            val used = HashSet<String>()
+            val date = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT)
+            ArrayList(places.mapNotNull { p ->
+                val photo = p.place.photo?.let { file(context, it) }?.takeIf { it.exists() } ?: return@mapNotNull null
+                val base = p.place.name.ifBlank { date.format(java.util.Date(p.place.createdAt)) }
+                    .replace(Regex("""[\/:*?"<>|]"""), "_").take(60)
+                var name = "$base.jpg"
+                var n = 2
+                while (!used.add(name)) name = "$base ($n).jpg".also { n++ }
+                val copy = File(dir, name)
+                photo.copyTo(copy, overwrite = true)
+                FileProvider.getUriForFile(context, "${context.packageName}.files", copy)
+            })
+        }
+        if (uris.isEmpty()) return
+        val send = android.content.Intent(android.content.Intent.ACTION_SEND_MULTIPLE).apply {
+            type = "image/jpeg"
+            putParcelableArrayListExtra(android.content.Intent.EXTRA_STREAM, uris)
+            addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(android.content.Intent.createChooser(send, title))
+    }
 }

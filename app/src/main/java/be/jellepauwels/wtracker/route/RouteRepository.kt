@@ -22,6 +22,8 @@ object RouteRepository {
 
     sealed interface ImportResult {
         data class Success(val id: Long, val name: String) : ImportResult
+        /** The same route was imported before: nothing new is saved. */
+        data class AlreadyThere(val id: Long, val name: String) : ImportResult
         data object NotGpx : ImportResult
         data class Failed(val error: Throwable) : ImportResult
     }
@@ -37,13 +39,20 @@ object RouteRepository {
             val name = content.name
                 ?: displayName(context, uri)?.substringBeforeLast('.')?.replace('_', ' ')
                 ?: "Route"
+            val cleanName = cleanName(name)
             // Heights from our own elevation data (same as the hikes); the file's own height as fallback.
             val points = Heights(context).use { heights ->
                 RouteMath.points(content.lines) { p -> heights.elevation(p.lat, p.lon) ?: p.ele }
             }
             val stats = RouteMath.stats(points)
+            val dao = WandelDatabase.get(context).routeDao()
+            val first = points.firstOrNull()
+            val newKey = fingerprint(points.size, stats.distanceM, first?.lat, first?.lon)
+            for (existing in dao.allRoutes()) {
+                if (fingerprint(context, existing) == newKey) return@withContext ImportResult.AlreadyThere(existing.id, existing.name)
+            }
             val route = ImportedRoute(
-                name = name,
+                name = cleanName,
                 importedAt = System.currentTimeMillis(),
                 distanceM = stats.distanceM,
                 ascentM = stats.elevation.ascentM,
@@ -53,13 +62,61 @@ object RouteRepository {
             val entities = points.mapIndexed { i, p ->
                 RoutePointEntity(routeId = 0, seq = i, lat = p.lat, lon = p.lon, elevation = p.elevation, distanceM = p.distanceM)
             }
-            val id = WandelDatabase.get(context).routeDao().insert(route, entities)
-            ImportResult.Success(id, name)
+            val id = dao.insert(route, entities)
+            ImportResult.Success(id, cleanName)
         } catch (e: GpxFormatException) {
             ImportResult.NotGpx
         } catch (e: Exception) {
             ImportResult.Failed(e)
         }
+    }
+
+    /** Removes a website prefix such as "GPX Download: " from a route name. */
+    fun cleanName(name: String): String =
+        name.replace(Regex("""^\s*GPX\s+Download\s*:\s*""", RegexOption.IGNORE_CASE), "").trim().ifEmpty { name }
+
+    /** Same number of points, same length (to the metre) and same start: the same route. */
+    private fun fingerprint(count: Int, distanceM: Double, lat: Double?, lon: Double?): String {
+        fun f(v: Double?) = v?.let { String.format(java.util.Locale.ROOT, "%.5f", it) }
+        return "$count:${Math.round(distanceM)}:${f(lat)}:${f(lon)}"
+    }
+
+    private suspend fun fingerprint(context: Context, route: ImportedRoute): String {
+        val dao = WandelDatabase.get(context).routeDao()
+        val first = dao.firstPoint(route.id)
+        return fingerprint(dao.pointCount(route.id), route.distanceM, first?.lat, first?.lon)
+    }
+
+    /** Routes that are a later copy of an earlier imported route. */
+    suspend fun duplicates(context: Context): List<ImportedRoute> = withContext(Dispatchers.IO) {
+        val seen = HashSet<String>()
+        WandelDatabase.get(context).routeDao().allRoutes().filter { !seen.add(fingerprint(context, it)) }
+    }
+
+    /**
+     * Deletes the later copies (the first import stays) and cleans up website prefixes in names.
+     * If a deleted copy was on the map, the kept route is shown instead. Returns how many were deleted.
+     */
+    suspend fun removeDuplicates(context: Context): Int = withContext(Dispatchers.IO) {
+        val dao = WandelDatabase.get(context).routeDao()
+        val kept = HashMap<String, Long>()
+        var removed = 0
+        val shownId = ShownRoute.route.value?.route?.id
+        for (route in dao.allRoutes()) {
+            val key = fingerprint(context, route)
+            val original = kept[key]
+            if (original == null) {
+                kept[key] = route.id
+                val clean = cleanName(route.name)
+                if (clean != route.name) dao.rename(route.id, clean)
+            } else {
+                dao.delete(route.id)
+                removed++
+                if (route.id == shownId) ShownRoute.show(context, original)
+            }
+        }
+        shownId?.let { ShownRoute.refresh(context, it) }
+        removed
     }
 
     suspend fun load(context: Context, id: Long): LoadedRoute? = withContext(Dispatchers.IO) {

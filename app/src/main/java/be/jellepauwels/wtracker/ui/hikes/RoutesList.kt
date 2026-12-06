@@ -21,6 +21,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.res.pluralStringResource
+import be.jellepauwels.wtracker.route.RouteRepository
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,20 +72,89 @@ fun RoutesList(onShowRoute: () -> Unit) {
     if (list.isEmpty()) {
         Text(stringResource(R.string.routes_empty), Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge)
     } else {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            items(list, key = { it.id }) { r ->
-                RouteItem(
-                    route = r,
-                    isShown = shown?.route?.id == r.id,
-                    onShow = { show(r) },
-                    onRename = { renaming = r },
-                    onDelete = { deleting = r },
-                )
+        val prefs = remember { context.getSharedPreferences("route", android.content.Context.MODE_PRIVATE) }
+        var sort by remember { mutableStateOf(RouteSort.entries.getOrElse(prefs.getInt("sort", 0)) { RouteSort.NEWEST }) }
+        var query by rememberSaveable { mutableStateOf("") }
+        var sortMenu by remember { mutableStateOf(false) }
+        // Later copies of the same route; recounted when the list changes.
+        val duplicates by produceState(emptyList<ImportedRoute>(), list) { value = RouteRepository.duplicates(context) }
+        var confirmCleanup by remember { mutableStateOf(false) }
+
+        val needle = query.trim().lowercase()
+        val shownList = list
+            .filter { needle.isEmpty() || it.name.lowercase().contains(needle) }
+            .let { l ->
+                when (sort) {
+                    RouteSort.NEWEST -> l.sortedByDescending { it.importedAt }
+                    RouteSort.NAME -> l.sortedBy { it.name.lowercase() }
+                    RouteSort.DISTANCE -> l.sortedBy { it.distanceM }
+                }
             }
+        Column(Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text(stringResource(R.string.routes_search)) },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
+                Box {
+                    TextButton(onClick = { sortMenu = true }) { Text(stringResource(sort.label)) }
+                    DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
+                        for (option in RouteSort.entries) {
+                            DropdownMenuItem(text = { Text(stringResource(option.label)) }, onClick = {
+                                sortMenu = false
+                                sort = option
+                                prefs.edit().putInt("sort", option.ordinal).apply()
+                            })
+                        }
+                    }
+                }
+            }
+            if (duplicates.isNotEmpty()) {
+                ElevatedCard(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
+                    Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            pluralStringResource(R.plurals.routes_duplicates, duplicates.size, duplicates.size),
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = { confirmCleanup = true }) { Text(stringResource(R.string.routes_cleanup)) }
+                    }
+                }
+            }
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(shownList, key = { it.id }) { r ->
+                    RouteItem(
+                        route = r,
+                        isShown = shown?.route?.id == r.id,
+                        onShow = { show(r) },
+                        onRename = { renaming = r },
+                        onDelete = { deleting = r },
+                    )
+                }
+            }
+        }
+        if (confirmCleanup) {
+            AlertDialog(
+                onDismissRequest = { confirmCleanup = false },
+                title = { Text(stringResource(R.string.routes_cleanup_title)) },
+                text = { Text(pluralStringResource(R.plurals.routes_cleanup_text, duplicates.size, duplicates.size)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        confirmCleanup = false
+                        scope.launch { RouteRepository.removeDuplicates(context) }
+                    }) { Text(stringResource(R.string.routes_cleanup)) }
+                },
+                dismissButton = { TextButton(onClick = { confirmCleanup = false }) { Text(stringResource(R.string.action_cancel)) } },
+            )
         }
     }
 
@@ -163,6 +236,13 @@ private fun RouteItem(route: ImportedRoute, isShown: Boolean, onShow: () -> Unit
             }
         }
     }
+}
+
+/** Order of the routes list. */
+private enum class RouteSort(val label: Int) {
+    NEWEST(R.string.routes_sort_newest),
+    NAME(R.string.routes_sort_name),
+    DISTANCE(R.string.routes_sort_distance),
 }
 
 private val BLUE = Color(android.graphics.Color.parseColor(MapColors.IMPORTED_ROUTE))

@@ -230,4 +230,21 @@
     <string name="tab_places">Punten</string>
     <string name="places_empty">Nog geen opgeslagen punten. Druk op de kaart lang op de knop &quot;mijn locatie&quot; om er een op te slaan.</string>
     <string name="places_filter_all">Alles</string>
+    <string name="route_already_there">Deze route staat al in je lijst: %1$s</string>
+    <string name="routes_search">Zoek op naam</string>
+    <string name="routes_sort_newest">Nieuwste</string>
+    <string name="routes_sort_name">Naam</string>
+    <string name="routes_sort_distance">Afstand</string>
+    <plurals name="routes_duplicates">
+        <item quantity="one">%1$d route is een kopie</item>
+        <item quantity="other">%1$d routes zijn kopieën</item>
+    </plurals>
+    <string name="routes_cleanup">Opruimen</string>
+    <string name="routes_cleanup_title">Kopieën wissen?</string>
+    <plurals name="routes_cleanup_text">
+        <item quantity="one">%1$d kopie van een route die meer dan eens geïmporteerd werd, wordt gewist. De eerste import blijft staan.</item>
+        <item quantity="other">%1$d kopieën van routes die meer dan eens geïmporteerd werden, worden gewist. De eerste import van elke route blijft staan.</item>
+    </plurals>
+    <string name="places_share_photos">Foto\'s delen (%1$d)</string>
+    <string name="places_share_title">Foto\'s van mijn punten</string>
 </resources>
