@@ -284,4 +284,21 @@
         <item quantity="other">%1$d foto\'s konden niet geschreven worden.</item>
     </plurals>
     <string name="places_export_other_folder">Andere map kiezen</string>
+    <string name="places_open_folder">Open map</string>
+    <string name="places_open_folder_failed">Geen app gevonden die deze map kan openen</string>
+    <!-- Tags die voorgesteld worden voor er tags gebruikt zijn. Kleine letters. -->
+    <string-array name="place_tag_starters">
+        <item>kerk</item>
+        <item>kapel</item>
+        <item>uitzicht</item>
+        <item>bank</item>
+        <item>picknick</item>
+        <item>hangmatplek</item>
+        <item>kasteel</item>
+        <item>molen</item>
+        <item>bron</item>
+        <item>paddenstoel</item>
+        <item>dieren</item>
+        <item>bloemen</item>
+    </string-array>
 </resources>

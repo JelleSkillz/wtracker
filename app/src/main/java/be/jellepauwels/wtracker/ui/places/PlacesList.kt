@@ -141,6 +141,10 @@ fun PlacesList(onShowPlace: () -> Unit) {
                     Text(stringResource(if (exporting) R.string.places_exporting else R.string.places_export, withPhoto))
                 }
             }
+            val exportFolder = remember(exportResult, exporting) { PlaceExport.folder(context) }
+            if (exportFolder != null) {
+                TextButton(onClick = { openFolder(context, exportFolder) }) { Text(stringResource(R.string.places_open_folder)) }
+            }
         }
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -181,7 +185,15 @@ fun PlacesList(onShowPlace: () -> Unit) {
                         (if (result.failed > 0) "\n" + pluralStringResource(R.plurals.places_export_failed, result.failed, result.failed) else ""),
                 )
             },
-            confirmButton = { TextButton(onClick = { exportResult = null }) { Text(stringResource(R.string.action_ok)) } },
+            confirmButton = {
+                Row {
+                    TextButton(onClick = {
+                        exportResult = null
+                        PlaceExport.folder(context)?.let { openFolder(context, it) }
+                    }) { Text(stringResource(R.string.places_open_folder)) }
+                    TextButton(onClick = { exportResult = null }) { Text(stringResource(R.string.action_ok)) }
+                }
+            },
             dismissButton = {
                 TextButton(onClick = {
                     exportResult = null
@@ -209,6 +221,13 @@ fun PlacesList(onShowPlace: () -> Unit) {
             },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.place_cancel)) } },
         )
+    }
+}
+
+/** Opens the export folder, or says that no app can show it. */
+private fun openFolder(context: android.content.Context, folder: android.net.Uri) {
+    if (!PlaceExport.open(context, folder)) {
+        android.widget.Toast.makeText(context, R.string.places_open_folder_failed, android.widget.Toast.LENGTH_LONG).show()
     }
 }
 

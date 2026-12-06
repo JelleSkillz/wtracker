@@ -59,7 +59,11 @@ fun TagEditor(
 ) {
     val context = LocalContext.current
     var hidden by remember { mutableStateOf(HiddenTags.load(context)) }
-    val used by produceState(emptyList<String>()) { value = WandelDatabase.get(context).placeDao().usedTags() }
+    // Earlier tags first (most used first), then a few starter tags so there is something to pick from the start.
+    val starters = androidx.compose.ui.res.stringArrayResource(R.array.place_tag_starters).toList()
+    val used by produceState(starters) {
+        value = (WandelDatabase.get(context).placeDao().usedTags() + starters).distinct()
+    }
     val suggestions = Tags.suggestions(used, hidden, tags, typed)
 
     fun add(tag: String?) {

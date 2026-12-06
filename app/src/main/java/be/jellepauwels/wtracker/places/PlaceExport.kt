@@ -38,6 +38,22 @@ object PlaceExport {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_FOLDER, uri.toString()).apply()
     }
 
+    /**
+     * Opens the export folder in the app that owns it (the Files app, or Google Drive).
+     * Not every app can show a folder from outside; then the owning app is just opened. False when nothing works.
+     */
+    fun open(context: Context, tree: Uri): Boolean {
+        val doc = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+        val view = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(doc, DocumentsContract.Document.MIME_TYPE_DIR)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        if (runCatching { context.startActivity(view) }.isSuccess) return true
+        val owner = context.packageManager.resolveContentProvider(tree.authority ?: return false, 0)?.packageName ?: return false
+        val launch = context.packageManager.getLaunchIntentForPackage(owner)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) ?: return false
+        return runCatching { context.startActivity(launch) }.isSuccess
+    }
+
     /** A readable name of the folder, e.g. "wtracker" (best effort). */
     fun folderName(context: Context, tree: Uri): String = runCatching {
         val doc = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))

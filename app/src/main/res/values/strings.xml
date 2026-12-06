@@ -290,4 +290,21 @@
         <item quantity="other">%1$d photos could not be written.</item>
     </plurals>
     <string name="places_export_other_folder">Choose another folder</string>
+    <string name="places_open_folder">Open folder</string>
+    <string name="places_open_folder_failed">No app found that can open this folder</string>
+    <!-- Tags suggested before any tag was used. Lower case. -->
+    <string-array name="place_tag_starters">
+        <item>church</item>
+        <item>chapel</item>
+        <item>view</item>
+        <item>bench</item>
+        <item>picnic</item>
+        <item>hammock spot</item>
+        <item>castle</item>
+        <item>mill</item>
+        <item>spring</item>
+        <item>mushroom</item>
+        <item>animals</item>
+        <item>flowers</item>
+    </string-array>
 </resources>
