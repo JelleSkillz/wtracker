@@ -39,7 +39,8 @@ done
 FILTERED=()
 for c in "${COUNTRIES[@]}"; do
   echo "== $c"
-  (cd "$CACHE" && wget -q -N "https://download.geofabrik.de/europe/$c-latest.osm.pbf")
+  # NO_DOWNLOAD=1 uses the file in cache/osm as it is (Geofabrik can be slow).
+  [[ -n "${NO_DOWNLOAD:-}" && -f "$CACHE/$c-latest.osm.pbf" ]] || (cd "$CACHE" && wget -q -N "https://download.geofabrik.de/europe/$c-latest.osm.pbf")
   f="$WORK/$c.osm.pbf"
   osmium tags-filter --overwrite -o "$f" "$CACHE/$c-latest.osm.pbf" \
     r/route=hiking,foot,mtb \

@@ -50,7 +50,9 @@ def run(*cmd, env=None):
 filtered = []
 for c in COUNTRIES:
     print("==", c, flush=True)
-    run("wget", "-q", "-N", "-P", CACHE, f"https://download.geofabrik.de/europe/{c}-latest.osm.pbf")
+    # NO_DOWNLOAD=1 uses the file in cache/osm as it is (Geofabrik can be slow).
+    if not (os.environ.get("NO_DOWNLOAD") and os.path.exists(f"{CACHE}/{c}-latest.osm.pbf")):
+        run("wget", "-q", "-N", "-P", CACHE, f"https://download.geofabrik.de/europe/{c}-latest.osm.pbf")
     f = f"{WORK}/{c}.osm.pbf"
     run("osmium", "tags-filter", "--overwrite", "-o", f, f"{CACHE}/{c}-latest.osm.pbf",
         "n/place", "w/place", "r/place",
