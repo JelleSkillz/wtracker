@@ -46,6 +46,50 @@ class PmtilesReaderTest {
         assertEquals(694.0, TerrainElevation.terrarium(argb), 0.001)
     }
 
+    @Test
+    fun terrainElevation_interpolatesBilinearlyAndCachesTiles() {
+        fun encodeTerrarium(heightM: Double): Int {
+            val raw = ((heightM + 32768.0) * 256.0).toInt()
+            val r = (raw shr 16) and 0xFF
+            val g = (raw shr 8) and 0xFF
+            val b = raw and 0xFF
+            return (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+        }
+        // Synthetic ramp inside tile 12/2117/1380: height(ix, iy) = 100 + ix + 2 * iy.
+        var decodeCalls = 0
+        val syntheticTile = IntArray(TerrainElevation.TILE_SIZE * TerrainElevation.TILE_SIZE) { idx ->
+            val ix = idx % TerrainElevation.TILE_SIZE
+            val iy = idx / TerrainElevation.TILE_SIZE
+            encodeTerrarium(100.0 + ix + 2.0 * iy)
+        }
+        TerrainElevation(listOf(resource("botrange.pmtiles"))) {
+            decodeCalls++
+            syntheticTile
+        }.use { terrain ->
+            assertTrue(terrain.available)
+            val z = 12
+            val n = 1 shl z
+            val size = TerrainElevation.TILE_SIZE
+            // Pixel (10.5, 20.5) inside tile (2117, 1380): halfway between four pixel centres -> 100 + 10.5 + 2*20.5 = 151.5
+            val wx = 2117.0 * size + 10.5 + 0.5
+            val wy = 1380.0 * size + 20.5 + 0.5
+            val lon = wx / (n * size) * 360.0 - 180.0
+            val lat = Math.toDegrees(kotlin.math.atan(kotlin.math.sinh(PI * (1.0 - 2.0 * wy / (n * size)))))
+
+            val h1 = terrain.elevationAt(lat, lon)
+            assertNotNull(h1)
+            assertEquals(151.5, h1!!, 0.05)
+
+            // Second lookup inside the same tile hits the cache.
+            val h2 = terrain.elevationAt(lat, lon)
+            assertEquals(h1, h2!!, 0.0001)
+            assertEquals(1, decodeCalls)
+
+            // Outside the single tile in botrange.pmtiles returns null.
+            assertNull(terrain.elevationAt(0.0, 0.0))
+        }
+    }
+
     /**
      * Only runs on the PC after ./02_terrain.sh: the whole file can be read (also through the
      * leaf directories), and places in every country have elevation tiles.

@@ -90,4 +90,51 @@ class TrackFilterTest {
         assertTrue(run.events.isEmpty())
         assertEquals(t.east, run.distance, t.east * 0.05)
     }
+
+    @Test
+    fun implausibleGap_splitsSegmentWithoutCountingJumpDistance() {
+        val t = TestTrack()
+        t.move(100, 1.4) // 140 m
+        val walkedBefore = t.east
+        t.noSignal(30, 15.0) // 450 m in 30 s = 54 km/h (> bridgeSpeedKmh)
+        val afterJump = t.east
+        t.move(100, 1.4) // 140 m
+        val walked = walkedBefore + (t.east - afterJump)
+        val filter = TrackFilter()
+        var distance = 0.0
+        var splitSeen = false
+        for (p in t.points) {
+            val r = filter.add(p)
+            distance += r.distanceM
+            if (r.newSegment && p.id > 0) splitSeen = true
+        }
+        assertTrue("expected a new segment after implausible gap", splitSeen)
+        assertEquals(walked, distance, walked * 0.05)
+    }
+
+    @Test
+    fun nullAccuracyAndDuplicateTimestamp_areHandledSafely() {
+        val filter = TrackFilter()
+        val missingAcc = filter.add(RawPoint(time = 1000, lat = 51.29, lon = 4.49, accuracy = null, speed = 1f))
+        assertEquals(Flag.Outlier, missingAcc.flag)
+
+        val first = filter.add(RawPoint(time = 2000, lat = 51.29, lon = 4.49, accuracy = 5f, speed = 1f))
+        assertEquals(Flag.Valid, first.flag)
+
+        val duplicateTime = filter.add(RawPoint(time = 2000, lat = 51.2901, lon = 4.49, accuracy = 5f, speed = 1f))
+        assertEquals(Flag.Outlier, duplicateTime.flag)
+    }
+
+    @Test
+    fun newSegment_doesNotCountDistanceAcrossManualPause() {
+        val filter = TrackFilter()
+        val p1 = RawPoint(time = 1000, lat = 51.29, lon = 4.49, accuracy = 5f, speed = 1.4f)
+        val p2 = RawPoint(time = 2000, lat = 51.30, lon = 4.49, accuracy = 5f, speed = 1.4f)
+        assertEquals(Flag.Valid, filter.add(p1).flag)
+        filter.newSegment()
+        val resumed = filter.add(p2)
+        assertEquals(Flag.Valid, resumed.flag)
+        assertEquals(true, resumed.newSegment)
+        assertEquals(0.0, resumed.distanceM, 0.001)
+    }
 }
