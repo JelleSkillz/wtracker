@@ -12,12 +12,12 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-cfg() {
-  grep -E "^[[:space:]]*$1:" config.yaml | head -n1 | sed -E "s/^[^:]*:[[:space:]]*//; s/[[:space:]]+#.*$//; s/\"//g; s/\r//g"
-}
+source ./common.sh
 
 if [[ "${1:-}" == "--test" ]]; then
-  BBOX="$(cfg hills_test_bbox)"; SUFFIX="-test"; CLIP=(-clipdst ${BBOX//,/ })
+  BBOX="$(cfg hills_test_bbox)"; SUFFIX="-test"
+  IFS=, read -r w s e n <<< "$BBOX"
+  CLIP=(-clipdst "$w" "$s" "$e" "$n")
 else
   BBOX="$(cfg bbox)"; SUFFIX=""; CLIP=(-clipdst regions/all.geojson)
 fi
@@ -32,18 +32,16 @@ WORK="$OUT_DIR/contours$SUFFIX.work"
 for tool in gdal_translate gdalbuildvrt gdal_calc gdal_contour ogr2ogr tippecanoe python3; do
   command -v "$tool" >/dev/null || { echo "$tool not found. Install: sudo apt install gdal-bin tippecanoe" >&2; exit 1; }
 done
-if command -v pmtiles >/dev/null; then PMTILES=pmtiles
-elif [[ -x tools/pmtiles ]]; then PMTILES=tools/pmtiles
-elif [[ -f tools/pmtiles.exe ]]; then PMTILES=tools/pmtiles.exe   # Windows tool, works from WSL
-else echo "pmtiles not found (data-pipeline/tools/)" >&2; exit 1
-fi
+PMTILES="$(find_pmtiles)"
 
 ZOOM="$("$PMTILES" show "$TERRAIN" | sed -nE 's/^max zoom: ([0-9]+).*/\1/p')"
+[[ -n "$ZOOM" ]] || { echo "Could not read max zoom from $TERRAIN" >&2; exit 1; }
 echo "Terrain : $TERRAIN (zoom $ZOOM)"
 echo "Bbox    : $BBOX"
 echo "Interval: $INTERVAL m, major every $MAJOR m"
 echo "Output  : $OUT"
 
+trap 'rm -rf "$WORK" "$OUT.tmp.pmtiles"' EXIT
 rm -rf "$WORK"; mkdir -p "$WORK/tiles"
 
 # 1. Every tile of the bbox -> a georeferenced GeoTIFF (EPSG:3857, RGB terrarium).
@@ -72,8 +70,13 @@ while read -r z x y ulx uly lrx lry; do
 done < "$WORK/tiles.txt"
 echo
 
+shopt -s nullglob
+TIFS=("$WORK"/tiles/*.tif)
+shopt -u nullglob
+(( ${#TIFS[@]} > 0 )) || { echo "No elevation tiles extracted from $TERRAIN for bbox $BBOX" >&2; exit 1; }
+
 # 2. One elevation raster in metres: R * 256 + G + B / 256 - 32768.
-gdalbuildvrt -q "$WORK/rgb.vrt" "$WORK"/tiles/*.tif
+gdalbuildvrt -q "$WORK/rgb.vrt" "${TIFS[@]}"
 gdal_calc --quiet -A "$WORK/rgb.vrt" --A_band=1 -B "$WORK/rgb.vrt" --B_band=2 -C "$WORK/rgb.vrt" --C_band=3 \
   --calc="A*256.0+B+C/256.0-32768.0" --type=Float32 --co=COMPRESS=DEFLATE --co=TILED=YES --co=BIGTIFF=YES \
   --outfile="$WORK/elevation.tif"
@@ -90,7 +93,6 @@ tippecanoe -q -f -o "$OUT.tmp.pmtiles" -n contours -l contours -Z 11 -z 14 \
   --simplification=4 --no-tile-size-limit --no-feature-limit \
   "$WORK/contours.geojsonl"
 mv -f "$OUT.tmp.pmtiles" "$OUT"
-rm -rf "$WORK"
 
 "$PMTILES" show "$OUT" | head -n 12
 ls -lh "$OUT"

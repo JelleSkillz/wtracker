@@ -13,10 +13,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-# Read a simple "key: value" from config.yaml (first match, quotes stripped).
-cfg() {
-  grep -E "^[[:space:]]*$1:" config.yaml | head -n1 | sed -E "s/^[^:]*:[[:space:]]*//; s/[[:space:]]+#.*$//; s/\"//g"
-}
+source ./common.sh
 
 if [[ "${1:-}" == "--test" ]]; then
   AREA="--bbox=$(cfg hills_test_bbox)"; OUT_NAME="terrain-test.pmtiles"
@@ -26,18 +23,11 @@ fi
 SOURCE="$(cfg terrain_source)"
 MAXZOOM="$(cfg terrain_maxzoom)"
 OUT_DIR="$(cfg output_dir)"
-
-# Find the pmtiles tool.
-if [[ -x tools/pmtiles.exe ]]; then PMTILES=tools/pmtiles.exe
-elif [[ -x tools/pmtiles ]]; then PMTILES=tools/pmtiles
-elif command -v pmtiles >/dev/null; then PMTILES=pmtiles
-else
-  echo "pmtiles not found. Download it from https://github.com/protomaps/go-pmtiles/releases into data-pipeline/tools/" >&2
-  exit 1
-fi
+PMTILES="$(find_pmtiles)"
 
 mkdir -p "$OUT_DIR"
 TMP="$OUT_DIR/$OUT_NAME.tmp"
+trap 'rm -f "$TMP"' EXIT
 rm -f "$TMP"
 
 echo "Source : $SOURCE"
