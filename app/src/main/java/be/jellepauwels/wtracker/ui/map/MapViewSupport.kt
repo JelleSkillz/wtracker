@@ -117,10 +117,25 @@ internal fun followUserLocation(map: MapLibreMap, orientation: MapOrientation, c
 
 /** The recorded track as GeoJSON: one MultiLineString, one line per segment. */
 internal fun trackGeoJson(segments: List<List<LatLon>>): String {
-    val lines = segments.filter { it.size >= 2 }.joinToString(",") { segment ->
-        segment.joinToString(",", "[", "]") { "[${it.lon},${it.lat}]" }
+    var totalPoints = 0
+    for (segment in segments) if (segment.size >= 2) totalPoints += segment.size
+    return buildString(totalPoints * 24 + 96) {
+        append("""{"type":"Feature","properties":{},"geometry":{"type":"MultiLineString","coordinates":[""")
+        var firstSegment = true
+        for (segment in segments) {
+            if (segment.size < 2) continue
+            if (!firstSegment) append(',')
+            firstSegment = false
+            append('[')
+            for (i in segment.indices) {
+                if (i > 0) append(',')
+                val p = segment[i]
+                append('[').append(p.lon).append(',').append(p.lat).append(']')
+            }
+            append(']')
+        }
+        append("]}}")
     }
-    return """{"type":"Feature","properties":{},"geometry":{"type":"MultiLineString","coordinates":[$lines]}}"""
 }
 
 private const val CENTER_ANIMATION_MS = 750L

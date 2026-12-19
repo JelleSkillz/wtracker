@@ -89,7 +89,10 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
     val scope = rememberCoroutineScope()
     val mapView = rememberMapViewWithLifecycle(context)
 
-    var mapFiles by remember { mutableStateOf(MapFiles.imported(context)) }
+    var mapFiles by remember { mutableStateOf<MapFiles.Imported?>(null) }
+    LaunchedEffect(Unit) {
+        mapFiles = withContext(Dispatchers.IO) { MapFiles.imported(context) }
+    }
     var layers by remember { mutableStateOf(MapLayersStore.load(context)) }
     var showLayers by remember { mutableStateOf(false) }
     // null = no import running; -1 = running, size unknown; 0..1 = progress
@@ -181,12 +184,24 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
     val gnssInfo = remember { GnssInfo(context) }
     val gnss by gnssInfo.quality.collectAsState()
     var elevation by remember { mutableStateOf<Double?>(null) }
-    val terrain = remember(mapFiles) { TerrainElevation(mapFiles.terrains) }
-    DisposableEffect(terrain) { onDispose { terrain.close() } }
+    var terrain by remember { mutableStateOf<TerrainElevation?>(null) }
+    LaunchedEffect(mapFiles) {
+        val files = mapFiles ?: return@LaunchedEffect
+        var loaded: TerrainElevation? = null
+        try {
+            loaded = withContext(Dispatchers.IO) { TerrainElevation(files.terrains) }
+            terrain = loaded
+            kotlinx.coroutines.awaitCancellation()
+        } finally {
+            if (terrain === loaded) terrain = null
+            loaded?.close()
+        }
+    }
     LaunchedEffect(lastLocation, terrain) {
         val location = lastLocation
-        elevation = if (location == null || !terrain.available) null
-        else withContext(Dispatchers.Default) { terrain.elevationAt(location.latitude, location.longitude) }
+        val reader = terrain
+        elevation = if (location == null || reader == null || !reader.available) null
+        else withContext(Dispatchers.IO) { reader.elevationAt(location.latitude, location.longitude) }
     }
 
     // GPS positions go to the location dot and to the walking direction.
@@ -250,7 +265,8 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
     // (Re)load the style whenever the list of map files changes.
     // The location dot is set up once, on the first style; MapLibre keeps it on later styles.
     LaunchedEffect(mapFiles) {
-        val json = MapStyle.build(context, mapFiles)
+        val files = mapFiles ?: return@LaunchedEffect
+        val json = withContext(Dispatchers.IO) { MapStyle.build(context, files) }
         mapView.getMapAsync { map ->
             val heritageIcon = ContextCompat.getDrawable(context, R.drawable.ic_heritage)!!.toBitmap()
             map.setStyle(Style.Builder().fromJson(json).withImage(MapStyle.HERITAGE_ICON, heritageIcon)) { style ->
@@ -287,7 +303,8 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
     // Recorded track in pink.
     LaunchedEffect(track, styleVersion) {
         val style = mapRef?.style?.takeIf { it.isFullyLoaded } ?: return@LaunchedEffect
-        style.getSourceAs<GeoJsonSource>(MapStyle.RECORDED_TRACK_SOURCE)?.setGeoJson(trackGeoJson(track))
+        val geoJson = withContext(Dispatchers.Default) { trackGeoJson(track) }
+        style.getSourceAs<GeoJsonSource>(MapStyle.RECORDED_TRACK_SOURCE)?.setGeoJson(geoJson)
     }
     LaunchedEffect(hasLocation, mapRef) { mapRef?.let { updateLocationDot(it, hasLocation) } }
 
@@ -315,7 +332,7 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
             importProgress = null
             val message = when (result) {
                 is MapFiles.ImportResult.Success -> {
-                    mapFiles = MapFiles.imported(context)
+                    mapFiles = withContext(Dispatchers.IO) { MapFiles.imported(context) }
                     context.getString(R.string.import_done, result.file.name)
                 }
                 MapFiles.ImportResult.NotPmtiles -> context.getString(R.string.import_not_pmtiles)
@@ -420,7 +437,7 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
         val progress = importProgress
         if (progress != null) {
             ImportProgressCard(progress, Modifier.align(Alignment.Center))
-        } else if (mapFiles.basemaps.isEmpty()) {
+        } else if (mapFiles?.basemaps?.isEmpty() == true) {
             Card(modifier = Modifier.align(Alignment.Center).padding(32.dp)) {
                 Text(
                     text = stringResource(R.string.map_empty_hint),
@@ -445,8 +462,8 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
     if (showLayers) {
         LayersSheet(
             layers = layers,
-            hasRelief = mapFiles.terrains.isNotEmpty(),
-            hasContours = mapFiles.contours.isNotEmpty(),
+            hasRelief = mapFiles?.terrains?.isNotEmpty() == true,
+            hasContours = mapFiles?.contours?.isNotEmpty() == true,
             onChange = {
                 layers = it
                 MapLayersStore.save(context, it)

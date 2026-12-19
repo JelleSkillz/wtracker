@@ -1,7 +1,6 @@
 package be.jellepauwels.wtracker.stats
 
 import kotlin.math.cos
-import kotlin.math.sqrt
 
 /** A point that passed the GPS filters, with the distance it added (0 if it added none). */
 data class StatsPoint(val time: Long, val lat: Double, val lon: Double, val distanceM: Double)
@@ -75,7 +74,10 @@ object StatsCalculator {
 
         val current = runs.last()
         val windowStart = maxOf(now - config.currentSpeedWindowMs, current.start)
-        val recent = points.filter { it.time > windowStart && it.time <= now }.sumOf { it.distanceM }
+        var recent = 0.0
+        for (p in points) {
+            if (p.time > windowStart && p.time <= now) recent += p.distanceM
+        }
         val currentKmh = if (current.end == null && now > windowStart) kmh(recent, now - windowStart) else 0.0
 
         return HikeStats(
@@ -97,14 +99,27 @@ object StatsCalculator {
      */
     fun stillIntervals(points: List<StatsPoint>, config: StatsConfig = StatsConfig()): List<Pair<Long, Long>> {
         val result = mutableListOf<Pair<Long, Long>>()
+        val minSpan = config.stillWindowMs * 9 / 10
+        val maxDistSq = config.stillDistanceM * config.stillDistanceM
         var start = 0
         for (end in points.indices) {
-            while (points[end].time - points[start].time > config.stillWindowMs) start++
-            if (points[end].time - points[start].time < config.stillWindowMs * 9 / 10) continue
+            val endTime = points[end].time
+            while (endTime - points[start].time > config.stillWindowMs) start++
             val first = points[start]
-            val still = (start..end).all { planarDistance(first, points[it]) < config.stillDistanceM }
+            if (endTime - first.time < minSpan) continue
+            val lonScale = METERS_PER_DEGREE * cos(Math.toRadians(first.lat))
+            var still = true
+            for (i in start + 1..end) {
+                val p = points[i]
+                val dy = (p.lat - first.lat) * METERS_PER_DEGREE
+                val dx = (p.lon - first.lon) * lonScale
+                if (dx * dx + dy * dy >= maxDistSq) {
+                    still = false
+                    break
+                }
+            }
             if (!still) continue
-            val interval = first.time to points[end].time
+            val interval = first.time to endTime
             val last = result.lastOrNull()
             if (last != null && interval.first <= last.second) {
                 result[result.size - 1] = last.first to interval.second
@@ -117,10 +132,5 @@ object StatsCalculator {
 
     private fun kmh(meters: Double, millis: Long) = if (millis <= 0) 0.0 else meters / (millis / 1000.0) * 3.6
 
-    /** Fast flat-earth distance, precise enough for a few metres. */
-    private fun planarDistance(a: StatsPoint, b: StatsPoint): Double {
-        val dy = (b.lat - a.lat) * 111_195.0
-        val dx = (b.lon - a.lon) * 111_195.0 * cos(Math.toRadians(a.lat))
-        return sqrt(dx * dx + dy * dy)
-    }
+    private const val METERS_PER_DEGREE = 111_195.0
 }

@@ -72,6 +72,7 @@ fun RecordingControls(
     var confirmStop by remember { mutableStateOf(false) }
     var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
     LaunchedEffect(recording.runningSince) {
+        if (recording.runningSince == null) return@LaunchedEffect
         while (true) {
             now = SystemClock.elapsedRealtime()
             delay(1000)
