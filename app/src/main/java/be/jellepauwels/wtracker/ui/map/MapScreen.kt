@@ -1,53 +1,22 @@
 package be.jellepauwels.wtracker.ui.map
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
+import android.location.Location
 import android.net.Uri
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.core.content.ContextCompat
 import android.os.Build
-import be.jellepauwels.wtracker.recording.RecordingService
-import be.jellepauwels.wtracker.recording.RecordingState
-import be.jellepauwels.wtracker.recording.InterruptedHike
-import be.jellepauwels.wtracker.recording.BatteryCheck
-import be.jellepauwels.wtracker.recording.Recording
-import be.jellepauwels.wtracker.export.GpxExport
-import be.jellepauwels.wtracker.ui.formatDistance
-import be.jellepauwels.wtracker.ui.formatDuration
-import be.jellepauwels.wtracker.data.Hike
-import android.text.format.DateUtils
-import be.jellepauwels.wtracker.location.CalmLocation
-import be.jellepauwels.wtracker.location.LocationTracker
-import be.jellepauwels.wtracker.location.GnssInfo
-import be.jellepauwels.wtracker.map.HeadingCompassEngine
-import be.jellepauwels.wtracker.map.WalkingHeading
-import org.maplibre.android.location.LocationComponentActivationOptions
-import org.maplibre.android.location.LocationComponentOptions
-import org.maplibre.android.location.OnCameraTrackingChangedListener
-import org.maplibre.android.location.modes.CameraMode
-import org.maplibre.android.location.modes.RenderMode
-import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,55 +28,56 @@ import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.draw.rotate
-import kotlin.math.abs
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import be.jellepauwels.wtracker.R
+import be.jellepauwels.wtracker.data.Hike
+import be.jellepauwels.wtracker.export.GpxExport
+import be.jellepauwels.wtracker.location.CalmLocation
+import be.jellepauwels.wtracker.location.GnssInfo
+import be.jellepauwels.wtracker.location.LocationTracker
 import be.jellepauwels.wtracker.map.CompassHeading
+import be.jellepauwels.wtracker.map.HeadingCompassEngine
 import be.jellepauwels.wtracker.map.MapFiles
+import be.jellepauwels.wtracker.map.MapLayersStore
 import be.jellepauwels.wtracker.map.MapOrientation
 import be.jellepauwels.wtracker.map.MapOrientationStore
 import be.jellepauwels.wtracker.map.MapStyle
-import be.jellepauwels.wtracker.map.MapLayersStore
-import kotlinx.coroutines.launch
-import androidx.core.graphics.drawable.toBitmap
-import kotlin.math.roundToInt
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import be.jellepauwels.wtracker.map.WalkingHeading
+import be.jellepauwels.wtracker.recording.BatteryCheck
+import be.jellepauwels.wtracker.recording.InterruptedHike
+import be.jellepauwels.wtracker.recording.Recording
+import be.jellepauwels.wtracker.recording.RecordingService
+import be.jellepauwels.wtracker.recording.RecordingState
 import be.jellepauwels.wtracker.terrain.TerrainElevation
-import android.location.Location
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.gestures.RotateGestureDetector
+import org.maplibre.android.location.LocationComponentActivationOptions
+import org.maplibre.android.location.LocationComponentOptions
+import org.maplibre.android.location.OnCameraTrackingChangedListener
+import org.maplibre.android.location.modes.CameraMode
 import org.maplibre.android.maps.MapLibreMap
-import org.maplibre.android.camera.CameraPosition
-import org.maplibre.android.geometry.LatLng
-import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.sources.GeoJsonSource
-import be.jellepauwels.wtracker.recording.LatLon
-
-/** Initial camera: centre of Belgium. */
-private val START_POSITION = CameraPosition.Builder()
-    .target(LatLng(50.64, 4.67))
-    .zoom(6.5)
-    .build()
+import kotlin.math.abs
 
 /**
  * Full-screen offline map with temporary buttons (import map files, settings).
@@ -220,8 +190,8 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
     }
 
     // GPS positions go to the location dot and to the walking direction.
+    val calm = remember { CalmLocation() }
     val tracker = remember {
-        val calm = CalmLocation()
         LocationTracker(context) { location ->
             walkingHeading.onLocation(location)
             lastLocation = location
@@ -259,7 +229,10 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
     val compassActive = resumed && (orientation == MapOrientation.HeadingUp || hasLocation)
     DisposableEffect(compassActive) {
         if (compassActive) compass.start()
-        onDispose { compass.stop() }
+        onDispose {
+            compass.stop()
+            walkingHeading.reset()
+        }
     }
     val gpsActive = resumed && hasLocation
     DisposableEffect(gpsActive) {
@@ -270,6 +243,7 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
         onDispose {
             tracker.stop()
             gnssInfo.stop()
+            calm.reset()
         }
     }
 
@@ -413,7 +387,6 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
             }
         }
 
-
         RecordingControls(
             recording = recording,
             onStart = startRecording,
@@ -439,52 +412,8 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
                 .padding(bottom = bottomLift)
                 .padding(12.dp),
             onClick = {
-                val component = mapRef?.locationComponent
-                when {
-                    !hasLocation -> showRationale = true
-                    component == null || !component.isLocationComponentActivated -> Unit
-                    else -> {
-                        val map = mapRef ?: return@LocationButton
-                        val location = component.lastKnownLocation
-                        if (location == null) {
-                            Toast.makeText(context, R.string.location_waiting, Toast.LENGTH_SHORT).show()
-                        }
-                        val mode = if (orientation == MapOrientation.HeadingUp) CameraMode.TRACKING_COMPASS
-                        else CameraMode.TRACKING
-                        val camera = map.cameraPosition
-                        val zoom = camera.zoom
-                        val target = location?.let { LatLng(it.latitude, it.longitude) }
-                        val distance = target?.let { camera.target?.distanceTo(it) } ?: 0.0
-                        if (target != null && distance > FLY_MIN_DISTANCE_M) {
-                            // Far away: fly there (zoom out, move, zoom in), then start following.
-                            val duration = (FLY_MIN_MS + distance / 1000 * FLY_MS_PER_KM)
-                                .toLong().coerceAtMost(FLY_MAX_MS)
-                            map.animateCamera(
-                                CameraUpdateFactory.newCameraPosition(
-                                    CameraPosition.Builder()
-                                        .target(target)
-                                        .zoom(maxOf(zoom, FOLLOW_ZOOM))
-                                        .bearing(if (mode == CameraMode.TRACKING) 0.0 else camera.bearing)
-                                        .build(),
-                                ),
-                                duration.toInt(),
-                                object : MapLibreMap.CancelableCallback {
-                                    override fun onFinish() = component.setCameraMode(mode)
-                                    override fun onCancel() = Unit
-                                },
-                            )
-                        } else {
-                            component.setCameraMode(
-                                mode,
-                                CENTER_ANIMATION_MS,
-                                if (zoom < MIN_FOLLOW_ZOOM) FOLLOW_ZOOM else null,
-                                null,
-                                null,
-                                null,
-                            )
-                        }
-                    }
-                }
+                if (!hasLocation) showRationale = true
+                else mapRef?.let { followUserLocation(it, orientation, context) }
             },
         )
 
@@ -500,52 +429,17 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
             }
         }
 
-        Column(
+        MapStatusOverlay(
+            accuracyM = lastLocation?.takeIf { it.hasAccuracy() }?.accuracy,
+            gnss = gnss,
+            elevationM = elevation,
+            metersPerPixel = metersPerPixel,
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .safeDrawingPadding()
                 .padding(bottom = bottomLift)
                 .padding(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            val accuracy = lastLocation?.takeIf { it.hasAccuracy() }?.accuracy
-            if (gnss != null || accuracy != null) {
-                val parts = buildList {
-                    accuracy?.let { add(stringResource(R.string.gps_accuracy, it.roundToInt())) }
-                    gnss?.let { q ->
-                        add(stringResource(R.string.gps_satellites, q.used, q.visible))
-                        if (q.dualFrequency) add(stringResource(R.string.gps_dual_frequency))
-                    }
-                }
-                Text(
-                    text = stringResource(R.string.gps_label) + " " + parts.joinToString(" · "),
-                    fontSize = 11.sp,
-                    color = Color(0xFF333333),
-                    modifier = Modifier
-                        .background(Color(0xB3FFFFFF), RoundedCornerShape(4.dp))
-                        .padding(horizontal = 6.dp, vertical = 2.dp),
-                )
-            }
-            elevation?.let { height ->
-                Text(
-                    text = stringResource(R.string.current_elevation, height.roundToInt()),
-                    fontSize = 13.sp,
-                    color = Color(0xFF333333),
-                    modifier = Modifier
-                        .background(Color(0xB3FFFFFF), RoundedCornerShape(4.dp))
-                        .padding(horizontal = 6.dp, vertical = 2.dp),
-                )
-            }
-            ScaleBar(metersPerPixel)
-            Text(
-                text = stringResource(R.string.map_attribution),
-                fontSize = 10.sp,
-                color = Color(0xFF444444),
-                modifier = Modifier
-                    .background(Color(0xB3FFFFFF), RoundedCornerShape(4.dp))
-                    .padding(horizontal = 4.dp, vertical = 1.dp),
-            )
-        }
+        )
     }
 
     if (showLayers) {
@@ -562,92 +456,52 @@ fun MapScreen(onOpenSettings: () -> Unit, onOpenRecordingHelp: () -> Unit, modif
     }
 
     if (batteryWarning && recording != null) {
-        AlertDialog(
-            onDismissRequest = { batteryWarning = false },
-            title = { Text(stringResource(R.string.battery_warning_title)) },
-            text = { Text(stringResource(R.string.battery_warning_text)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    batteryWarning = false
-                    onOpenRecordingHelp()
-                }) { Text(stringResource(R.string.battery_warning_fix)) }
+        BatteryWarningDialog(
+            onFix = {
+                batteryWarning = false
+                onOpenRecordingHelp()
             },
-            dismissButton = {
-                TextButton(onClick = { batteryWarning = false }) { Text(stringResource(R.string.action_later)) }
-            },
+            onDismiss = { batteryWarning = false },
         )
     }
 
     stopped?.let { hike ->
-        AlertDialog(
-            onDismissRequest = { stopped = null },
-            title = { Text(stringResource(R.string.stopped_title)) },
-            text = {
-                Text(
-                    stringResource(
-                        R.string.stopped_text,
-                        formatDistance(context, hike.distanceM),
-                        formatDuration(hike.elapsedMs()),
-                    ),
-                )
+        StoppedHikeDialog(
+            hike = hike,
+            onShareGpx = {
+                stopped = null
+                scope.launch { GpxExport.share(context, hike.hikeId) }
             },
-            confirmButton = {
-                TextButton(onClick = { stopped = null }) { Text(stringResource(R.string.action_ok)) }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    stopped = null
-                    scope.launch { GpxExport.share(context, hike.hikeId) }
-                }) { Text(stringResource(R.string.gpx_share)) }
-            },
+            onDismiss = { stopped = null },
         )
     }
 
     interrupted?.let { hike ->
-        val started = DateUtils.formatDateTime(
-            context, hike.startTime,
-            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_WEEKDAY,
-        )
-        AlertDialog(
-            onDismissRequest = {},
-            title = { Text(stringResource(R.string.interrupted_title)) },
-            text = { Text(stringResource(R.string.interrupted_text, started)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    interrupted = null
-                    if (hasLocation) {
-                        RecordingService.continueHike(context, hike.id)
-                    } else {
-                        Toast.makeText(context, R.string.recording_needs_location, Toast.LENGTH_LONG).show()
-                        scope.launch { InterruptedHike.finish(context, hike) }
-                    }
-                }) { Text(stringResource(R.string.recording_continue)) }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    interrupted = null
+        InterruptedHikeDialog(
+            hike = hike,
+            onContinue = {
+                interrupted = null
+                if (hasLocation) {
+                    RecordingService.continueHike(context, hike.id)
+                } else {
+                    Toast.makeText(context, R.string.recording_needs_location, Toast.LENGTH_LONG).show()
                     scope.launch { InterruptedHike.finish(context, hike) }
-                }) { Text(stringResource(R.string.interrupted_save)) }
+                }
+            },
+            onSave = {
+                interrupted = null
+                scope.launch { InterruptedHike.finish(context, hike) }
             },
         )
     }
 
     if (showRationale && !hasLocation && interrupted == null) {
-        AlertDialog(
-            onDismissRequest = { showRationale = false },
-            title = { Text(stringResource(R.string.location_rationale_title)) },
-            text = { Text(stringResource(R.string.location_rationale_text)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    showRationale = false
-                    permissionLauncher.launch(LOCATION_PERMISSIONS)
-                }) { Text(stringResource(R.string.location_allow)) }
+        LocationRationaleDialog(
+            onAllow = {
+                showRationale = false
+                permissionLauncher.launch(LOCATION_PERMISSIONS)
             },
-            dismissButton = {
-                TextButton(onClick = { showRationale = false }) {
-                    Text(stringResource(R.string.location_not_now))
-                }
-            },
+            onDismiss = { showRationale = false },
         )
     }
 }
@@ -662,144 +516,7 @@ private fun hasLocationPermission(context: Context): Boolean =
         ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
     }
 
-/** Shows or hides the location dot (blue dot, accuracy circle and heading arrow). */
-@SuppressLint("MissingPermission")
-private fun updateLocationDot(map: MapLibreMap, visible: Boolean) {
-    val component = map.locationComponent
-    if (!component.isLocationComponentActivated) return
-    component.isLocationComponentEnabled = visible
-    if (visible) component.renderMode = RenderMode.COMPASS
-}
-
-/**
- * Shows the map orientation. The needle always points to north on the map.
- * Filled (primary colour) while the map turns with the walking direction.
- */
-@Composable
-private fun OrientationButton(orientation: MapOrientation, bearing: Float, onClick: () -> Unit) {
-    val following = orientation == MapOrientation.HeadingUp
-    SmallFloatingActionButton(
-        onClick = onClick,
-        containerColor = if (following) MaterialTheme.colorScheme.primary
-        else MaterialTheme.colorScheme.primaryContainer,
-    ) {
-        // Needle (and the "N" in north-up mode) turn together, so they keep pointing north.
-        Box(modifier = Modifier.size(32.dp).rotate(-bearing)) {
-            if (!following) {
-                Text(
-                    text = stringResource(R.string.compass_north),
-                    fontSize = 9.sp,
-                    lineHeight = 9.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.align(Alignment.TopCenter),
-                )
-            }
-            Icon(
-                painter = painterResource(R.drawable.ic_compass_needle),
-                contentDescription = stringResource(
-                    if (following) R.string.orientation_heading_up else R.string.orientation_north_up,
-                ),
-                tint = Color.Unspecified,
-                modifier = Modifier
-                    .align(if (following) Alignment.Center else Alignment.BottomCenter)
-                    .size(if (following) 24.dp else 20.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun ImportProgressCard(progress: Float, modifier: Modifier = Modifier) {
-    Card(modifier = modifier.padding(32.dp)) {
-        Column(modifier = Modifier.padding(16.dp).width(240.dp)) {
-            if (progress < 0f) {
-                Text(stringResource(R.string.import_busy), style = MaterialTheme.typography.bodyMedium)
-                LinearProgressIndicator(modifier = Modifier.padding(top = 12.dp))
-            } else {
-                Text(
-                    stringResource(R.string.import_progress, (progress * 100).toInt()),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                LinearProgressIndicator(progress = { progress }, modifier = Modifier.padding(top = 12.dp))
-            }
-        }
-    }
-}
-
-/** Creates a [MapView] and forwards the Compose lifecycle to it. */
-@Composable
-private fun rememberMapViewWithLifecycle(context: Context): MapView {
-    val mapView = remember {
-        MapView(context).apply {
-            onCreate(Bundle())
-            getMapAsync { map ->
-                map.cameraPosition = START_POSITION
-                // Our own attribution text is drawn by Compose (bottom left).
-                map.uiSettings.isLogoEnabled = false
-                map.uiSettings.isAttributionEnabled = false
-            }
-        }
-    }
-
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    DisposableEffect(lifecycle, mapView) {
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_START -> mapView.onStart()
-                Lifecycle.Event.ON_RESUME -> mapView.onResume()
-                Lifecycle.Event.ON_PAUSE -> mapView.onPause()
-                Lifecycle.Event.ON_STOP -> mapView.onStop()
-                else -> Unit
-            }
-        }
-        lifecycle.addObserver(observer)
-        onDispose {
-            lifecycle.removeObserver(observer)
-            mapView.onDestroy()
-        }
-    }
-    return mapView
-}
-
-/** Centre on my position and follow me. Filled (primary colour) while the map follows. */
-@Composable
-private fun LocationButton(following: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    SmallFloatingActionButton(
-        onClick = onClick,
-        modifier = modifier,
-        containerColor = if (following) MaterialTheme.colorScheme.primary
-        else MaterialTheme.colorScheme.primaryContainer,
-        contentColor = if (following) MaterialTheme.colorScheme.onPrimary
-        else MaterialTheme.colorScheme.onPrimaryContainer,
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_my_location),
-            contentDescription = stringResource(
-                if (following) R.string.location_following else R.string.location_center,
-            ),
-        )
-    }
-}
-
-private const val CENTER_ANIMATION_MS = 750L
-private const val MIN_FOLLOW_ZOOM = 14.0
-private const val FOLLOW_ZOOM = 16.0
-
-/** Further than this, the button flies to my position instead of sliding. */
-private const val FLY_MIN_DISTANCE_M = 1000.0
-private const val FLY_MIN_MS = 1500.0
-private const val FLY_MS_PER_KM = 15.0
-private const val FLY_MAX_MS = 3500L
 private const val ORIENTATION_ANIMATION_MS = 300L
 
 /** Top padding as part of the map height: 0.4 puts my position 20 % below the middle. */
 private const val AHEAD_FRACTION = 0.4
-
-/** The recorded track as GeoJSON: one MultiLineString, one line per segment. */
-private fun trackGeoJson(segments: List<List<LatLon>>): String {
-    val lines = segments.filter { it.size >= 2 }.joinToString(",") { segment ->
-        segment.joinToString(",", "[", "]") { "[${it.lon},${it.lat}]" }
-    }
-    return """{"type":"Feature","properties":{},"geometry":{"type":"MultiLineString","coordinates":[$lines]}}"""
-}
