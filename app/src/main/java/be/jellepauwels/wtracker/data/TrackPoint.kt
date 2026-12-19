@@ -19,7 +19,7 @@ import androidx.room.PrimaryKey
             onDelete = ForeignKey.CASCADE,
         ),
     ],
-    indices = [Index("hikeId")],
+    indices = [Index(value = ["hikeId", "time"])],
 )
 data class TrackPoint(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

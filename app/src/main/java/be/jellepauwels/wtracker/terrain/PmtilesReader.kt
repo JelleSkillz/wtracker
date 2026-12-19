@@ -31,7 +31,6 @@ class PmtilesReader(file: File) : Closeable {
         rootDirectory = readDirectory(header.rootDirOffset, header.rootDirLength)
     }
 
-    val minZoom get() = header.minZoom
     val maxZoom get() = header.maxZoom
 
     /** The raw tile bytes, or null when the file has no tile there. */

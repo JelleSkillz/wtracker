@@ -67,8 +67,6 @@ class TrackFilter(private val config: FilterConfig = FilterConfig()) {
     private var walkingAgainSent = false
     private val fastPoints = mutableListOf<RawPoint>()
 
-    val isInVehicle: Boolean get() = inVehicle
-
     /** After a manual pause, or when the user resumes after a vehicle: start fresh. */
     fun newSegment() {
         anchor = null
@@ -100,7 +98,7 @@ class TrackFilter(private val config: FilterConfig = FilterConfig()) {
         }
 
         val good = lastGood ?: anchor
-        if (candidates.isNotEmpty() || p.time - good.time >= config.gapMs) return recover(p, accuracy)
+        if (candidates.isNotEmpty() || p.time - good.time >= config.gapMs) return recover(p)
 
         // Jump filter: apparent speed from the last good point.
         if (kmh(distance(good, p), p.time - good.time) > config.jumpSpeedKmh) return FilterResult(Flag.Outlier)
@@ -120,7 +118,7 @@ class TrackFilter(private val config: FilterConfig = FilterConfig()) {
     }
 
     /** After a signal loss: wait for [FilterConfig.recoveryPoints] consistent points. */
-    private fun recover(p: RawPoint, accuracy: Float): FilterResult {
+    private fun recover(p: RawPoint): FilterResult {
         val last = candidates.lastOrNull()
         if (last != null && kmh(distance(last, p), p.time - last.time) > config.jumpSpeedKmh) {
             candidates.clear() // Not consistent: start counting again from this point.
