@@ -95,7 +95,7 @@ fun RecordingHelpScreen(onBack: () -> Unit) {
             Text(stringResource(R.string.help_recents), style = MaterialTheme.typography.bodyLarge)
             Text(stringResource(R.string.help_after_update), style = MaterialTheme.typography.bodyLarge)
             OutlinedButton(onClick = {
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DONT_KILL_MY_APP)))
+                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DONT_KILL_MY_APP))) }
             }) {
                 Text(stringResource(R.string.help_more_info))
             }

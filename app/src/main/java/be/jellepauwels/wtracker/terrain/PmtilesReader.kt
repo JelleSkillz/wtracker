@@ -23,12 +23,17 @@ class PmtilesReader(file: File) : Closeable {
     }
 
     init {
-        val bytes = read(0, HEADER_SIZE)
-        require(String(bytes, 0, 7, Charsets.US_ASCII) == "PMTiles" && bytes[7].toInt() == 3) {
-            "Not a PMTiles v3 file: ${file.name}"
+        try {
+            val bytes = read(0, HEADER_SIZE)
+            require(String(bytes, 0, 7, Charsets.US_ASCII) == "PMTiles" && bytes[7].toInt() == 3) {
+                "Not a PMTiles v3 file: ${file.name}"
+            }
+            header = Header.parse(bytes)
+            rootDirectory = readDirectory(header.rootDirOffset, header.rootDirLength)
+        } catch (t: Throwable) {
+            raf.close()
+            throw t
         }
-        header = Header.parse(bytes)
-        rootDirectory = readDirectory(header.rootDirOffset, header.rootDirLength)
     }
 
     val maxZoom get() = header.maxZoom
@@ -58,6 +63,7 @@ class PmtilesReader(file: File) : Closeable {
     }
 
     private fun read(offset: Long, length: Int): ByteArray {
+        require(offset >= 0 && length >= 0) { "Invalid PMTiles slice: offset=$offset length=$length" }
         val bytes = ByteArray(length)
         raf.seek(offset)
         raf.readFully(bytes)
@@ -84,8 +90,8 @@ class PmtilesReader(file: File) : Closeable {
                     rootDirLength = b.getLong(16),
                     leafDirsOffset = b.getLong(40),
                     tileDataOffset = b.getLong(56),
-                    internalCompression = bytes[97].toInt(),
-                    tileCompression = bytes[98].toInt(),
+                    internalCompression = bytes[97].toInt() and 0xFF,
+                    tileCompression = bytes[98].toInt() and 0xFF,
                     minZoom = bytes[100].toInt() and 0xFF,
                     maxZoom = bytes[101].toInt() and 0xFF,
                 )
@@ -135,6 +141,7 @@ class PmtilesReader(file: File) : Closeable {
                 var result = 0L
                 var shift = 0
                 while (true) {
+                    require(pos < bytes.size && shift < 64) { "Malformed varint in PMTiles directory" }
                     val b = bytes[pos++].toInt() and 0xFF
                     result = result or ((b and 0x7F).toLong() shl shift)
                     if (b and 0x80 == 0) return result
@@ -142,6 +149,7 @@ class PmtilesReader(file: File) : Closeable {
                 }
             }
             val count = varint().toInt()
+            require(count >= 0) { "Invalid PMTiles directory count: $count" }
             val ids = LongArray(count)
             var last = 0L
             for (i in 0 until count) { last += varint(); ids[i] = last }

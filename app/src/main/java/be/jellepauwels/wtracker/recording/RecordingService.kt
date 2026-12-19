@@ -1,6 +1,5 @@
 package be.jellepauwels.wtracker.recording
 
-import be.jellepauwels.wtracker.location.GnssFullTracking
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
@@ -26,24 +25,27 @@ import be.jellepauwels.wtracker.data.HikeState
 import be.jellepauwels.wtracker.data.PointFlag
 import be.jellepauwels.wtracker.data.TrackPoint
 import be.jellepauwels.wtracker.data.WandelDatabase
+import be.jellepauwels.wtracker.location.GnssFullTracking
 import be.jellepauwels.wtracker.stats.Run
 import be.jellepauwels.wtracker.stats.RunEnd
 import be.jellepauwels.wtracker.stats.StatsCalculator
 import be.jellepauwels.wtracker.stats.StatsPoint
-import be.jellepauwels.wtracker.trackfilter.Flag
 import be.jellepauwels.wtracker.trackfilter.FilterEvent
 import be.jellepauwels.wtracker.trackfilter.FilterResult
+import be.jellepauwels.wtracker.trackfilter.Flag
 import be.jellepauwels.wtracker.trackfilter.RawPoint
 import be.jellepauwels.wtracker.trackfilter.TrackFilter
 import be.jellepauwels.wtracker.ui.formatDistance
 import be.jellepauwels.wtracker.ui.formatDuration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /**
  * Records a hike: foreground service of type "location", so it keeps running with the
@@ -62,6 +64,7 @@ class RecordingService : Service() {
     private val notificationManager by lazy { getSystemService(NOTIFICATION_SERVICE) as NotificationManager }
     private val listener = LocationListener { onLocation(it) }
 
+    private var starting = false
     private var filter = TrackFilter()
     private var segment = 0
     /** Stretches between Start/Resume and Pause/Stop/vehicle (wall clock). */
@@ -92,7 +95,8 @@ class RecordingService : Service() {
     }
 
     private fun start() {
-        if (RecordingState.recording.value != null) return
+        if (starting || RecordingState.recording.value != null) return
+        starting = true
         startInForeground()
         filter = TrackFilter()
         segment = 0
@@ -100,8 +104,10 @@ class RecordingService : Service() {
         statsPoints.clear()
         scope.launch {
             val now = System.currentTimeMillis()
-            val id = dao.insertHike(Hike(startTime = now))
+            val id = writeLock.withLock { dao.insertHike(Hike(startTime = now)) }
             launch(Dispatchers.Main) {
+                if (!starting) return@launch
+                starting = false
                 runs += Run(now)
                 RecordingState.mutableTrack.value = emptyList()
                 RecordingState.mutable.value = Recording(hikeId = id)
@@ -111,6 +117,7 @@ class RecordingService : Service() {
     }
 
     private fun stop() {
+        starting = false
         locationManager.removeUpdates(listener)
         fullTracking.stop()
         notificationManager.cancel(ALERT_ID)
@@ -118,10 +125,12 @@ class RecordingService : Service() {
         RecordingState.mutable.value = null
         RecordingState.mutableTrack.value = emptyList()
         scope.launch {
-            writeLock.withLock {
-                recording?.let { r ->
-                    dao.hike(r.hikeId)?.let {
-                        dao.updateHike(it.copy(endTime = System.currentTimeMillis(), state = HikeState.Finished))
+            withContext(NonCancellable) {
+                writeLock.withLock {
+                    recording?.let { r ->
+                        dao.hike(r.hikeId)?.let {
+                            dao.updateHike(it.copy(endTime = System.currentTimeMillis(), state = HikeState.Finished))
+                        }
                     }
                 }
             }
@@ -138,16 +147,25 @@ class RecordingService : Service() {
      * The time the app was not running does not count.
      */
     private fun continueHike(hikeId: Long) {
-        if (RecordingState.recording.value != null) return
+        if (starting || RecordingState.recording.value != null) return
+        starting = true
         startInForeground()
         scope.launch {
-            val hike = dao.hike(hikeId)
+            val (hike, points) = writeLock.withLock {
+                val found = dao.hike(hikeId)
+                found to if (found != null) dao.points(hikeId) else emptyList()
+            }
             if (hike == null) {
-                launch(Dispatchers.Main) { stopSelf() }
+                launch(Dispatchers.Main) {
+                    starting = false
+                    ServiceCompat.stopForeground(this@RecordingService, ServiceCompat.STOP_FOREGROUND_REMOVE)
+                    stopSelf()
+                }
                 return@launch
             }
-            val points = dao.points(hikeId)
             launch(Dispatchers.Main) {
+                if (!starting) return@launch
+                starting = false
                 filter = TrackFilter()
                 runs.clear()
                 statsPoints.clear()

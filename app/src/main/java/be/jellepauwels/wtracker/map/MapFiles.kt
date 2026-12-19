@@ -3,10 +3,13 @@ package be.jellepauwels.wtracker.map
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 /**
  * Map files (.pmtiles) live in the app's private storage, in the folder "maps".
@@ -52,13 +55,14 @@ object MapFiles {
 
     /**
      * Copies the chosen file into the maps folder. A file with the same name is replaced.
-     * [onProgress] gets a value between 0 and 1 (or -1 when the size is unknown).
+     * [onProgress] gets a value between 0 and 1 (or -1 when the size is unknown) on the main thread.
      */
     suspend fun import(
         context: Context,
         uri: Uri,
         onProgress: (Float) -> Unit,
     ): ImportResult = withContext(Dispatchers.IO) {
+        var temp: File? = null
         try {
             val (displayName, size) = queryNameAndSize(context, uri)
             val name = displayName?.let(::safeFileName)
@@ -71,13 +75,14 @@ object MapFiles {
             }
 
             val target = File(dir, name.substring(0, name.length - EXTENSION.length) + EXTENSION)
-            val temp = File(dir, "${target.name}.part")
+            val part = File(dir, "${target.name}.part").also { temp = it }
             val input = context.contentResolver.openInputStream(uri) ?: throw IOException("Cannot open $uri")
             input.use { inp ->
-                temp.outputStream().use { out ->
+                part.outputStream().use { out ->
                     val buffer = ByteArray(1 shl 20)
                     var copied = 0L
                     var lastReported = -1
+                    var reportedUnknown = false
                     while (true) {
                         val n = inp.read(buffer)
                         if (n < 0) break
@@ -87,31 +92,38 @@ object MapFiles {
                             val percent = (copied * 100 / size).toInt()
                             if (percent != lastReported) {
                                 lastReported = percent
-                                onProgress(copied.toFloat() / size)
+                                val progress = copied.toFloat() / size
+                                withContext(Dispatchers.Main) { onProgress(progress) }
                             }
-                        } else {
-                            onProgress(-1f)
+                        } else if (!reportedUnknown) {
+                            reportedUnknown = true
+                            withContext(Dispatchers.Main) { onProgress(-1f) }
                         }
                     }
                 }
             }
-            if (!isPmtiles(temp)) {
-                temp.delete()
+            if (!isPmtiles(part)) {
+                part.delete()
                 return@withContext ImportResult.NotPmtiles
             }
-            if (target.exists()) target.delete()
-            if (!temp.renameTo(target)) throw IOException("Cannot rename ${temp.name}")
+            Files.move(part.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            temp = null
             ImportResult.Success(target)
+        } catch (e: CancellationException) {
+            temp?.delete()
+            throw e
         } catch (e: Exception) {
-            folder(context).listFiles { f -> f.name.endsWith(".part") }?.forEach { it.delete() }
+            temp?.delete()
             ImportResult.Failed(e)
         }
     }
 
-    /** PMTiles v3 files start with the bytes "PMTiles". */
+    /** PMTiles v3 files start with the ASCII bytes "PMTiles" followed by version byte 3. */
     private fun isPmtiles(file: File): Boolean = file.inputStream().use { inp ->
-        val header = ByteArray(7)
-        inp.read(header) == 7 && String(header, Charsets.US_ASCII) == "PMTiles"
+        val header = ByteArray(8)
+        inp.read(header) == 8 &&
+            String(header, 0, 7, Charsets.US_ASCII) == "PMTiles" &&
+            header[7].toInt() == 3
     }
 
     private fun queryNameAndSize(context: Context, uri: Uri): Pair<String?, Long> {

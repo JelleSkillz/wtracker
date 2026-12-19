@@ -207,7 +207,7 @@ class TrackFilter(private val config: FilterConfig = FilterConfig()) {
             val dLon = Math.toRadians(b.lon - a.lon)
             val h = sin(dLat / 2).let { it * it } +
                 cos(Math.toRadians(a.lat)) * cos(Math.toRadians(b.lat)) * sin(dLon / 2).let { it * it }
-            return 2 * EARTH_RADIUS_M * asin(sqrt(h))
+            return 2 * EARTH_RADIUS_M * asin(sqrt(h.coerceIn(0.0, 1.0)))
         }
     }
 }

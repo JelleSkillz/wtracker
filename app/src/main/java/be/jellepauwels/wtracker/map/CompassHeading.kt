@@ -5,6 +5,7 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.os.Build
 import android.view.Surface
 import android.view.WindowManager
 
@@ -15,12 +16,10 @@ import android.view.WindowManager
  * Smoothing: [Angles.approach], always the short way round (so 359° -> 1° does not
  * spin the map around). The dead band against shivering is in [WalkingHeading].
  */
-class CompassHeading(context: Context, private val onHeading: (Float) -> Unit) : SensorEventListener {
+class CompassHeading(private val context: Context, private val onHeading: (Float) -> Unit) : SensorEventListener {
 
     private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private val sensor: Sensor? = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
-
-    @Suppress("DEPRECATION")
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
 
     private val rotation = FloatArray(9)
@@ -42,8 +41,7 @@ class CompassHeading(context: Context, private val onHeading: (Float) -> Unit) :
     override fun onSensorChanged(event: SensorEvent) {
         SensorManager.getRotationMatrixFromVector(rotation, event.values)
         // Keep the heading correct when the screen is turned to landscape.
-        @Suppress("DEPRECATION")
-        val (axisX, axisY) = when (windowManager.defaultDisplay.rotation) {
+        val (axisX, axisY) = when (displayRotation()) {
             Surface.ROTATION_90 -> SensorManager.AXIS_Y to SensorManager.AXIS_MINUS_X
             Surface.ROTATION_180 -> SensorManager.AXIS_MINUS_X to SensorManager.AXIS_MINUS_Y
             Surface.ROTATION_270 -> SensorManager.AXIS_MINUS_Y to SensorManager.AXIS_X
@@ -58,6 +56,14 @@ class CompassHeading(context: Context, private val onHeading: (Float) -> Unit) :
 
         onHeading(smoothed)
     }
+
+    private fun displayRotation(): Int =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            runCatching { context.display.rotation }.getOrDefault(Surface.ROTATION_0)
+        } else {
+            @Suppress("DEPRECATION")
+            windowManager.defaultDisplay.rotation
+        }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
 
