@@ -14,7 +14,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
@@ -29,11 +28,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import be.jellepauwels.wtracker.R
-import be.jellepauwels.wtracker.map.MapColors
 import be.jellepauwels.wtracker.map.MapLayers
+import be.jellepauwels.wtracker.ui.theme.MapUiColors
+import be.jellepauwels.wtracker.ui.theme.TrackColors
 
 /**
  * Layers menu: relief and contour lines on/off, with a small legend.
@@ -72,8 +73,12 @@ fun LayersSheet(
             HorizontalDivider()
             Text(stringResource(R.string.legend_title), style = MaterialTheme.typography.titleMedium)
             LegendRow(stringResource(R.string.legend_relief)) { reliefSample() }
-            LegendRow(stringResource(R.string.legend_contour_minor)) { lineSample(CONTOUR.copy(alpha = 0.55f), 1.5f) }
-            LegendRow(stringResource(R.string.legend_contour_major)) { lineSample(CONTOUR.copy(alpha = 0.75f), 3f) }
+            LegendRow(stringResource(R.string.legend_contour_minor)) {
+                lineSample(MapUiColors.contour.copy(alpha = 0.55f), 1.5f)
+            }
+            LegendRow(stringResource(R.string.legend_contour_major)) {
+                lineSample(MapUiColors.contour.copy(alpha = 0.75f), 3f)
+            }
             LegendRow(stringResource(R.string.legend_peak)) { peakSample() }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -85,7 +90,7 @@ fun LayersSheet(
                 Spacer(Modifier.width(16.dp))
                 Text(stringResource(R.string.legend_heritage), style = MaterialTheme.typography.bodyMedium)
             }
-            LegendRow(stringResource(R.string.legend_track)) { lineSample(TRACK, 6f) }
+            LegendRow(stringResource(R.string.legend_track)) { lineSample(TrackColors.recorded, 6f) }
         }
     }
 }
@@ -132,7 +137,13 @@ private fun DrawScope.lineSample(color: Color, width: Float) {
 }
 
 private fun DrawScope.reliefSample() {
-    drawRect(Brush.linearGradient(listOf(Color(0xFFF7F6F4), Color(0xFFB9B2A9)), Offset.Zero, Offset(size.width, size.height)))
+    drawRect(
+        Brush.linearGradient(
+            listOf(MapUiColors.reliefSampleLight, MapUiColors.reliefSampleDark),
+            Offset.Zero,
+            Offset(size.width, size.height),
+        ),
+    )
 }
 
 private fun DrawScope.peakSample() {
@@ -145,8 +156,5 @@ private fun DrawScope.peakSample() {
         lineTo(cx - h * 0.6f, top + h)
         close()
     }
-    drawPath(path, Color(0xFF6B5B4B))
+    drawPath(path, MapUiColors.peak)
 }
-
-private val CONTOUR = Color(android.graphics.Color.parseColor(MapColors.CONTOUR))
-private val TRACK = Color(android.graphics.Color.parseColor(MapColors.RECORDED_TRACK))

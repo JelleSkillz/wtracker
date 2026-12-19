@@ -17,9 +17,6 @@ object MapStyle {
     private const val TEMPLATE = "style/wtracker.json"
     private const val PLACEHOLDER_SOURCE = "basemap"
 
-    /** Land colour, used as background while no map file is imported yet. */
-    private const val EMPTY_BACKGROUND = "#F7F6F4"
-
     fun build(context: Context, files: MapFiles.Imported): String {
         val basemaps = files.basemaps
         val template = JSONObject(context.assets.open(TEMPLATE).bufferedReader().use { it.readText() })
@@ -33,32 +30,31 @@ object MapStyle {
             id
         }
 
-        val layers = template.getJSONArray("layers")
-        val result = JSONArray()
-        for (i in 0 until layers.length()) {
-            val layer = layers.getJSONObject(i)
+        val templateLayers = template.getJSONArray("layers")
+        val layers = ArrayList<JSONObject>(templateLayers.length() * maxOf(1, sourceIds.size) + 8)
+        for (i in 0 until templateLayers.length()) {
+            val layer = templateLayers.getJSONObject(i)
             if (layer.optString("source") != PLACEHOLDER_SOURCE) {
-                result.put(layer)
+                layers += layer
                 continue
             }
             for (sourceId in sourceIds) {
                 val copy = JSONObject(layer.toString())
                 copy.put("source", sourceId)
                 if (sourceIds.size > 1) copy.put("id", "${layer.getString("id")}-$sourceId")
-                result.put(copy)
+                layers += copy
             }
         }
-        if (basemaps.isEmpty()) setBackground(result, EMPTY_BACKGROUND)
-        addHillshade(sources, result, files.terrains)
-        addContours(sources, result, files.contours)
-        addRecordedTrack(sources, result)
-        template.put("layers", result)
+        if (basemaps.isEmpty()) setBackground(layers, MapColors.EMPTY_BACKGROUND)
+        addHillshade(sources, layers, files.terrains)
+        addContours(sources, layers, files.contours)
+        addRecordedTrack(sources, layers)
+        template.put("layers", JSONArray(layers))
         return template.toString()
     }
 
-    private fun setBackground(layers: JSONArray, color: String) {
-        for (i in 0 until layers.length()) {
-            val layer = layers.getJSONObject(i)
+    private fun setBackground(layers: List<JSONObject>, color: String) {
+        for (layer in layers) {
             if (layer.optString("type") == "background") {
                 layer.optJSONObject("paint")?.put("background-color", color)
             }
@@ -69,7 +65,7 @@ object MapStyle {
      * Source and layer for the recorded track (pink, no outline), below the labels so
      * names stay readable. The points are filled in at runtime, see [RECORDED_TRACK_SOURCE].
      */
-    private fun addRecordedTrack(sources: JSONObject, layers: JSONArray) {
+    private fun addRecordedTrack(sources: JSONObject, layers: MutableList<JSONObject>) {
         sources.put(
             RECORDED_TRACK_SOURCE,
             JSONObject().put("type", "geojson")
@@ -81,28 +77,15 @@ object MapStyle {
             .put("source", RECORDED_TRACK_SOURCE)
             .put("layout", JSONObject().put("line-cap", "round").put("line-join", "round"))
             .put("paint", JSONObject().put("line-color", MapColors.RECORDED_TRACK).put("line-width", 5))
-        var index = layers.length()
-        for (i in 0 until layers.length()) {
-            if (layers.getJSONObject(i).optString("type") == "symbol") {
-                index = i
-                break
-            }
-        }
-        insert(layers, index, layer)
+        layers.add(firstSymbolIndex(layers), layer)
     }
 
     /**
      * Relief shading from the elevation data (Mapterhorn: terrarium-encoded WebP, 512 px).
      * Placed above land use and below water, roads and labels, so it never hides them.
      */
-    private fun addHillshade(sources: JSONObject, layers: JSONArray, terrains: List<File>) {
-        var index = layers.length()
-        for (i in 0 until layers.length()) {
-            if (layers.getJSONObject(i).optString("id").startsWith(HILLSHADE_BELOW)) {
-                index = i
-                break
-            }
-        }
+    private fun addHillshade(sources: JSONObject, layers: MutableList<JSONObject>, terrains: List<File>) {
+        val index = indexOf(layers, HILLSHADE_BELOW)
         terrains.forEachIndexed { i, file ->
             val sourceId = "$TERRAIN_SOURCE-$i"
             sources.put(
@@ -125,7 +108,7 @@ object MapStyle {
                         .put("hillshade-highlight-color", MapColors.HILLSHADE_HIGHLIGHT)
                         .put("hillshade-accent-color", MapColors.HILLSHADE_ACCENT),
                 )
-            insert(layers, index + i, layer)
+            layers.add(index + i, layer)
         }
     }
 
@@ -133,7 +116,7 @@ object MapStyle {
      * Contour lines (thin grey, every 100 m thicker) right above the relief and below water,
      * roads and paths; height labels on the thick lines, below the other labels.
      */
-    private fun addContours(sources: JSONObject, layers: JSONArray, contours: List<File>) {
+    private fun addContours(sources: JSONObject, layers: MutableList<JSONObject>, contours: List<File>) {
         contours.forEachIndexed { i, file ->
             val sourceId = "$CONTOURS_SOURCE-$i"
             sources.put(
@@ -162,7 +145,7 @@ object MapStyle {
                                 ),
                             ),
                     )
-                insert(layers, indexOf(layers, HILLSHADE_BELOW), layer)
+                layers.add(indexOf(layers, HILLSHADE_BELOW), layer)
             }
             val label = JSONObject()
                 .put("id", "$CONTOUR_LAYER-label-$i")
@@ -184,32 +167,19 @@ object MapStyle {
                     "paint",
                     JSONObject()
                         .put("text-color", MapColors.CONTOUR_LABEL)
-                        .put("text-halo-color", "#FFFFFF")
+                        .put("text-halo-color", MapColors.CONTOUR_LABEL_HALO)
                         .put("text-halo-width", 1.2),
                 )
-            insert(layers, firstSymbolIndex(layers), label)
+            layers.add(firstSymbolIndex(layers), label)
         }
     }
 
     /** Index of the first layer whose id starts with [prefix], or the end of the list. */
-    private fun indexOf(layers: JSONArray, prefix: String): Int {
-        for (i in 0 until layers.length()) {
-            if (layers.getJSONObject(i).optString("id").startsWith(prefix)) return i
-        }
-        return layers.length()
-    }
+    private fun indexOf(layers: List<JSONObject>, prefix: String): Int =
+        layers.indexOfFirst { it.optString("id").startsWith(prefix) }.takeIf { it >= 0 } ?: layers.size
 
-    private fun firstSymbolIndex(layers: JSONArray): Int {
-        for (i in 0 until layers.length()) {
-            if (layers.getJSONObject(i).optString("type") == "symbol") return i
-        }
-        return layers.length()
-    }
-
-    private fun insert(array: JSONArray, index: Int, value: JSONObject) {
-        for (i in array.length() downTo index + 1) array.put(i, array.get(i - 1))
-        array.put(index, value)
-    }
+    private fun firstSymbolIndex(layers: List<JSONObject>): Int =
+        layers.indexOfFirst { it.optString("type") == "symbol" }.takeIf { it >= 0 } ?: layers.size
 
     const val RECORDED_TRACK_SOURCE = "recorded-track"
 

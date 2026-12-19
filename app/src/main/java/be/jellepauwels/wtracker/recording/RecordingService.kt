@@ -175,7 +175,6 @@ class RecordingService : Service() {
                 val elapsed = runs.dropLast(1).sumOf { (it.end ?: it.start) - it.start }
                 RecordingState.mutable.value = Recording(
                     hikeId = hikeId,
-                    distanceM = statsPoints.sumOf { it.distanceM },
                     elapsedBeforeMs = elapsed,
                     stats = StatsCalculator.compute(runs, statsPoints, now),
                 )
@@ -286,10 +285,7 @@ class RecordingService : Service() {
             null -> Unit
         }
         val now = System.currentTimeMillis()
-        updated = updated.copy(
-            distanceM = statsPoints.sumOf { it.distanceM },
-            stats = StatsCalculator.compute(runs, statsPoints, now),
-        )
+        updated = updated.copy(stats = StatsCalculator.compute(runs, statsPoints, now))
         RecordingState.mutable.value = updated
         notificationManager.notify(NOTIFICATION_ID, buildNotification(updated))
     }

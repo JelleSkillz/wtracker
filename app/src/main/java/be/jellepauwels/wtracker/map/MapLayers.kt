@@ -1,6 +1,7 @@
 package be.jellepauwels.wtracker.map
 
 import android.content.Context
+import androidx.core.content.edit
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
@@ -23,19 +24,18 @@ data class MapLayers(val relief: Boolean = true, val contours: Boolean = true) {
 
 /** Remembers the chosen [MapLayers] between app starts. */
 object MapLayersStore {
-    private const val PREFS = "map"
     private const val KEY_RELIEF = "layer_relief"
     private const val KEY_CONTOURS = "layer_contours"
 
     fun load(context: Context): MapLayers {
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val prefs = mapPreferences(context)
         return MapLayers(prefs.getBoolean(KEY_RELIEF, true), prefs.getBoolean(KEY_CONTOURS, true))
     }
 
     fun save(context: Context, layers: MapLayers) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putBoolean(KEY_RELIEF, layers.relief)
-            .putBoolean(KEY_CONTOURS, layers.contours)
-            .apply()
+        mapPreferences(context).edit {
+            putBoolean(KEY_RELIEF, layers.relief)
+            putBoolean(KEY_CONTOURS, layers.contours)
+        }
     }
 }

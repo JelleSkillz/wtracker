@@ -10,12 +10,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import be.jellepauwels.wtracker.R
+import be.jellepauwels.wtracker.ui.theme.MapUiColors
 import kotlin.math.floor
 import kotlin.math.log10
 import kotlin.math.pow
@@ -42,21 +42,21 @@ fun ScaleBar(metersPerPixel: Double, modifier: Modifier = Modifier) {
 
     Column(
         modifier = modifier
-            .background(Color(0xB3FFFFFF), RoundedCornerShape(4.dp))
+            .background(MapUiColors.badgeBackground, RoundedCornerShape(4.dp))
             .padding(horizontal = 4.dp, vertical = 2.dp),
     ) {
-        Text(text = label, fontSize = 10.sp, lineHeight = 11.sp, color = Color(0xFF444444))
+        Text(text = label, fontSize = 10.sp, lineHeight = 11.sp, color = MapUiColors.badgeSubtleText)
         Box(
             modifier = Modifier
                 .width(width)
                 .height(3.dp)
-                .background(Color(0xFF444444)),
+                .background(MapUiColors.badgeSubtleText),
         )
     }
 }
 
 /** Largest 1, 2 or 5 × 10ⁿ that is not more than [max]. */
-private fun roundDistance(max: Double): Double {
+internal fun roundDistance(max: Double): Double {
     val power = 10.0.pow(floor(log10(max)))
     return when {
         max >= 5 * power -> 5 * power

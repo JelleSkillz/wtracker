@@ -8,8 +8,6 @@ import kotlinx.coroutines.flow.StateFlow
 /** What the screen needs to know about a running recording. Null = not recording. */
 data class Recording(
     val hikeId: Long,
-    /** Distance of the valid points, in metres. */
-    val distanceM: Double = 0.0,
     val paused: Boolean = false,
     /** Paused automatically because of a vehicle (car, bus, train). */
     val vehicle: Boolean = false,
@@ -19,6 +17,9 @@ data class Recording(
     /** [SystemClock.elapsedRealtime] when the current run started; null while paused. */
     val runningSince: Long? = SystemClock.elapsedRealtime(),
 ) {
+    /** Distance of the valid points, in metres. */
+    val distanceM: Double get() = stats.distanceM
+
     /** Recorded time, without pauses. */
     fun elapsedMs(now: Long = SystemClock.elapsedRealtime()): Long =
         elapsedBeforeMs + (runningSince?.let { now - it } ?: 0)
