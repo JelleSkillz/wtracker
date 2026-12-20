@@ -202,12 +202,21 @@ class RecordingService : Service() {
         }
     }
 
-    /** Manual pause: GPS off, time stops. Points before and after are separate segments. */
+    /**
+     * Manual pause: time stops and full GNSS tracking turns off to save battery.
+     * A low-frequency GPS watch stays active so walking off from roughly the same spot
+     * resumes the recording automatically (but leaving by car/bus/train never does).
+     */
     private fun pause() {
         val recording = RecordingState.recording.value ?: return
         if (recording.paused) return
-        locationManager.removeUpdates(listener)
         fullTracking.stop()
+        filter.pause()
+        if (filter.canAutoResume) {
+            requestPauseWatchLocation()
+        } else {
+            locationManager.removeUpdates(listener)
+        }
         closeRun(System.currentTimeMillis(), RunEnd.Manual)
         val paused = recording.copy(
             paused = true,
@@ -232,7 +241,7 @@ class RecordingService : Service() {
         RecordingState.mutable.value = running
         notificationManager.notify(NOTIFICATION_ID, buildNotification(running))
         setHikeState(recording.hikeId, HikeState.Recording)
-        if (!recording.vehicle) requestLocation() // After a vehicle the GPS is still on.
+        if (!recording.vehicle) requestLocation() // After a vehicle the GPS is already at full rate.
     }
 
     private fun closeRun(end: Long, endedBy: RunEnd) {
@@ -248,23 +257,47 @@ class RecordingService : Service() {
 
     @SuppressLint("MissingPermission")
     private fun requestLocation() {
+        locationManager.removeUpdates(listener)
         locationManager.requestLocationUpdates(
             LocationManager.GPS_PROVIDER, INTERVAL_MS, 0f, listener, Looper.getMainLooper(),
         )
         fullTracking.start()
     }
 
+    @SuppressLint("MissingPermission")
+    private fun requestPauseWatchLocation() {
+        locationManager.removeUpdates(listener)
+        locationManager.requestLocationUpdates(
+            LocationManager.GPS_PROVIDER, PAUSE_INTERVAL_MS, 0f, listener, Looper.getMainLooper(),
+        )
+    }
+
     private fun onLocation(location: Location) {
         val recording = RecordingState.recording.value ?: return
-        if (recording.paused && !recording.vehicle) return
         val raw = RawPoint(
             time = location.time,
             lat = location.latitude,
             lon = location.longitude,
             accuracy = if (location.hasAccuracy()) location.accuracy else null,
             speed = if (location.hasSpeed()) location.speed else null,
+            altitude = if (location.hasAltitude()) location.altitude else null,
         )
         val result = filter.add(raw)
+
+        // Manual pause watch: only persist points if walking actually resumed near the pause spot.
+        if (recording.paused && !recording.vehicle) {
+            when (result.event) {
+                FilterEvent.AutoResumed -> onAutoResumed(recording, result)
+                FilterEvent.PauseMovedAway -> {
+                    locationManager.removeUpdates(listener)
+                    notificationManager.notify(NOTIFICATION_ID, buildNotification(recording))
+                    notifyAlert(R.string.pause_moved_title, R.string.pause_moved_text)
+                }
+                else -> Unit
+            }
+            return
+        }
+
         applyResult(raw, result)
 
         val point = TrackPoint(
@@ -272,7 +305,7 @@ class RecordingService : Service() {
             time = location.time,
             lat = location.latitude,
             lon = location.longitude,
-            altitude = if (location.hasAltitude()) location.altitude else null,
+            altitude = raw.altitude,
             accuracy = raw.accuracy,
             speed = raw.speed,
             flag = result.flag.toPointFlag(),
@@ -300,12 +333,61 @@ class RecordingService : Service() {
                 notifyAlert(R.string.vehicle_title, R.string.vehicle_text)
             }
             FilterEvent.WalkingAgain -> notifyAlert(R.string.walking_again_title, R.string.walking_again_text)
-            null -> Unit
+            FilterEvent.AutoResumed, FilterEvent.PauseMovedAway, null -> Unit
         }
         val now = System.currentTimeMillis()
         updated = updated.copy(stats = StatsCalculator.compute(runs, statsPoints, now))
         RecordingState.mutable.value = updated
         notificationManager.notify(NOTIFICATION_ID, buildNotification(updated))
+    }
+
+    /** Automatically resumes after a manual pause when steady walking starts near the pause spot. */
+    private fun onAutoResumed(recording: Recording, result: FilterResult) {
+        val resumedPoints = result.drawn
+        if (resumedPoints.isEmpty()) return
+        notificationManager.cancel(ALERT_ID)
+        segment++
+        val newSegmentNumber = segment
+        val firstTime = resumedPoints.first().time
+        val runStart = maxOf(firstTime, runs.lastOrNull()?.end ?: firstTime)
+        runs += Run(runStart)
+        RecordingState.newSegment()
+        resumedPoints.forEachIndexed { index, p ->
+            val stepDistance = if (index == 0) 0.0 else TrackFilter.distance(resumedPoints[index - 1], p)
+            statsPoints += StatsPoint(p.time, p.lat, p.lon, stepDistance)
+            RecordingState.addPoint(LatLon(p.lat, p.lon))
+        }
+        val dbPoints = resumedPoints.map { p ->
+            TrackPoint(
+                hikeId = recording.hikeId,
+                time = p.time,
+                lat = p.lat,
+                lon = p.lon,
+                altitude = p.altitude,
+                accuracy = p.accuracy,
+                speed = p.speed,
+                flag = PointFlag.Valid,
+                segment = newSegmentNumber,
+            )
+        }
+        scope.launch {
+            writeLock.withLock {
+                dbPoints.forEach { dao.insertPoint(it) }
+                dao.hike(recording.hikeId)?.let { dao.updateHike(it.copy(state = HikeState.Recording)) }
+            }
+        }
+        val now = System.currentTimeMillis()
+        val resumedAgoMs = (now - runStart).coerceIn(0, 120_000L)
+        val running = recording.copy(
+            paused = false,
+            vehicle = false,
+            runningSince = SystemClock.elapsedRealtime() - resumedAgoMs,
+            stats = StatsCalculator.compute(runs, statsPoints, now),
+        )
+        RecordingState.mutable.value = running
+        notificationManager.notify(NOTIFICATION_ID, buildNotification(running))
+        notifyAutoResumed()
+        requestLocation()
     }
 
     /** Statistics and drawn track for one filtered point. */
@@ -343,7 +425,7 @@ class RecordingService : Service() {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
-    /** Vehicle detected / walking again: a notification that pops up, with Stop and Resume. */
+    /** Vehicle detected / walking again / moved during pause: pops up with Stop and Resume. */
     private fun notifyAlert(title: Int, text: Int) {
         val alert = NotificationCompat.Builder(this, ALERT_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_record)
@@ -359,6 +441,18 @@ class RecordingService : Service() {
         notificationManager.notify(ALERT_ID, alert)
     }
 
+    /** Quiet confirmation that recording resumed automatically after a break. */
+    private fun notifyAutoResumed() {
+        val info = NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_record)
+            .setContentTitle(getString(R.string.auto_resumed_title))
+            .setContentText(getString(R.string.auto_resumed_text))
+            .setContentIntent(openApp())
+            .setAutoCancel(true)
+            .build()
+        notificationManager.notify(ALERT_ID, info)
+    }
+
     private fun buildNotification(recording: Recording?): Notification {
         val paused = recording?.paused == true
         val distance = formatDistance(this, recording?.distanceM ?: 0.0)
@@ -367,13 +461,17 @@ class RecordingService : Service() {
             paused -> R.string.recording_paused_title
             else -> R.string.recording_title
         }
+        val contentText = when {
+            paused && !recording.vehicle && filter.canAutoResume ->
+                getString(R.string.recording_paused_auto_text, formatDuration(recording.elapsedMs()), distance)
+            paused ->
+                getString(R.string.recording_paused_text, formatDuration(recording.elapsedMs()), distance)
+            else -> distance
+        }
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_record)
             .setContentTitle(getString(title))
-            .setContentText(
-                if (paused) getString(R.string.recording_paused_text, formatDuration(recording.elapsedMs()), distance)
-                else distance,
-            )
+            .setContentText(contentText)
             .setContentIntent(openApp())
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -413,6 +511,8 @@ class RecordingService : Service() {
         private const val NOTIFICATION_ID = 1
         private const val ALERT_ID = 2
         private const val INTERVAL_MS = 1000L
+        /** Low-frequency GPS watch during manual pause, to auto-resume when walking resumes nearby. */
+        private const val PAUSE_INTERVAL_MS = 10_000L
 
         fun start(context: Context) {
             ContextCompat.startForegroundService(context, intent(context, ACTION_START))

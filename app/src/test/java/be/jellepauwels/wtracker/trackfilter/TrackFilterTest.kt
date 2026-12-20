@@ -137,4 +137,175 @@ class TrackFilterTest {
         assertEquals(true, resumed.newSegment)
         assertEquals(0.0, resumed.distanceM, 0.001)
     }
+
+    @Test
+    fun indoorGpsDriftWhileEating_neverTriggersVehicle() {
+        val filter = TrackFilter()
+        val t = TestTrack()
+        t.move(100, 1.4) // walk to restaurant
+        var events = 0
+        for (p in t.points) {
+            if (filter.add(p).event != null) events++
+        }
+        val baseEast = t.east
+        var time = t.time
+        // 2 minutes indoors: alternating noisy high-speed fixes (both poor and ok accuracy) around the same table.
+        repeat(120) { i ->
+            time += 1000
+            val offsetM = if (i % 2 == 0) 20.0 else -20.0
+            val acc = if (i % 3 == 0) 45f else 15f
+            val p = RawPoint(
+                time = time,
+                lat = 51.29,
+                lon = 4.49 + (baseEast + offsetM) / 69_600.0,
+                accuracy = acc,
+                speed = 5.5f, // ~20 km/h indoor Doppler noise, but net displacement stays < 100 m
+            )
+            if (filter.add(p).event == FilterEvent.VehicleDetected) events++
+        }
+        assertEquals(0, events)
+    }
+
+    @Test
+    fun manualPause_autoResumesWhenWalkingOffFromSameSpot() {
+        val filter = TrackFilter()
+        val t = TestTrack()
+        t.move(60, 1.4)
+        t.points.forEach { filter.add(it) }
+
+        filter.pause()
+        assertTrue(filter.canAutoResume)
+
+        var time = t.time
+        var east = t.east
+        // Sit on terrace for 30 min (10 s fixes, tiny wander): must stay paused.
+        repeat(180) { i ->
+            time += 10_000
+            val wander = if (i % 2 == 0) 1.5 else -1.5
+            val r = filter.add(pointAt(time, east + wander, accuracy = 5f, speed = 0f))
+            assertEquals(null, r.event)
+        }
+
+        // Leave terrace at 4.5 km/h (1.25 m/s) with 10 s pause-watch fixes: must auto-resume.
+        var resumed: FilterResult? = null
+        repeat(8) {
+            time += 10_000
+            east += 12.5
+            val r = filter.add(pointAt(time, east, accuracy = 6f, speed = 1.25f))
+            if (r.event == FilterEvent.AutoResumed) resumed = r
+        }
+        val result = requireNotNull(resumed) { "expected AutoResumed" }
+        assertTrue(result.newSegment)
+        assertTrue(result.drawn.size >= 3)
+        assertTrue(result.distanceM >= 30.0)
+        assertEquals(false, filter.canAutoResume)
+    }
+
+    @Test
+    fun manualPause_indoorNoSignalThenWalkOutWithoutDopplerSpeed_autoResumes() {
+        val filter = TrackFilter()
+        val t = TestTrack()
+        t.move(60, 1.4)
+        t.points.forEach { filter.add(it) }
+
+        filter.pause()
+
+        // 45 minutes indoors with no GPS fixes, then walk out 15 m from the door at 5 km/h (speed = null).
+        var time = t.time + 45 * 60_000L
+        var east = t.east + 15.0
+        var resumed = false
+        repeat(6) {
+            val r = filter.add(pointAt(time, east, accuracy = 8f, speed = null))
+            if (r.event == FilterEvent.AutoResumed) resumed = true
+            time += 10_000
+            east += 14.0
+        }
+        assertTrue("expected AutoResumed after leaving restaurant", resumed)
+    }
+
+    @Test
+    fun manualPause_shortRestroomWalk_doesNotAutoResume() {
+        val filter = TrackFilter()
+        val t = TestTrack()
+        t.move(60, 1.4)
+        t.points.forEach { filter.add(it) }
+
+        filter.pause()
+
+        var time = t.time
+        val base = t.east
+        // Walk 12 m to restroom, wait, walk 12 m back.
+        val positions = listOf(0.0, 6.0, 12.0, 12.0, 12.0, 6.0, 0.0, 0.0)
+        for (offset in positions) {
+            time += 10_000
+            val r = filter.add(pointAt(time, base + offset, accuracy = 5f, speed = 0.8f))
+            assertEquals(null, r.event)
+        }
+        assertTrue(filter.canAutoResume)
+    }
+
+    @Test
+    fun manualPause_leavingByCar_disablesAutoResumeEvenWhenWalkingLater() {
+        val filter = TrackFilter()
+        val t = TestTrack()
+        t.move(60, 1.4)
+        t.points.forEach { filter.add(it) }
+
+        filter.pause()
+
+        var time = t.time
+        var east = t.east
+        var movedAwayCount = 0
+        // Drive away at 40 km/h (11.1 m/s) with 10 s fixes.
+        repeat(6) {
+            time += 10_000
+            east += 111.0
+            val r = filter.add(pointAt(time, east, accuracy = 6f, speed = 11.1f))
+            if (r.event == FilterEvent.PauseMovedAway) movedAwayCount++
+            assertTrue(r.event != FilterEvent.AutoResumed)
+        }
+        assertEquals(1, movedAwayCount)
+        assertEquals(false, filter.canAutoResume)
+
+        // Later get out of the car and walk 100 m: must still stay paused.
+        repeat(10) {
+            time += 10_000
+            east += 14.0
+            val r = filter.add(pointAt(time, east, accuracy = 5f, speed = 1.4f))
+            assertEquals(null, r.event)
+        }
+    }
+
+    @Test
+    fun manualPause_teleportedFarAwayAndReturned_neverAutoResumes() {
+        val filter = TrackFilter()
+        val t = TestTrack()
+        t.move(60, 1.4)
+        t.points.forEach { filter.add(it) }
+
+        filter.pause()
+
+        // First fix after a signal gap is 400 m away (> 250 m): auto-resume locked off.
+        var time = t.time + 120_000
+        val far = filter.add(pointAt(time, t.east + 400.0, accuracy = 8f, speed = 1.0f))
+        assertEquals(FilterEvent.PauseMovedAway, far.event)
+        assertEquals(false, filter.canAutoResume)
+
+        // Even after coming back to the exact pause spot and walking, it must stay paused.
+        var east = t.east
+        repeat(8) {
+            time += 10_000
+            east += 14.0
+            val r = filter.add(pointAt(time, east, accuracy = 5f, speed = 1.4f))
+            assertEquals(null, r.event)
+        }
+    }
+
+    private fun pointAt(time: Long, eastM: Double, accuracy: Float?, speed: Float?) = RawPoint(
+        time = time,
+        lat = 51.29,
+        lon = 4.49 + eastM / 69_600.0,
+        accuracy = accuracy,
+        speed = speed,
+    )
 }

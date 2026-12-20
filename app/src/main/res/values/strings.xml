@@ -41,6 +41,7 @@
     <string name="recording_resume">Resume</string>
     <string name="recording_paused_title">Recording paused</string>
     <string name="recording_paused_text">%1$s · %2$s</string>
+    <string name="recording_paused_auto_text">%1$s · %2$s · Resumes automatically here</string>
     <string name="interrupted_title">Interrupted hike</string>
     <string name="interrupted_text">The recording of %1$s was interrupted, for example because the phone closed the app. Do you want to keep recording or save the hike as it is?</string>
     <string name="interrupted_save">Save</string>
@@ -68,6 +69,10 @@
     <string name="vehicle_stop">Stop recording</string>
     <string name="walking_again_title">Walking again?</string>
     <string name="walking_again_text">You are moving at walking pace again. Resume the recording?</string>
+    <string name="auto_resumed_title">Recording resumed</string>
+    <string name="auto_resumed_text">You started walking again near your break.</string>
+    <string name="pause_moved_title">Moved during pause</string>
+    <string name="pause_moved_text">You left by vehicle or moved far away during the pause. Recording stays paused.</string>
     <string name="stat_time">Time</string>
     <string name="stat_distance">Distance</string>
     <string name="stat_speed">Speed</string>

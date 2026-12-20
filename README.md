@@ -183,11 +183,16 @@ Twee veelvoorkomende fouten bij wandelapps moeten voorkomen worden: **sprongen n
 - Uitgefilterde punten worden alleen intern bewaard (met een vlag), zodat de filters later te controleren en bij te stellen zijn.
 
 **Voertuig gedetecteerd (auto, bus, trein)**
-- Is de snelheid **langer dan ± 30 s hoger dan ± 12 km/h**, dan pauzeert de opname automatisch: "Hoge snelheid gedetecteerd".
+- Is de snelheid op nauwkeurige punten **langer dan ± 30 s hoger dan ± 12 km/h** én bedraagt de netto verplaatsing minstens **± 100 m**, dan pauzeert de opname automatisch: "Hoge snelheid gedetecteerd". Zo lokt zwakke GPS binnenshuis (bv. tijdens het eten) geen valse voertuigpauze uit.
 - Afstand en tijd tijdens die periode tellen **niet** mee (niet als wandeltijd en niet als rustpauze).
 - Melding op de telefoon met keuze: **Stop opname** of **Hervat**.
 - Daalt de snelheid weer naar wandeltempo (± 1 minuut onder ± 7 km/h), dan vraagt de app of de opname hervat moet worden; zonder antwoord blijft ze gepauzeerd.
 - Korte pieken (enkele seconden) worden al door de sprongfilter opgevangen en tellen niet als voertuig.
+
+**Handmatige pauze en automatisch hervatten**
+- Tijdens een handmatige pauze gaat volledige GNSS-tracking uit om batterij te sparen, maar blijft een lichte GPS-waakstand (elke 10 s) actief.
+- Stap je vanaf ongeveer dezelfde pauzeplek (binnen ± 250 m) weer rustig verder op wandeltempo (minstens ± 30 m en 3 consistente punten), dan **hervat de opname automatisch** in een nieuw segment met een korte bevestigingsmelding.
+- Vertrek je tijdens de pauze met een voertuig (> 12 km/h) of verder weg dan ± 250 m, dan wordt automatisch hervatten voor die pauze uitgeschakeld en blijft de opname gepauzeerd.
 
 **Zichtbaar voor de gebruiker**
 - In de samenvatting: "x km niet meegeteld (GPS-sprongen / voertuig)", zodat duidelijk is wat er gefilterd werd.

@@ -26,10 +26,24 @@ data class FilterConfig(
     val minStepM: Float = 5f,
     /** Vehicle: faster than this ... (km/h) */
     val vehicleSpeedKmh: Double = 12.0,
-    /** ... for longer than this (ms). */
+    /** ... for longer than this (ms) ... */
     val vehicleMinMs: Long = 30_000,
+    /** ... and at least this net straight-line displacement (m), so indoor GPS drift never triggers it. */
+    val vehicleMinDistanceM: Double = 100.0,
     /** Back to walking pace: slower than this ... (km/h) */
     val walkingSpeedKmh: Double = 7.0,
     /** ... for this long (ms). */
     val walkingAgainMs: Long = 60_000,
+    /** Auto-resume after manual pause: only if still within this distance of the pause location (m). */
+    val autoResumeMaxDistanceM: Double = 250.0,
+    /** Auto-resume: minimum net walking displacement to confirm you really left (m). */
+    val autoResumeMinWalkM: Double = 30.0,
+    /** Auto-resume: minimum walking speed between confirming points (km/h). */
+    val autoResumeMinSpeedKmh: Double = 1.5,
+    /** Auto-resume: consistent accurate walking points needed. */
+    val autoResumePoints: Int = 3,
+    /** Auto-resume: longer gap between two pause-watch points restarts candidate collection (ms). */
+    val pauseMaxStepGapMs: Long = 60_000,
+    /** Auto-resume: staying near the same spot for this long resets candidate collection (ms). */
+    val pauseStationaryResetMs: Long = 45_000,
 )

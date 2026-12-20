@@ -37,6 +37,7 @@
     <string name="recording_resume">Hervat</string>
     <string name="recording_paused_title">Opname gepauzeerd</string>
     <string name="recording_paused_text">%1$s · %2$s</string>
+    <string name="recording_paused_auto_text">%1$s · %2$s · Hervat vanzelf als je hier weer stapt</string>
     <string name="interrupted_title">Onderbroken wandeling</string>
     <string name="interrupted_text">De opname van %1$s is onderbroken, bijvoorbeeld omdat de telefoon de app heeft afgesloten. Wil je verder opnemen of de wandeling bewaren zoals ze is?</string>
     <string name="interrupted_save">Bewaren</string>
@@ -64,6 +65,10 @@
     <string name="vehicle_stop">Stop opname</string>
     <string name="walking_again_title">Weer aan het wandelen?</string>
     <string name="walking_again_text">Je beweegt weer op wandeltempo. Wil je de opname hervatten?</string>
+    <string name="auto_resumed_title">Opname automatisch hervat</string>
+    <string name="auto_resumed_text">Je stapt weer verder vanaf je pauzeplek.</string>
+    <string name="pause_moved_title">Verplaatst tijdens pauze</string>
+    <string name="pause_moved_text">Je bent met een voertuig of ver weg vertrokken tijdens de pauze. De opname blijft gepauzeerd.</string>
     <string name="stat_time">Tijd</string>
     <string name="stat_distance">Afstand</string>
     <string name="stat_speed">Snelheid</string>
