@@ -91,6 +91,7 @@ fun HikeSummaryScreen(hikeId: Long, onBack: () -> Unit) {
     val dao = remember { WandelDatabase.get(context).hikeDao() }
     val hike by remember(hikeId) { dao.hikeFlow(hikeId) }.collectAsState(initial = null)
     var summary by remember(hikeId) { mutableStateOf<HikeSummary?>(null) }
+    var place by remember(hikeId) { mutableStateOf<String?>(null) }
     var renaming by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
     var shareMenu by remember { mutableStateOf(false) }
@@ -99,7 +100,10 @@ fun HikeSummaryScreen(hikeId: Long, onBack: () -> Unit) {
 
     // Right after Stop the service is still saving: recalculate once the hike is finished.
     LaunchedEffect(hikeId, hike?.endTime, hike?.kcal) {
-        if (hike?.endTime != null) summary = HikeRepository.summary(context, hikeId)
+        if (hike?.endTime != null) {
+            summary = HikeRepository.summary(context, hikeId)
+            place = HikePlaceRepository.place(context, hikeId)
+        }
     }
 
     val title = hike?.let { hikeTitle(context, it) } ?: ""
@@ -171,9 +175,10 @@ fun HikeSummaryScreen(hikeId: Long, onBack: () -> Unit) {
         }
         Column(Modifier.fillMaxSize().padding(padding)) {
             OverviewMap(s, mapView, Modifier.fillMaxWidth().height(260.dp))
+            val subtitle = listOfNotNull(place, hike?.let { timeRange(context, it) }).joinToString(" · ")
             SummaryStats(
                 s,
-                hike?.let { timeRange(context, it) } ?: "",
+                subtitle,
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
             )
         }

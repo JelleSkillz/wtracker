@@ -38,8 +38,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -165,6 +167,8 @@ private fun Total(value: String, label: String, modifier: Modifier) {
 private fun HikeCard(hike: Hike, onClick: () -> Unit) {
     val context = LocalContext.current
     val cal = Calendar.getInstance().apply { timeInMillis = hike.startTime }
+    var place by remember(hike.id) { mutableStateOf<String?>(null) }
+    LaunchedEffect(hike.id) { place = HikePlaceRepository.place(context, hike.id) }
     ElevatedCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(
@@ -179,6 +183,15 @@ private fun HikeCard(hike: Hike, onClick: () -> Unit) {
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
+                place?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Text(
                     hikeTitle(context, hike),
                     style = MaterialTheme.typography.titleMedium,

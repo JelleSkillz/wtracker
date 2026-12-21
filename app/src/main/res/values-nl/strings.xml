@@ -119,6 +119,7 @@
     <string name="section_energy">Energie</string>
     <string name="hikes_month">%1$s · %2$s · %3$s</string>
     <string name="hikes_default_name">Wandeling om %1$s</string>
+    <string name="hike_place_loop">Lus %1$s</string>
     <plurals name="hikes_count">
         <item quantity="one">%d wandeling</item>
         <item quantity="other">%d wandelingen</item>

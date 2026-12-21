@@ -356,8 +356,9 @@ fun MapScreen(
     // Points recorded before phase 7 (or before the elevation data) get their height.
     LaunchedEffect(mapFiles) {
         withContext(Dispatchers.IO) { runCatching { Heights.backfill(context) } }
-        // New map files: the map check of the routes has to be redone.
+        // New map files: the map check of the routes and municipality labels have to be redone.
         be.jellepauwels.wtracker.route.RouteFactsRepository.forget()
+        be.jellepauwels.wtracker.ui.hikes.HikePlaceRepository.forget()
         runCatching { HikeRepository.backfillSummaries(context) }
     }
     LaunchedEffect(mapFiles) {

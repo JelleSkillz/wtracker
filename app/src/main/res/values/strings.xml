@@ -123,6 +123,7 @@
     <string name="section_energy">Energy</string>
     <string name="hikes_month">%1$s · %2$s · %3$s</string>
     <string name="hikes_default_name">Hike at %1$s</string>
+    <string name="hike_place_loop">Loop %1$s</string>
     <plurals name="hikes_count">
         <item quantity="one">%d hike</item>
         <item quantity="other">%d hikes</item>

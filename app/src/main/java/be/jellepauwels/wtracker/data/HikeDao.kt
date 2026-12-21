@@ -66,6 +66,12 @@ interface HikeDao {
     @Query("SELECT * FROM track_points WHERE hikeId = :hikeId ORDER BY time")
     suspend fun points(hikeId: Long): List<TrackPoint>
 
+    @Query("SELECT * FROM track_points WHERE hikeId = :hikeId AND flag = 'Valid' ORDER BY time ASC LIMIT 1")
+    suspend fun firstValidPoint(hikeId: Long): TrackPoint?
+
+    @Query("SELECT * FROM track_points WHERE hikeId = :hikeId AND flag = 'Valid' ORDER BY time DESC LIMIT 1")
+    suspend fun lastValidPoint(hikeId: Long): TrackPoint?
+
     /** Points that still miss a height (recorded before phase 7, or without elevation data). */
     @Query(
         "SELECT * FROM track_points WHERE id > :afterId AND " +
