@@ -30,10 +30,14 @@ object MapFiles {
     private const val TERRAIN_PREFIX = "terrain"
     private const val CONTOURS_PREFIX = "contours"
     private const val ROUTES_PREFIX = "routes"
-    private const val SEARCH_FILE = "search.db"
+    private const val SEARCH_PREFIX = "search"
+    private const val SEARCH_EXTENSION = ".db"
 
-    /** The search index, or null if it is not imported yet. */
-    fun searchDb(context: Context): File? = File(folder(context), SEARCH_FILE).takeIf { it.isFile }
+    /** All imported search indexes (search.db and search-*.db), sorted by name. */
+    fun searchDbs(context: Context): List<File> =
+        folder(context).listFiles { f ->
+            f.isFile && f.name.startsWith(SEARCH_PREFIX) && f.name.endsWith(SEARCH_EXTENSION)
+        }?.sortedBy { it.name }.orEmpty()
 
     /** The imported map files, grouped by kind. */
     data class Imported(
@@ -83,7 +87,7 @@ object MapFiles {
         try {
             val (displayName, size) = queryNameAndSize(context, uri)
             val name = displayName?.let(::safeFileName)
-            val isSearch = name != null && name.startsWith("search", ignoreCase = true) && name.endsWith(".db", ignoreCase = true)
+            val isSearch = name != null && name.startsWith(SEARCH_PREFIX, ignoreCase = true) && name.endsWith(SEARCH_EXTENSION, ignoreCase = true)
             if (name == null || (!isSearch && !name.endsWith(EXTENSION, ignoreCase = true))) {
                 return@withContext ImportResult.NotPmtiles
             }
@@ -92,8 +96,11 @@ object MapFiles {
                 return@withContext ImportResult.NotEnoughSpace
             }
 
-            val target = if (isSearch) File(dir, SEARCH_FILE)
-            else File(dir, name.substring(0, name.length - EXTENSION.length) + EXTENSION)
+            val target = if (isSearch) {
+                File(dir, name.substring(0, name.length - SEARCH_EXTENSION.length).lowercase() + SEARCH_EXTENSION)
+            } else {
+                File(dir, name.substring(0, name.length - EXTENSION.length) + EXTENSION)
+            }
             val part = File(dir, "${target.name}.part").also { temp = it }
             val input = context.contentResolver.openInputStream(uri) ?: throw IOException("Cannot open $uri")
             input.use { inp ->
