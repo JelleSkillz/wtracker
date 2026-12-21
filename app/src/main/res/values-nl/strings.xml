@@ -332,4 +332,5 @@
     <string name="maps_error_checksum">Bestandscontrole mislukt. Tik op Opnieuw proberen.</string>
     <string name="maps_error_network">Download mislukt. Tik op Opnieuw proberen om te hervatten.</string>
     <string name="maps_import_file">Lokaal bestand importeren</string>
+    <string name="coverage_download_maps">Kaarten downloaden</string>
 </resources>

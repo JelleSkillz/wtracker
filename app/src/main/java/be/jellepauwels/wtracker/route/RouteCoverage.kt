@@ -1,6 +1,8 @@
 package be.jellepauwels.wtracker.route
 
 import android.content.Context
+import be.jellepauwels.wtracker.map.CatalogRegion
+import be.jellepauwels.wtracker.map.MapCatalog
 import be.jellepauwels.wtracker.map.MapFiles
 import be.jellepauwels.wtracker.terrain.PmtilesReader
 import kotlinx.coroutines.Dispatchers
@@ -41,6 +43,12 @@ object RouteCoverage {
                 ?: context.getString(be.jellepauwels.wtracker.R.string.coverage_unknown_region)
             "$name (${String.format(Locale.getDefault(), "%.0f", maxOf(km, 1.0))} km)"
         }
+    }
+
+    /** Matches missing region IDs from a coverage check against downloadable packages in [catalog]. */
+    fun matchCatalogRegions(missingRegionIds: List<String>, catalog: MapCatalog): List<CatalogRegion> {
+        val byId = catalog.regions.associateBy { it.id }
+        return missingRegionIds.distinct().mapNotNull { byId[it] }
     }
 
     private fun regions(context: Context): List<Region> = regions ?: synchronized(this) {

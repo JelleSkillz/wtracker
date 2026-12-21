@@ -162,7 +162,7 @@ fun MapScreen(
     // "Save this place" after a long press on the location button (v2).
     var newPlace by remember { mutableStateOf<NewPlace?>(null) }
     // After a GPX import: the regions on the route without map (null = nothing to say).
-    var coverageWarning by remember { mutableStateOf<String?>(null) }
+    var coverageWarning by remember { mutableStateOf<CoverageWarning?>(null) }
     // Saved places on the map; the tapped one (details) and the one being edited.
     val places by remember { PlaceRepository.all(context) }.collectAsState(initial = emptyList())
     var tappedPlaceId by remember { mutableStateOf<Long?>(null) }
@@ -842,12 +842,34 @@ fun MapScreen(
         }
     }
 
-    coverageWarning?.let { text ->
+    coverageWarning?.let { warning ->
         AlertDialog(
             onDismissRequest = { coverageWarning = null },
             title = { Text(stringResource(R.string.coverage_title)) },
-            text = { Text(text) },
-            confirmButton = { TextButton(onClick = { coverageWarning = null }) { Text(stringResource(R.string.action_ok)) } },
+            text = { Text(warning.text) },
+            confirmButton = {
+                TextButton(onClick = {
+                    coverageWarning = null
+                    scope.launch {
+                        val catalog = be.jellepauwels.wtracker.map.RegionCatalog.loadCached(context)
+                            ?: be.jellepauwels.wtracker.map.RegionCatalog.fetch(context).getOrNull()
+                        if (catalog != null) {
+                            val toDownload = RouteCoverage.matchCatalogRegions(warning.missingRegionIds, catalog)
+                            for (region in toDownload) {
+                                be.jellepauwels.wtracker.map.RegionDownloader.start(context, region, catalog.version)
+                            }
+                        }
+                    }
+                    onOpenMaps()
+                }) {
+                    Text(stringResource(R.string.coverage_download_maps))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { coverageWarning = null }) {
+                    Text(stringResource(R.string.action_ok))
+                }
+            },
         )
     }
     newPlace?.let { place -> PlaceSheet(newPlace = place, existing = null, onDismiss = { newPlace = null }) }
@@ -1050,7 +1072,12 @@ private fun zoomFor(kind: String): Double = when (kind) {
 }
 
 /** Imports a GPX file, shows it on the map and says how it went. */
-private suspend fun importGpx(context: Context, uri: Uri, onMissingMap: (String) -> Unit) {
+private data class CoverageWarning(
+    val text: String,
+    val missingRegionIds: List<String>,
+)
+
+private suspend fun importGpx(context: Context, uri: Uri, onMissingMap: (CoverageWarning) -> Unit) {
     val result = RouteRepository.import(context, uri)
     val message = when (result) {
         is RouteRepository.ImportResult.Success -> {
@@ -1073,7 +1100,14 @@ private suspend fun importGpx(context: Context, uri: Uri, onMissingMap: (String)
         else -> return
     }
     val coverage = runCatching { RouteCoverage.check(context, routeId) }.getOrNull() ?: return
-    if (!coverage.complete) onMissingMap(context.getString(R.string.coverage_text, RouteCoverage.describe(context, coverage)))
+    if (!coverage.complete) {
+        onMissingMap(
+            CoverageWarning(
+                text = context.getString(R.string.coverage_text, RouteCoverage.describe(context, coverage)),
+                missingRegionIds = coverage.regions.mapNotNull { it.first?.id }.distinct(),
+            ),
+        )
+    }
 }
 
 /** The shown route as GeoJSON: the line plus a start (green) and end (red) point. */

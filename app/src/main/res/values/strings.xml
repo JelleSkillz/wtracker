@@ -336,4 +336,5 @@
     <string name="maps_error_checksum">File check failed. Tap Try again to re-download.</string>
     <string name="maps_error_network">Download failed. Tap Try again to resume.</string>
     <string name="maps_import_file">Import local file</string>
+    <string name="coverage_download_maps">Download maps</string>
 </resources>

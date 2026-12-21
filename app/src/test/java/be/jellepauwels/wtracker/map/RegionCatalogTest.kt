@@ -52,4 +52,17 @@ class RegionCatalogTest {
         assertEquals("Antwerpen", region.displayName("nl-BE"))
         assertEquals("Antwerp", region.displayName("en-GB"))
     }
+
+    @Test
+    fun matchCatalogRegionsPreservesOrderDeduplicatesAndSkipsUnknown() {
+        val antwerp = CatalogRegion("belgium-antwerp", "Belgium", "Antwerpen", "Antwerp", doubleArrayOf(), 100L, emptyList())
+        val liege = CatalogRegion("belgium-liege", "Belgium", "Luik", "Liège", doubleArrayOf(), 200L, emptyList())
+        val catalog = MapCatalog("20261221", listOf(antwerp, liege))
+
+        val matched = be.jellepauwels.wtracker.route.RouteCoverage.matchCatalogRegions(
+            listOf("belgium-liege", "unknown-region", "belgium-antwerp", "belgium-liege"),
+            catalog,
+        )
+        assertEquals(listOf(liege, antwerp), matched)
+    }
 }
