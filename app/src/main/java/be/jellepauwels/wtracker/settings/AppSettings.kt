@@ -24,6 +24,8 @@ data class AppSettingsValues(
     val showElevation: Boolean = true,
     val showGps: Boolean = true,
     val showScale: Boolean = true,
+    /** Download regional map packages only over unmetered Wi-Fi. */
+    val mapsWifiOnly: Boolean = true,
 )
 
 object AppSettings {
@@ -48,6 +50,7 @@ object AppSettings {
             .putBoolean("show_elevation", new.showElevation)
             .putBoolean("show_gps", new.showGps)
             .putBoolean("show_scale", new.showScale)
+            .putBoolean("maps_wifi_only", new.mapsWifiOnly)
             .apply()
         mutable.value = new
     }
@@ -63,6 +66,7 @@ object AppSettings {
             showElevation = p.getBoolean("show_elevation", d.showElevation),
             showGps = p.getBoolean("show_gps", d.showGps),
             showScale = p.getBoolean("show_scale", d.showScale),
+            mapsWifiOnly = p.getBoolean("maps_wifi_only", d.mapsWifiOnly),
         )
     }
 

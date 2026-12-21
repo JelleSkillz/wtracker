@@ -5,6 +5,9 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
@@ -13,14 +16,15 @@ import java.nio.file.StandardCopyOption
 
 /**
  * Map files (.pmtiles) live in the app's private storage, in the folder "maps".
- * The user imports them with the file picker; they stay there until the app is removed.
+ * The user imports them with the file picker or downloads them per region in the Maps screen;
+ * they stay there until removed.
  *
- * Several files can sit next to each other (later: one file per region).
+ * Several files can sit next to each other (one set per region).
  * A file whose name starts with "basemap" is used as a base map,
  * a file whose name starts with "terrain" as elevation data (relief shading, height lookup),
  * a file whose name starts with "contours" as contour lines,
  * a file whose name starts with "routes" as hiking routes, node numbers and MTB paths.
- * The search index "search.db" (phase 11) lives in the same folder.
+ * Search indexes "search.db" and "search-*.db" live in the same folder.
  */
 object MapFiles {
 
@@ -32,6 +36,15 @@ object MapFiles {
     private const val ROUTES_PREFIX = "routes"
     private const val SEARCH_PREFIX = "search"
     private const val SEARCH_EXTENSION = ".db"
+
+    private val mutableChanges = MutableStateFlow(0)
+
+    /** Increments whenever files in the maps folder are added, updated or deleted. */
+    val changes: StateFlow<Int> = mutableChanges.asStateFlow()
+
+    fun notifyChanged() {
+        mutableChanges.value++
+    }
 
     /** All imported search indexes (search.db and search-*.db), sorted by name. */
     fun searchDbs(context: Context): List<File> =
@@ -134,6 +147,7 @@ object MapFiles {
             }
             Files.move(part.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
             temp = null
+            notifyChanged()
             ImportResult.Success(target)
         } catch (e: CancellationException) {
             temp?.delete()

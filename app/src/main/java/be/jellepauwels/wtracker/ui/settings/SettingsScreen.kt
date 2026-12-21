@@ -64,7 +64,12 @@ import androidx.compose.ui.unit.dp
 /** Settings page. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onOpenRecordingHelp: () -> Unit, onOpenAbout: () -> Unit) {
+fun SettingsScreen(
+    onBack: () -> Unit,
+    onOpenMaps: () -> Unit,
+    onOpenRecordingHelp: () -> Unit,
+    onOpenAbout: () -> Unit,
+) {
     Scaffold(
         // Block touches so they do not reach the map drawn underneath.
         modifier = Modifier.pointerInput(Unit) {},
@@ -84,6 +89,11 @@ fun SettingsScreen(onBack: () -> Unit, onOpenRecordingHelp: () -> Unit, onOpenAb
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
             GpsSection()
+            HorizontalDivider()
+            ListItem(
+                modifier = Modifier.clickable(onClick = onOpenMaps),
+                content = { Text(stringResource(R.string.maps_title)) },
+            )
             HorizontalDivider()
             GeneralSection()
             HorizontalDivider()

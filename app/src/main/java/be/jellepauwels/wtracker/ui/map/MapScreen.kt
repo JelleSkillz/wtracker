@@ -139,19 +139,22 @@ import kotlin.math.roundToInt
  */
 @Composable
 fun MapScreen(
+    onOpenMaps: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenRecordingHelp: () -> Unit,
     onOpenHikes: () -> Unit,
     onOpenHike: (Long) -> Unit,
     onOpenSearch: () -> Unit,
+    importFileTrigger: Int = 0,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val mapView = rememberMapViewWithLifecycle(context)
 
+    val mapFileChanges by MapFiles.changes.collectAsState()
     var mapFiles by remember { mutableStateOf<MapFiles.Imported?>(null) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(mapFileChanges) {
         mapFiles = withContext(Dispatchers.IO) { MapFiles.imported(context) }
     }
     var layers by remember { mutableStateOf(MapLayersStore.load(context)) }
@@ -620,8 +623,12 @@ fun MapScreen(
             }
         } else {
 
+        LaunchedEffect(importFileTrigger) {
+            if (importFileTrigger > 0 && importProgress == null) picker.launch(arrayOf("*/*"))
+        }
+
         SmallFloatingActionButton(
-            onClick = { if (importProgress == null) picker.launch(arrayOf("*/*")) },
+            onClick = onOpenMaps,
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .safeDrawingPadding()
@@ -629,7 +636,7 @@ fun MapScreen(
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_map_import),
-                contentDescription = stringResource(R.string.action_import_maps),
+                contentDescription = stringResource(R.string.maps_title),
             )
         }
 

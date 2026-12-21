@@ -308,4 +308,28 @@
         <item>dieren</item>
         <item>bloemen</item>
     </string-array>
+    <!-- Kaarten-scherm (versie 2: regio-downloads) -->
+    <string name="maps_title">Kaarten</string>
+    <string name="maps_wifi_only">Alleen downloaden via wifi</string>
+    <string name="maps_free_space">Vrije opslagruimte: %1$s</string>
+    <string name="maps_catalog_loading">Kaartenlijst laden…</string>
+    <string name="maps_catalog_error">Kon de kaartenlijst niet ophalen. Controleer je verbinding of probeer later opnieuw.</string>
+    <string name="maps_catalog_offline">Opgeslagen kaartenlijst getoond (offline).</string>
+    <string name="maps_catalog_empty">Er staan nog geen regiokaarten online.</string>
+    <string name="maps_retry">Opnieuw proberen</string>
+    <string name="maps_download">Downloaden</string>
+    <string name="maps_update">Bijwerken</string>
+    <string name="maps_downloaded">Gedownload</string>
+    <string name="maps_update_available">Update beschikbaar</string>
+    <string name="maps_verifying">Controleren…</string>
+    <string name="maps_progress">%1$s / %2$s</string>
+    <string name="maps_country_count">%1$d / %2$d gedownload</string>
+    <string name="maps_delete_title">Kaart verwijderen?</string>
+    <string name="maps_delete_text">De offline kaart en zoekindex voor %1$s (%2$s) worden van deze telefoon verwijderd.</string>
+    <string name="maps_delete_confirm">Verwijderen</string>
+    <string name="maps_error_wifi">Verbind met wifi of zet "Alleen via wifi" uit om te downloaden.</string>
+    <string name="maps_error_space">Te weinig vrije opslagruimte (%1$s nodig, %2$s vrij).</string>
+    <string name="maps_error_checksum">Bestandscontrole mislukt. Tik op Opnieuw proberen.</string>
+    <string name="maps_error_network">Download mislukt. Tik op Opnieuw proberen om te hervatten.</string>
+    <string name="maps_import_file">Lokaal bestand importeren</string>
 </resources>

@@ -312,4 +312,28 @@
         <item>animals</item>
         <item>flowers</item>
     </string-array>
+    <!-- Maps screen (version 2: regional downloads) -->
+    <string name="maps_title">Maps</string>
+    <string name="maps_wifi_only">Download over Wi-Fi only</string>
+    <string name="maps_free_space">Free storage: %1$s</string>
+    <string name="maps_catalog_loading">Loading map list…</string>
+    <string name="maps_catalog_error">Could not load the map list. Check your connection or try again later.</string>
+    <string name="maps_catalog_offline">Showing saved map list (offline).</string>
+    <string name="maps_catalog_empty">No regional maps are published yet.</string>
+    <string name="maps_retry">Try again</string>
+    <string name="maps_download">Download</string>
+    <string name="maps_update">Update</string>
+    <string name="maps_downloaded">Downloaded</string>
+    <string name="maps_update_available">Update available</string>
+    <string name="maps_verifying">Verifying…</string>
+    <string name="maps_progress">%1$s / %2$s</string>
+    <string name="maps_country_count">%1$d / %2$d downloaded</string>
+    <string name="maps_delete_title">Delete map?</string>
+    <string name="maps_delete_text">The offline map and search index for %1$s (%2$s) will be removed from this phone.</string>
+    <string name="maps_delete_confirm">Delete</string>
+    <string name="maps_error_wifi">Turn off Wi-Fi only or connect to Wi-Fi to download.</string>
+    <string name="maps_error_space">Not enough free storage (need %1$s, %2$s free).</string>
+    <string name="maps_error_checksum">File check failed. Tap Try again to re-download.</string>
+    <string name="maps_error_network">Download failed. Tap Try again to resume.</string>
+    <string name="maps_import_file">Import local file</string>
 </resources>

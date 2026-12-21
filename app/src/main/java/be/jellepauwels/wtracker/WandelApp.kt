@@ -3,6 +3,7 @@ package be.jellepauwels.wtracker
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -14,11 +15,12 @@ import be.jellepauwels.wtracker.ui.search.SearchScreen
 import be.jellepauwels.wtracker.ui.hikes.HikeSummaryScreen
 import be.jellepauwels.wtracker.ui.hikes.HikesScreen
 import be.jellepauwels.wtracker.ui.map.MapScreen
+import be.jellepauwels.wtracker.ui.maps.MapsScreen
 import be.jellepauwels.wtracker.ui.settings.SettingsScreen
 import be.jellepauwels.wtracker.ui.settings.AboutScreen
 
 /** The screens of the app. Kept as a simple enum: no navigation library needed yet. */
-enum class Screen { Map, Settings, RecordingHelp, Hikes, HikeSummary, Search, About }
+enum class Screen { Map, Maps, Settings, RecordingHelp, Hikes, HikeSummary, Search, About }
 
 /**
  * Root composable. The map always stays composed (so it keeps its position);
@@ -28,10 +30,12 @@ enum class Screen { Map, Settings, RecordingHelp, Hikes, HikeSummary, Search, Ab
 fun WandelApp() {
     var screen by rememberSaveable { mutableStateOf(Screen.Map) }
     var hikeId by rememberSaveable { mutableLongStateOf(0L) }
+    var importFileTrigger by rememberSaveable { mutableIntStateOf(0) }
     // Where Back goes from the summary: the list if it was opened from there, else the map.
     var summaryFromList by rememberSaveable { mutableStateOf(false) }
 
     MapScreen(
+        onOpenMaps = { screen = Screen.Maps },
         onOpenSettings = { screen = Screen.Settings },
         onOpenRecordingHelp = { screen = Screen.RecordingHelp },
         onOpenHikes = { screen = Screen.Hikes },
@@ -41,14 +45,26 @@ fun WandelApp() {
             summaryFromList = false
             screen = Screen.HikeSummary
         },
+        importFileTrigger = importFileTrigger,
     )
 
     when (screen) {
         Screen.Map -> Unit
+        Screen.Maps -> {
+            BackHandler { screen = Screen.Map }
+            MapsScreen(
+                onBack = { screen = Screen.Map },
+                onImportLocalFile = {
+                    screen = Screen.Map
+                    importFileTrigger++
+                },
+            )
+        }
         Screen.Settings -> {
             BackHandler { screen = Screen.Map }
             SettingsScreen(
                 onBack = { screen = Screen.Map },
+                onOpenMaps = { screen = Screen.Maps },
                 onOpenRecordingHelp = { screen = Screen.RecordingHelp },
                 onOpenAbout = { screen = Screen.About },
             )

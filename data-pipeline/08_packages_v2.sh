@@ -30,11 +30,11 @@ for id in "${IDS[@]}"; do
   echo "== $id"
   dir="$OUT/$id"; mkdir -p "$dir"
   region="regions/v2/$id.geojson"
-  "$PMTILES" extract output/v2/basemap.pmtiles "$dir/basemap.pmtiles" --region="$region" >/dev/null
-  "$PMTILES" extract output/terrain.pmtiles    "$dir/terrain.pmtiles"  --region="$region" >/dev/null
-  "$PMTILES" extract output/contours.pmtiles   "$dir/contours.pmtiles" --region="$region" >/dev/null
-  "$PMTILES" extract output/routes.pmtiles     "$dir/routes.pmtiles"   --region="$region" >/dev/null
-  python3 - "$region" output/search.db "$dir/search.db" <<'PY'
+  "$PMTILES" extract output/v2/basemap.pmtiles "$dir/basemap-$id.pmtiles" --region="$region" >/dev/null
+  "$PMTILES" extract output/terrain.pmtiles    "$dir/terrain-$id.pmtiles"  --region="$region" >/dev/null
+  "$PMTILES" extract output/contours.pmtiles   "$dir/contours-$id.pmtiles" --region="$region" >/dev/null
+  "$PMTILES" extract output/routes.pmtiles     "$dir/routes-$id.pmtiles"   --region="$region" >/dev/null
+  python3 - "$region" output/search.db "$dir/search-$id.db" <<'PY'
 import os, sqlite3, sys
 from osgeo import ogr
 region, src, dst = sys.argv[1:]
