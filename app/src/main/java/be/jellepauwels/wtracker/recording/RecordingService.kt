@@ -20,15 +20,20 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import be.jellepauwels.wtracker.MainActivity
 import be.jellepauwels.wtracker.R
+import be.jellepauwels.wtracker.settings.AppSettings
 import be.jellepauwels.wtracker.data.Hike
 import be.jellepauwels.wtracker.data.HikeState
 import be.jellepauwels.wtracker.data.PointFlag
 import be.jellepauwels.wtracker.data.TrackPoint
 import be.jellepauwels.wtracker.data.WandelDatabase
+import be.jellepauwels.wtracker.data.height
 import be.jellepauwels.wtracker.location.GnssFullTracking
+import be.jellepauwels.wtracker.settings.BodySettings
 import be.jellepauwels.wtracker.stats.Run
 import be.jellepauwels.wtracker.stats.RunEnd
 import be.jellepauwels.wtracker.stats.StatsCalculator
+import be.jellepauwels.wtracker.stats.ElevationCalculator
+import be.jellepauwels.wtracker.stats.HikeStats
 import be.jellepauwels.wtracker.stats.StatsPoint
 import be.jellepauwels.wtracker.trackfilter.FilterEvent
 import be.jellepauwels.wtracker.trackfilter.FilterResult
@@ -61,6 +66,9 @@ class RecordingService : Service() {
     private val dao by lazy { WandelDatabase.get(this).hikeDao() }
     private val locationManager by lazy { getSystemService(LOCATION_SERVICE) as LocationManager }
     private val fullTracking by lazy { GnssFullTracking(this) }
+    private var heights: Heights? = null
+    /** GPS altitude minus height above sea level here; changes only slowly over a country. */
+    @Volatile private var geoidOffset: Double? = null
     private val notificationManager by lazy { getSystemService(NOTIFICATION_SERVICE) as NotificationManager }
     private val listener = LocationListener { onLocation(it) }
 
@@ -88,6 +96,7 @@ class RecordingService : Service() {
 
     private fun startInForeground() {
         createChannels()
+        if (heights == null) heights = Heights(this)
         ServiceCompat.startForeground(
             this, NOTIFICATION_ID, buildNotification(null),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION,
@@ -110,7 +119,9 @@ class RecordingService : Service() {
                 starting = false
                 runs += Run(now)
                 RecordingState.mutableTrack.value = emptyList()
+                RecordingState.mutableProfile.value = emptyList()
                 RecordingState.mutable.value = Recording(hikeId = id)
+                saveRuns()
                 requestLocation()
             }
         }
@@ -122,14 +133,30 @@ class RecordingService : Service() {
         fullTracking.stop()
         notificationManager.cancel(ALERT_ID)
         val recording = RecordingState.recording.value
+        val end = System.currentTimeMillis()
+        closeRun(end, RunEnd.Manual)
+        // The numbers of the summary: the same calculation the summary screen repeats later.
+        val final = if (recording != null && runs.isNotEmpty()) computeStats(end) else null
+        val finalRuns = recording?.let { HikeReplay.toHikeRuns(it.hikeId, runs) }
         RecordingState.mutable.value = null
         RecordingState.mutableTrack.value = emptyList()
+        RecordingState.mutableProfile.value = emptyList()
         scope.launch {
             withContext(NonCancellable) {
                 writeLock.withLock {
                     recording?.let { r ->
+                        finalRuns?.let { dao.replaceRuns(r.hikeId, it) }
                         dao.hike(r.hikeId)?.let {
-                            dao.updateHike(it.copy(endTime = System.currentTimeMillis(), state = HikeState.Finished))
+                            dao.updateHike(
+                                it.copy(
+                                    endTime = end,
+                                    state = HikeState.Finished,
+                                    distanceM = final?.distanceM ?: 0.0,
+                                    totalMs = final?.totalMs ?: 0,
+                                    ascentM = final?.elevation?.ascentM ?: 0.0,
+                                    kcal = final?.kcal,
+                                ),
+                            )
                         }
                     }
                 }
@@ -151,9 +178,10 @@ class RecordingService : Service() {
         starting = true
         startInForeground()
         scope.launch {
-            val (hike, points) = writeLock.withLock {
+            val (hike, points, savedRuns) = writeLock.withLock {
                 val found = dao.hike(hikeId)
-                found to if (found != null) dao.points(hikeId) else emptyList()
+                if (found != null) Triple(found, dao.points(hikeId), HikeReplay.runsFrom(dao.runs(hikeId)))
+                else Triple(null, emptyList(), emptyList())
             }
             if (hike == null) {
                 launch(Dispatchers.Main) {
@@ -178,13 +206,17 @@ class RecordingService : Service() {
                         filter.newSegment()
                         RecordingState.newSegment()
                     }
-                    if (p.flag != PointFlag.Vehicle) {
-                        val raw = RawPoint(p.time, p.lat, p.lon, p.accuracy, p.speed)
-                        applyResult(raw, filter.add(raw))
-                    }
+                    // All points through the filter, exactly as live (see HikeReplay).
+                    val raw = RawPoint(p.time, p.lat, p.lon, p.accuracy, p.speed)
+                    applyResult(raw, filter.add(raw), p.height)
                     previous = p
                 }
                 previous?.let { closeRun(it.time, RunEnd.Manual) }
+                // Saved pause times are more exact than the segments; the open run ends at the last point.
+                if (savedRuns.isNotEmpty()) {
+                    runs.clear()
+                    runs += savedRuns.map { if (it.end == null) it.copy(end = maxOf(previous?.time ?: it.start, it.start)) else it }
+                }
                 segment = (points.maxOfOrNull { it.segment } ?: -1) + 1
                 filter.newSegment()
                 RecordingState.newSegment()
@@ -194,8 +226,9 @@ class RecordingService : Service() {
                 RecordingState.mutable.value = Recording(
                     hikeId = hikeId,
                     elapsedBeforeMs = elapsed,
-                    stats = StatsCalculator.compute(runs, statsPoints, now),
+                    stats = computeStats(now),
                 )
+                saveRuns()
                 setHikeState(hikeId, HikeState.Recording)
                 requestLocation()
             }
@@ -237,6 +270,7 @@ class RecordingService : Service() {
         filter.newSegment() // Do not count the distance covered during the pause.
         RecordingState.newSegment()
         runs += Run(System.currentTimeMillis())
+        saveRuns()
         val running = recording.copy(paused = false, vehicle = false, runningSince = SystemClock.elapsedRealtime())
         RecordingState.mutable.value = running
         notificationManager.notify(NOTIFICATION_ID, buildNotification(running))
@@ -247,6 +281,14 @@ class RecordingService : Service() {
     private fun closeRun(end: Long, endedBy: RunEnd) {
         val last = runs.lastOrNull() ?: return
         if (last.end == null) runs[runs.size - 1] = last.copy(end = maxOf(end, last.start), endedBy = endedBy)
+        saveRuns()
+    }
+
+    /** Keeps the pause times in the database, so the hike can be recalculated exactly later. */
+    private fun saveRuns() {
+        val hikeId = RecordingState.recording.value?.hikeId ?: return
+        val copy = HikeReplay.toHikeRuns(hikeId, runs)
+        scope.launch { writeLock.withLock { dao.replaceRuns(hikeId, copy) } }
     }
 
     private fun setHikeState(hikeId: Long, state: HikeState) {
@@ -259,7 +301,11 @@ class RecordingService : Service() {
     private fun requestLocation() {
         locationManager.removeUpdates(listener)
         locationManager.requestLocationUpdates(
-            LocationManager.GPS_PROVIDER, INTERVAL_MS, 0f, listener, Looper.getMainLooper(),
+            LocationManager.GPS_PROVIDER,
+            AppSettings.get(this).gpsIntervalS * 1000L,
+            0f,
+            listener,
+            Looper.getMainLooper(),
         )
         fullTracking.start()
     }
@@ -283,7 +329,6 @@ class RecordingService : Service() {
             altitude = if (location.hasAltitude()) location.altitude else null,
         )
         val result = filter.add(raw)
-
         // Manual pause watch: only persist points if walking actually resumed near the pause spot.
         if (recording.paused && !recording.vehicle) {
             when (result.event) {
@@ -298,22 +343,29 @@ class RecordingService : Service() {
             return
         }
 
-        applyResult(raw, result)
+        val gpsAltitude = raw.altitude
+        val elevation = heights?.elevation(location.latitude, location.longitude)
+        // Fallback without elevation data: GPS altitude corrected with the last known offset.
+        val offset = geoidOffset
+        applyResult(raw, result, elevation ?: if (gpsAltitude != null && offset != null) gpsAltitude - offset else null)
 
         val point = TrackPoint(
             hikeId = recording.hikeId,
             time = location.time,
             lat = location.latitude,
             lon = location.longitude,
-            altitude = raw.altitude,
+            altitude = gpsAltitude,
+            elevation = elevation,
             accuracy = raw.accuracy,
             speed = raw.speed,
             flag = result.flag.toPointFlag(),
             segment = segment,
         )
         scope.launch {
+            val msl = gpsAltitude?.let { heights?.altitudeMsl(point.lat, point.lon, it) }
+            if (msl != null) geoidOffset = gpsAltitude - msl
             writeLock.withLock {
-                dao.insertPoint(point)
+                dao.insertPoint(point.copy(altitudeMsl = msl))
                 result.relabel.forEach { (p, flag) -> dao.setFlag(recording.hikeId, p.time, flag.toPointFlag()) }
             }
         }
@@ -336,7 +388,7 @@ class RecordingService : Service() {
             FilterEvent.AutoResumed, FilterEvent.PauseMovedAway, null -> Unit
         }
         val now = System.currentTimeMillis()
-        updated = updated.copy(stats = StatsCalculator.compute(runs, statsPoints, now))
+        updated = updated.copy(stats = computeStats(now))
         RecordingState.mutable.value = updated
         notificationManager.notify(NOTIFICATION_ID, buildNotification(updated))
     }
@@ -351,19 +403,22 @@ class RecordingService : Service() {
         val firstTime = resumedPoints.first().time
         val runStart = maxOf(firstTime, runs.lastOrNull()?.end ?: firstTime)
         runs += Run(runStart)
+        saveRuns()
         RecordingState.newSegment()
-        resumedPoints.forEachIndexed { index, p ->
+        val offset = geoidOffset
+        val dbPoints = resumedPoints.mapIndexed { index, p ->
             val stepDistance = if (index == 0) 0.0 else TrackFilter.distance(resumedPoints[index - 1], p)
-            statsPoints += StatsPoint(p.time, p.lat, p.lon, stepDistance)
+            val elevation = heights?.elevation(p.lat, p.lon)
+            val height = elevation ?: if (p.altitude != null && offset != null) p.altitude - offset else null
+            statsPoints += StatsPoint(p.time, p.lat, p.lon, stepDistance, height)
             RecordingState.addPoint(LatLon(p.lat, p.lon))
-        }
-        val dbPoints = resumedPoints.map { p ->
             TrackPoint(
                 hikeId = recording.hikeId,
                 time = p.time,
                 lat = p.lat,
                 lon = p.lon,
                 altitude = p.altitude,
+                elevation = elevation,
                 accuracy = p.accuracy,
                 speed = p.speed,
                 flag = PointFlag.Valid,
@@ -371,8 +426,13 @@ class RecordingService : Service() {
             )
         }
         scope.launch {
+            val withMsl = dbPoints.map { pt ->
+                val msl = pt.altitude?.let { heights?.altitudeMsl(pt.lat, pt.lon, it) }
+                if (msl != null && pt.altitude != null) geoidOffset = pt.altitude - msl
+                pt.copy(altitudeMsl = msl)
+            }
             writeLock.withLock {
-                dbPoints.forEach { dao.insertPoint(it) }
+                withMsl.forEach { dao.insertPoint(it) }
                 dao.hike(recording.hikeId)?.let { dao.updateHike(it.copy(state = HikeState.Recording)) }
             }
         }
@@ -382,7 +442,7 @@ class RecordingService : Service() {
             paused = false,
             vehicle = false,
             runningSince = SystemClock.elapsedRealtime() - resumedAgoMs,
-            stats = StatsCalculator.compute(runs, statsPoints, now),
+            stats = computeStats(now),
         )
         RecordingState.mutable.value = running
         notificationManager.notify(NOTIFICATION_ID, buildNotification(running))
@@ -390,10 +450,16 @@ class RecordingService : Service() {
         requestLocation()
     }
 
+    /** Statistics and elevation profile of everything recorded so far. */
+    private fun computeStats(now: Long): HikeStats {
+        RecordingState.mutableProfile.value = ElevationCalculator.profile(runs, statsPoints)
+        return StatsCalculator.compute(runs, statsPoints, now, BodySettings.body(this))
+    }
+
     /** Statistics and drawn track for one filtered point. */
-    private fun applyResult(raw: RawPoint, result: FilterResult) {
+    private fun applyResult(raw: RawPoint, result: FilterResult, height: Double?) {
         if (result.flag == Flag.Valid || result.flag == Flag.Estimated) {
-            statsPoints += StatsPoint(raw.time, raw.lat, raw.lon, result.distanceM)
+            statsPoints += StatsPoint(raw.time, raw.lat, raw.lon, result.distanceM, height)
         }
         if (result.newSegment) RecordingState.newSegment()
         result.drawn.forEach { RecordingState.addPoint(LatLon(it.lat, it.lon)) }
@@ -493,6 +559,8 @@ class RecordingService : Service() {
     }
 
     override fun onDestroy() {
+        heights?.close()
+        heights = null
         locationManager.removeUpdates(listener)
         fullTracking.stop()
         scope.cancel()
@@ -510,7 +578,6 @@ class RecordingService : Service() {
         private const val ALERT_CHANNEL_ID = "recording_alerts"
         private const val NOTIFICATION_ID = 1
         private const val ALERT_ID = 2
-        private const val INTERVAL_MS = 1000L
         /** Low-frequency GPS watch during manual pause, to auto-resume when walking resumes nearby. */
         private const val PAUSE_INTERVAL_MS = 10_000L
 

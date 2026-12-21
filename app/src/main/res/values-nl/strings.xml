@@ -4,11 +4,11 @@
     <string name="settings_title">Instellingen</string>
     <string name="action_back">Terug</string>
     <string name="action_open_settings">Instellingen openen</string>
-    <string name="action_import_maps">Kaartbestanden importeren</string>
+    <string name="action_import_maps">Kaart of GPX importeren</string>
     <string name="import_busy">Kaartbestand importeren…</string>
     <string name="import_progress">Kaartbestand importeren… %1$d%%</string>
     <string name="import_done">Kaart geïmporteerd: %1$s</string>
-    <string name="import_not_pmtiles">Dit is geen kaartbestand (.pmtiles).</string>
+    <string name="import_not_pmtiles">Dit is geen kaartbestand (.pmtiles) of GPX-bestand (.gpx).</string>
     <string name="import_no_space">Niet genoeg vrije opslag op de telefoon.</string>
     <string name="import_failed">Importeren mislukt: %1$s</string>
     <string name="map_empty_hint">Nog geen kaart. Importeer een kaartbestand (.pmtiles) met de knop linksboven.</string>
@@ -42,8 +42,6 @@
     <string name="interrupted_text">De opname van %1$s is onderbroken, bijvoorbeeld omdat de telefoon de app heeft afgesloten. Wil je verder opnemen of de wandeling bewaren zoals ze is?</string>
     <string name="interrupted_save">Bewaren</string>
     <string name="gpx_share">Wandeling delen als GPX</string>
-    <string name="stopped_title">Wandeling bewaard</string>
-    <string name="stopped_text">%1$s in %2$s.</string>
     <string name="action_ok">OK</string>
     <string name="help_title">Opname stopt vanzelf?</string>
     <string name="help_battery_ok">✓ Android beperkt wtracker niet om batterij te sparen.</string>
@@ -95,4 +93,216 @@
     <string name="gps_satellites">%1$d van %2$d satellieten</string>
     <string name="gps_dual_frequency">L1+L5</string>
     <string name="legend_heritage">Erfgoed: kasteel, fort, ruïne, monument</string>
+    <string name="stat_ascent">↑ Stijgen</string>
+    <string name="stat_descent">↓ Dalen</string>
+    <string name="stat_highest">Hoogste punt</string>
+    <string name="stat_lowest">Laagste punt</string>
+    <string name="settings_body_title">Schatting calorieën</string>
+    <string name="settings_weight">Lichaamsgewicht</string>
+    <string name="settings_backpack">Rugzak (optioneel)</string>
+    <string name="settings_body_note">Wordt alleen op deze telefoon bewaard. Zonder lichaamsgewicht worden geen calorieën getoond.</string>
+    <string name="stat_kcal">Verbruik (schatting)</string>
+    <string name="stat_kcal_value">%1$d kcal</string>
+    <string name="action_cancel">Annuleren</string>
+    <string name="hikes_title">Mijn wandelingen</string>
+    <string name="hikes_empty">Nog geen wandelingen. Neem er een op met de knop onderaan de kaart.</string>
+    <string name="hike_rename">Naam wijzigen</string>
+    <string name="hike_delete">Verwijderen</string>
+    <string name="hike_delete_title">Wandeling verwijderen?</string>
+    <string name="hike_delete_text">%1$s wordt definitief verwijderd. Dit kan niet ongedaan gemaakt worden.</string>
+    <string name="hike_ignored">%1$s niet meegeteld (voertuig of GPS-sprongen), grijs gestreept op de kaart.</string>
+    <string name="action_share">Delen</string>
+    <string name="share_image">Afbeelding (kaart en cijfers)</string>
+    <string name="share_gpx">GPX-bestand</string>
+    <string name="section_pace">Tempo</string>
+    <string name="section_elevation">Hoogte</string>
+    <string name="section_energy">Energie</string>
+    <string name="hikes_month">%1$s · %2$s · %3$s</string>
+    <string name="hikes_default_name">Wandeling om %1$s</string>
+    <plurals name="hikes_count">
+        <item quantity="one">%d wandeling</item>
+        <item quantity="other">%d wandelingen</item>
+    </plurals>
+    <string name="hikes_label">wandelingen</string>
+    <string name="layer_gr">GR-paden en streekpaden</string>
+    <string name="layer_nodes">Wandelknooppunten</string>
+    <string name="layer_mtb">MTB-paden</string>
+    <string name="legend_gr">GR-pad of streekpad (tik voor de naam)</string>
+    <string name="legend_nodes">Wandelknooppunt met nummer</string>
+    <string name="legend_mtb">Pad bedoeld voor mountainbikes</string>
+    <string name="route_iwn">Internationale wandelroute</string>
+    <string name="route_nwn">Nationale wandelroute (GR, LAW)</string>
+    <string name="route_rwn">Regionale wandelroute (streek-GR)</string>
+    <string name="route_hide">Route verbergen</string>
+    <string name="route_summary">%1$s · ↑ %2$d m · ± %3$s</string>
+    <string name="route_progress">Gedaan %1$s · Nog %2$s</string>
+    <string name="route_off">Naast de route (%1$s ervan)</string>
+    <string name="route_imported">Route geïmporteerd: %1$s</string>
+    <string name="route_not_gpx">Dit GPX-bestand bevat geen track of route.</string>
+    <string name="tab_hikes">Wandelingen</string>
+    <string name="tab_routes">Routes</string>
+    <string name="routes_empty">Nog geen routes. Importeer een GPX-bestand met de knop linksboven op de kaart, of open er een vanuit een andere app.</string>
+    <string name="route_show">Tonen op de kaart</string>
+    <string name="route_on_map">Op de kaart</string>
+    <string name="route_delete_title">Route verwijderen?</string>
+    <string name="action_more">Meer</string>
+    <string name="action_search">Zoeken</string>
+    <string name="search_hint">Plaats, top of route</string>
+    <string name="search_missing">Het zoekbestand (search.db) is nog niet geïmporteerd.</string>
+    <string name="search_nothing">Niets gevonden.</string>
+    <string name="search_near">bij %1$s</string>
+    <string name="kind_city">Stad</string>
+    <string name="kind_town">Plaats</string>
+    <string name="kind_municipality">Gemeente</string>
+    <string name="kind_village">Dorp</string>
+    <string name="kind_suburb">Wijk</string>
+    <string name="kind_hamlet">Gehucht</string>
+    <string name="kind_locality">Plaatsnaam</string>
+    <string name="kind_peak">Top</string>
+    <string name="kind_viewpoint">Uitzichtpunt</string>
+    <string name="kind_nature">Bos of natuurgebied</string>
+    <string name="kind_route">Wandelroute</string>
+    <string name="kind_place">Plaats</string>
+    <string name="settings_general">Algemeen</string>
+    <string name="settings_language">Taal</string>
+    <string name="settings_language_system">Zoals de telefoon</string>
+    <string name="settings_start_orientation">Kaart bij het opstarten</string>
+    <string name="settings_orientation_last">Zoals de vorige keer</string>
+    <string name="settings_orientation_north">Noord boven</string>
+    <string name="settings_orientation_heading">Draait mee met je wandelrichting</string>
+    <string name="settings_show_on_screen">Toon op scherm</string>
+    <string name="settings_show_elevation">Huidige hoogte</string>
+    <string name="settings_show_gps">GPS-kwaliteit</string>
+    <string name="settings_show_scale">Schaalbalk</string>
+    <string name="settings_recording">Opname</string>
+    <string name="settings_gps_interval">GPS-positie elke</string>
+    <plurals name="settings_seconds">
+        <item quantity="one">%d seconde</item>
+        <item quantity="other">%d seconden</item>
+    </plurals>
+    <string name="settings_gps_interval_note">Elke seconde is het nauwkeurigst. Minder vaak spaart wat batterij. Geldt vanaf de volgende opname.</string>
+    <string name="settings_keep_screen_on">Scherm aan laten tijdens een opname</string>
+    <string name="settings_keep_screen_on_note">Handig om naar de kaart te blijven kijken, maar kost veel meer batterij.</string>
+    <string name="about_title">Over</string>
+    <string name="about_intro">Een wandelapp voor offline kaarten, wandelingen opnemen en GPX-routes volgen. Alles blijft op deze telefoon.</string>
+    <string name="about_data_title">Kaartgegevens</string>
+    <string name="about_osm">© OpenStreetMap-bijdragers (ODbL): wegen, paden, plaatsen, wandelroutes, zoeken</string>
+    <string name="about_protomaps">Protomaps: basiskaart</string>
+    <string name="about_terrain">Mapterhorn, met Copernicus DEM en andere hoogtedata: reliëf, hoogtelijnen, hoogtes</string>
+    <string name="about_natural_earth">Natural Earth: landsgrenzen om de kaarten uit te knippen</string>
+    <string name="about_fonts">Noto Sans (SIL Open Font License)</string>
+    <string name="about_code_title">Software</string>
+    <string name="about_maplibre">MapLibre Native (BSD-licentie)</string>
+    <string name="about_privacy">wtracker heeft geen internettoegang: je wandelingen, routes en positie verlaten de telefoon nooit, tenzij je ze zelf deelt.</string>
+    <string name="gps_quality_good">GPS goed</string>
+    <string name="gps_quality_fair">GPS matig</string>
+    <string name="gps_quality_weak">GPS zwak</string>
+    <string name="gps_quality_searching">GPS zoekt</string>
+    <string name="settings_gps">GPS</string>
+    <string name="settings_gps_accuracy">Nauwkeurigheid</string>
+    <string name="settings_gps_used">Satellieten gebruikt</string>
+    <string name="settings_gps_visible">Satellieten zichtbaar</string>
+    <string name="settings_gps_dual">Tweede frequentie (L5)</string>
+    <string name="settings_gps_note">Groen: nauwkeurig tot %1$d m of beter. Oranje: tot %2$d m. Rood: minder nauwkeurig. Grijs: nog aan het zoeken. Onder open hemel is de GPS meestal binnen een minuut groen.</string>
+    <string name="route_link_website">Website</string>
+    <string name="route_link_waymarked">Kaart en profiel (Waymarked Trails)</string>
+    <string name="route_link_no_browser">Geen browser gevonden om de link te openen</string>
+    <string name="fullscreen_close">Volledig scherm sluiten</string>
+    <string name="place_save_title">Sla dit punt op</string>
+    <string name="place_edit_title">Punt bewerken</string>
+    <string name="place_name">Naam</string>
+    <string name="place_note">Notitie</string>
+    <string name="place_save">Opslaan</string>
+    <string name="place_cancel">Annuleren</string>
+    <string name="place_saved">Punt opgeslagen</string>
+    <string name="location_long_press">Lang drukken: sla dit punt op</string>
+    <string name="place_photo_camera">Camera</string>
+    <string name="place_photo_gallery">Galerij</string>
+    <string name="place_photo_remove">Foto weg</string>
+    <string name="place_photo_failed">De foto kon niet gelezen worden</string>
+    <string name="place_tags">Tags</string>
+    <string name="place_tag_add">Tag toevoegen</string>
+    <string name="place_tag_remove">Tag %1$s weghalen</string>
+    <string name="place_tag_hide">%1$s niet meer voorstellen</string>
+    <string name="place_unnamed">Punt van %1$s</string>
+    <string name="place_height">%1$d m</string>
+    <string name="place_edit">Bewerken</string>
+    <string name="place_delete">Wissen</string>
+    <string name="place_delete_title">Dit punt wissen?</string>
+    <string name="place_delete_text">Het punt en de foto in wtracker worden gewist. Een kopie in je galerij blijft staan.</string>
+    <string name="layer_places">Mijn punten</string>
+    <string name="tab_places">Punten</string>
+    <string name="places_empty">Nog geen opgeslagen punten. Druk op de kaart lang op de knop &quot;mijn locatie&quot; om er een op te slaan.</string>
+    <string name="places_filter_all">Alles</string>
+    <string name="route_already_there">Deze route staat al in je lijst: %1$s</string>
+    <string name="routes_search">Zoek op naam</string>
+    <string name="routes_sort_newest">Nieuwste</string>
+    <string name="routes_sort_name">Naam</string>
+    <string name="routes_sort_distance">Afstand</string>
+    <plurals name="routes_duplicates">
+        <item quantity="one">%1$d route is een kopie</item>
+        <item quantity="other">%1$d routes zijn kopieën</item>
+    </plurals>
+    <string name="routes_cleanup">Opruimen</string>
+    <string name="routes_cleanup_title">Kopieën wissen?</string>
+    <plurals name="routes_cleanup_text">
+        <item quantity="one">%1$d kopie van een route die meer dan eens geïmporteerd werd, wordt gewist. De eerste import blijft staan.</item>
+        <item quantity="other">%1$d kopieën van routes die meer dan eens geïmporteerd werden, worden gewist. De eerste import van elke route blijft staan.</item>
+    </plurals>
+    <string name="places_share_photos">Foto\'s delen (%1$d)</string>
+    <string name="places_share_title">Foto\'s van mijn punten</string>
+    <string name="coverage_title">Kaart ontbreekt voor een deel van deze route</string>
+    <string name="coverage_text">Op deze telefoon staat geen kaart van: %1$s. Regio\'s downloaden komt later; tot dan zie je de route daar zonder kaart.</string>
+    <string name="coverage_list">Geen kaart: %1$s</string>
+    <string name="coverage_unknown_region">buiten de bekende regio\'s</string>
+    <string name="routes_sort_nearby">Dichtbij</string>
+    <string name="country_belgium">België</string>
+    <string name="country_netherlands">Nederland</string>
+    <string name="country_luxembourg">Luxemburg</string>
+    <string name="country_france">Frankrijk</string>
+    <string name="places_select">Selecteren</string>
+    <string name="places_select_all">Alles selecteren</string>
+    <string name="places_select_none">Niets selecteren</string>
+    <plurals name="places_selected">
+        <item quantity="one">%1$d geselecteerd</item>
+        <item quantity="other">%1$d geselecteerd</item>
+    </plurals>
+    <plurals name="places_delete_title">
+        <item quantity="one">%1$d punt wissen?</item>
+        <item quantity="other">%1$d punten wissen?</item>
+    </plurals>
+    <string name="places_export">Exporteren naar map (%1$d)</string>
+    <string name="places_exporting">Bezig met exporteren…</string>
+    <string name="places_export_no_tag">zonder tag</string>
+    <string name="places_export_done_title">Export klaar</string>
+    <plurals name="places_export_added">
+        <item quantity="one">%1$d nieuwe foto in %2$s, een map per tag.</item>
+        <item quantity="other">%1$d nieuwe foto\'s in %2$s, een map per tag.</item>
+    </plurals>
+    <plurals name="places_export_skipped">
+        <item quantity="one">%1$d foto stond er al.</item>
+        <item quantity="other">%1$d foto\'s stonden er al.</item>
+    </plurals>
+    <plurals name="places_export_failed">
+        <item quantity="one">%1$d foto kon niet geschreven worden.</item>
+        <item quantity="other">%1$d foto\'s konden niet geschreven worden.</item>
+    </plurals>
+    <string name="places_export_other_folder">Andere map kiezen</string>
+    <string name="places_open_folder">Open map</string>
+    <string name="places_open_folder_failed">Geen app gevonden die deze map kan openen</string>
+    <!-- Tags die voorgesteld worden voor er tags gebruikt zijn. Kleine letters. -->
+    <string-array name="place_tag_starters">
+        <item>kerk</item>
+        <item>kapel</item>
+        <item>uitzicht</item>
+        <item>bank</item>
+        <item>picknick</item>
+        <item>hangmatplek</item>
+        <item>kasteel</item>
+        <item>molen</item>
+        <item>bron</item>
+        <item>paddenstoel</item>
+        <item>dieren</item>
+        <item>bloemen</item>
+    </string-array>
 </resources>

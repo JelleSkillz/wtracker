@@ -29,9 +29,11 @@ private val START_POSITION = CameraPosition.Builder()
 
 /** Creates a [MapView] and forwards the Compose lifecycle to it. */
 @Composable
-internal fun rememberMapViewWithLifecycle(context: Context): MapView {
+internal fun rememberMapViewWithLifecycle(context: Context, textureMode: Boolean = false): MapView {
     val mapView = remember {
-        MapView(context).apply {
+        val options = org.maplibre.android.maps.MapLibreMapOptions.createFromAttributes(context)
+            .textureMode(textureMode)
+        MapView(context, options).apply {
             onCreate(Bundle())
             getMapAsync { map ->
                 map.cameraPosition = START_POSITION

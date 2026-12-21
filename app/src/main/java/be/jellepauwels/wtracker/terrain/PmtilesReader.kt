@@ -36,6 +36,7 @@ class PmtilesReader(file: File) : Closeable {
         }
     }
 
+    val minZoom get() = header.minZoom
     val maxZoom get() = header.maxZoom
 
     /** The raw tile bytes, or null when the file has no tile there. */

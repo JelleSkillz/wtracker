@@ -9,9 +9,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import be.jellepauwels.wtracker.R
 import be.jellepauwels.wtracker.data.Hike
-import be.jellepauwels.wtracker.recording.Recording
-import be.jellepauwels.wtracker.ui.formatDistance
-import be.jellepauwels.wtracker.ui.formatDuration
 
 @Composable
 internal fun BatteryWarningDialog(onFix: () -> Unit, onDismiss: () -> Unit) {
@@ -24,34 +21,6 @@ internal fun BatteryWarningDialog(onFix: () -> Unit, onDismiss: () -> Unit) {
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_later)) }
-        },
-    )
-}
-
-@Composable
-internal fun StoppedHikeDialog(
-    hike: Recording,
-    onShareGpx: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val context = LocalContext.current
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.stopped_title)) },
-        text = {
-            Text(
-                stringResource(
-                    R.string.stopped_text,
-                    formatDistance(context, hike.distanceM),
-                    formatDuration(hike.elapsedMs()),
-                ),
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_ok)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onShareGpx) { Text(stringResource(R.string.gpx_share)) }
         },
     )
 }

@@ -48,7 +48,11 @@ object MapStyle {
         if (basemaps.isEmpty()) setBackground(layers, MapColors.EMPTY_BACKGROUND)
         addHillshade(sources, layers, files.terrains)
         addContours(sources, layers, files.contours)
+        addRoutes(sources, layers, files.routes)
+        addImportedRoute(sources, layers)
         addRecordedTrack(sources, layers)
+        addPlaces(sources, layers)
+        addSearchPin(sources, layers)
         template.put("layers", JSONArray(layers))
         return template.toString()
     }
@@ -174,6 +178,202 @@ object MapStyle {
         }
     }
 
+    /**
+     * Hiking routes, node numbers and MTB paths from routes*.pmtiles, above the roads and
+     * below the labels and the own tracks (README "Volgorde van lagen").
+     */
+    private fun addRoutes(sources: JSONObject, layers: MutableList<JSONObject>, routes: List<File>) {
+        routes.forEachIndexed { i, file ->
+            val sourceId = "$ROUTES_SOURCE-$i"
+            sources.put(sourceId, JSONObject().put("type", "vector").put("url", "pmtiles://file://${file.absolutePath}"))
+            fun layer(id: String, type: String, sourceLayer: String, minZoom: Int) = JSONObject()
+                .put("id", "$id-$i").put("type", type).put("source", sourceId)
+                .put("source-layer", sourceLayer).put("minzoom", minZoom)
+
+            val lines = listOf(
+                layer(MTB_LAYER, "line", "mtb", MTB_MIN_ZOOM)
+                    .put("layout", JSONObject().put("line-join", "round"))
+                    .put("paint", JSONObject()
+                        .put("line-color", MapColors.MTB)
+                        .put("line-dasharray", JSONArray("[1, 1.2]"))
+                        .put("line-width", JSONArray("""["interpolate", ["linear"], ["zoom"], 11, 1.2, 16, 3]"""))),
+                layer("$GR_LAYER-casing", "line", "hiking", GR_MIN_ZOOM)
+                    .put("layout", JSONObject().put("line-join", "round"))
+                    .put("paint", JSONObject()
+                        .put("line-color", MapColors.GR_WHITE)
+                        .put("line-width", JSONArray("""["interpolate", ["linear"], ["zoom"], 8, 1.5, 16, 4]"""))),
+                layer("$GR_LAYER-line", "line", "hiking", GR_MIN_ZOOM)
+                    .put("paint", JSONObject()
+                        .put("line-color", MapColors.GR_RED)
+                        .put("line-dasharray", JSONArray("[2, 2]"))
+                        .put("line-width", JSONArray("""["interpolate", ["linear"], ["zoom"], 8, 1, 16, 2.5]"""))),
+            )
+            for (l in lines) layers.add(firstSymbolIndex(layers), l)
+
+            // Glow under a route found with the search (filter set at runtime).
+            val highlight = layer(SEARCH_HIGHLIGHT_LAYER, "line", "hiking", 0)
+                .put("filter", JSONArray("""["==", ["get", "ref"], ""]"""))
+                .put("layout", JSONObject().put("line-join", "round").put("line-cap", "round"))
+                .put("paint", JSONObject()
+                    .put("line-color", MapColors.SEARCH_HIGHLIGHT)
+                    .put("line-opacity", 0.7)
+                    .put("line-width", JSONArray("""["interpolate", ["linear"], ["zoom"], 6, 6, 16, 12]""")))
+            layers.add(indexOf(layers, "$GR_LAYER-casing-$i"), highlight)
+
+            val label = layer("$GR_LAYER-label", "symbol", "hiking", GR_LABEL_MIN_ZOOM)
+                .put("layout", JSONObject()
+                    .put("symbol-placement", "line")
+                    .put("text-field", JSONArray("""["get", "ref"]"""))
+                    .put("text-font", JSONArray("""["Noto Sans Medium"]"""))
+                    .put("text-size", 11)
+                    .put("symbol-spacing", 400))
+                .put("paint", JSONObject()
+                    .put("text-color", MapColors.GR_RED)
+                    .put("text-halo-color", "#FFFFFF")
+                    .put("text-halo-width", 1.5))
+            val nodeCircle = layer("$NODE_LAYER-circle", "circle", "nodes", NODE_MIN_ZOOM)
+                .put("paint", JSONObject()
+                    .put("circle-radius", 9)
+                    .put("circle-color", "#FFFFFF")
+                    .put("circle-stroke-color", MapColors.NODE)
+                    .put("circle-stroke-width", 1.5))
+            val nodeLabel = layer("$NODE_LAYER-label", "symbol", "nodes", NODE_MIN_ZOOM)
+                .put("layout", JSONObject()
+                    .put("text-field", JSONArray("""["get", "ref"]"""))
+                    .put("text-font", JSONArray("""["Noto Sans Medium"]"""))
+                    .put("text-size", 10)
+                    .put("text-allow-overlap", true)
+                    .put("text-ignore-placement", true))
+                .put("paint", JSONObject().put("text-color", MapColors.NODE))
+            // Below the place and street names, above everything else.
+            for (l in listOf(label, nodeCircle, nodeLabel)) layers.add(firstSymbolIndex(layers), l)
+        }
+    }
+
+    /**
+     * The imported route (dark blue, no outline) with start and end points, below the
+     * recorded track so pink lies on top of blue. Filled in at runtime, see [IMPORTED_ROUTE_SOURCE].
+     */
+    private fun addImportedRoute(sources: JSONObject, layers: MutableList<JSONObject>) {
+        sources.put(
+            IMPORTED_ROUTE_SOURCE,
+            JSONObject().put("type", "geojson")
+                .put("data", JSONObject().put("type", "FeatureCollection").put("features", JSONArray())),
+        )
+        val line = JSONObject()
+            .put("id", "$IMPORTED_ROUTE_SOURCE-line")
+            .put("type", "line")
+            .put("source", IMPORTED_ROUTE_SOURCE)
+            .put("filter", JSONArray("""["in", ["geometry-type"], ["literal", ["LineString", "MultiLineString"]]]"""))
+            .put("layout", JSONObject().put("line-cap", "round").put("line-join", "round"))
+            .put("paint", JSONObject().put("line-color", MapColors.IMPORTED_ROUTE).put("line-width", 5))
+        val ends = JSONObject()
+            .put("id", "$IMPORTED_ROUTE_SOURCE-ends")
+            .put("type", "circle")
+            .put("source", IMPORTED_ROUTE_SOURCE)
+            .put("filter", JSONArray("""["==", ["geometry-type"], "Point"]"""))
+            .put("paint", JSONObject()
+                // The start is bigger: it holds the arrow with the walking direction.
+                .put("circle-radius", JSONArray("""["case", ["has", "start"], 10, 7]"""))
+                .put("circle-color", JSONArray("""["get", "color"]"""))
+                .put("circle-stroke-color", "#FFFFFF")
+                .put("circle-stroke-width", 2))
+        val arrow = JSONObject()
+            .put("id", "$IMPORTED_ROUTE_SOURCE-arrow")
+            .put("type", "symbol")
+            .put("source", IMPORTED_ROUTE_SOURCE)
+            .put("filter", JSONArray("""["has", "bearing"]"""))
+            .put("layout", JSONObject()
+                .put("icon-image", ROUTE_ARROW_ICON)
+                .put("icon-rotate", JSONArray("""["get", "bearing"]"""))
+                .put("icon-rotation-alignment", "map")
+                .put("icon-allow-overlap", true)
+                .put("icon-ignore-placement", true))
+        layers.add(firstSymbolIndex(layers), line)
+        layers.add(firstSymbolIndex(layers), ends)
+        layers.add(arrow)
+        // "You are here" on the route: white dot with a thick route-blue ring, above the route.
+        sources.put(
+            ROUTE_POSITION_SOURCE,
+            JSONObject().put("type", "geojson")
+                .put("data", JSONObject().put("type", "FeatureCollection").put("features", JSONArray())),
+        )
+        layers.add(
+            JSONObject()
+                .put("id", "$ROUTE_POSITION_SOURCE-line")
+                .put("type", "line")
+                .put("source", ROUTE_POSITION_SOURCE)
+                .put("filter", JSONArray("""["==", ["geometry-type"], "LineString"]"""))
+                .put("layout", JSONObject().put("line-cap", "round"))
+                .put("paint", JSONObject()
+                    .put("line-color", MapColors.IMPORTED_ROUTE)
+                    .put("line-width", 2)
+                    .put("line-dasharray", JSONArray("[2, 2]"))),
+        )
+        layers.add(
+            JSONObject()
+                .put("id", "$ROUTE_POSITION_SOURCE-point")
+                .put("type", "circle")
+                .put("source", ROUTE_POSITION_SOURCE)
+                .put("filter", JSONArray("""["==", ["geometry-type"], "Point"]"""))
+                .put("paint", JSONObject()
+                    .put("circle-radius", 7)
+                    .put("circle-color", "#FFFFFF")
+                    .put("circle-stroke-color", MapColors.IMPORTED_ROUTE)
+                    .put("circle-stroke-width", 4)),
+        )
+    }
+
+    /** Saved places (v2): a pin, with a camera when there is a photo, and the name from zoom 15. Filled in at runtime. */
+    private fun addPlaces(sources: JSONObject, layers: MutableList<JSONObject>) {
+        sources.put(
+            PLACES_SOURCE,
+            JSONObject().put("type", "geojson")
+                .put("data", JSONObject().put("type", "FeatureCollection").put("features", JSONArray())),
+        )
+        layers.add(
+            JSONObject()
+                .put("id", PLACES_LAYER)
+                .put("type", "symbol")
+                .put("source", PLACES_SOURCE)
+                .put("layout", JSONObject()
+                    .put("icon-image", JSONArray("""["get", "icon"]"""))
+                    .put("icon-anchor", "bottom")
+                    .put("icon-allow-overlap", true)
+                    .put("icon-ignore-placement", true)
+                    .put("text-field", JSONArray("""["step", ["zoom"], "", 15, ["get", "name"]]"""))
+                    .put("text-font", JSONArray("""["Noto Sans Medium"]"""))
+                    .put("text-size", 12)
+                    .put("text-anchor", "top")
+                    .put("text-offset", JSONArray("[0, 0.2]"))
+                    .put("text-optional", true))
+                .put("paint", JSONObject()
+                    .put("text-color", MapColors.PLACE)
+                    .put("text-halo-color", "#FFFFFF")
+                    .put("text-halo-width", 1.5)),
+        )
+    }
+
+    /** Pin for a search result, on top of everything. Filled in at runtime. */
+    private fun addSearchPin(sources: JSONObject, layers: MutableList<JSONObject>) {
+        sources.put(
+            SEARCH_PIN_SOURCE,
+            JSONObject().put("type", "geojson")
+                .put("data", JSONObject().put("type", "FeatureCollection").put("features", JSONArray())),
+        )
+        layers.add(
+            JSONObject()
+                .put("id", SEARCH_PIN_SOURCE)
+                .put("type", "circle")
+                .put("source", SEARCH_PIN_SOURCE)
+                .put("paint", JSONObject()
+                    .put("circle-radius", 9)
+                    .put("circle-color", MapColors.SEARCH_PIN)
+                    .put("circle-stroke-color", "#FFFFFF")
+                    .put("circle-stroke-width", 3)),
+        )
+    }
+
     /** Index of the first layer whose id starts with [prefix], or the end of the list. */
     private fun indexOf(layers: List<JSONObject>, prefix: String): Int =
         layers.indexOfFirst { it.optString("id").startsWith(prefix) }.takeIf { it >= 0 } ?: layers.size
@@ -182,9 +382,20 @@ object MapStyle {
         layers.indexOfFirst { it.optString("type") == "symbol" }.takeIf { it >= 0 } ?: layers.size
 
     const val RECORDED_TRACK_SOURCE = "recorded-track"
+    const val IMPORTED_ROUTE_SOURCE = "imported-route"
+    const val SEARCH_PIN_SOURCE = "search-pin"
+    const val PLACES_SOURCE = "places"
+    /** Layer of the saved places; used by the layers menu and for taps. */
+    const val PLACES_LAYER = "places"
+    const val PLACE_ICON = "place"
+    const val PLACE_PHOTO_ICON = "place-photo"
+    /** Id prefix of the route glow for a search result (one per routes file). */
+    const val SEARCH_HIGHLIGHT_LAYER = "search-highlight"
 
     /** Icon for heritage (castles, forts, ruins, monuments), used by the layer "poi-heritage". */
     const val HERITAGE_ICON = "heritage"
+    const val ROUTE_ARROW_ICON = "route-arrow"
+    const val ROUTE_POSITION_SOURCE = "route-position"
 
     private const val TERRAIN_SOURCE = "terrain"
     /** Id prefix of the relief layers (one per elevation file); used by the layers menu. */
@@ -197,5 +408,16 @@ object MapStyle {
     private const val CONTOUR_MIN_ZOOM = 12
     private const val CONTOUR_LABEL_MIN_ZOOM = 13
     private const val TERRAIN_TILE_SIZE = 512
+    private const val ROUTES_SOURCE = "routes"
+    /** Id prefixes of the route layers; used by the layers menu and for tapping a GR path. */
+    /** All layers of routes.pmtiles (GR paths, node numbers, MTB) start with this. */
+    const val ROUTES_LAYER_PREFIX = "routes-"
+    const val GR_LAYER = "routes-gr"
+    const val NODE_LAYER = "routes-node"
+    const val MTB_LAYER = "routes-mtb"
+    private const val GR_MIN_ZOOM = 8
+    private const val GR_LABEL_MIN_ZOOM = 12
+    private const val NODE_MIN_ZOOM = 14
+    private const val MTB_MIN_ZOOM = 11
     private const val HILLSHADE_EXAGGERATION = 0.35
 }

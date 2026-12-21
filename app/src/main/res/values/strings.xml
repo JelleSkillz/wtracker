@@ -4,11 +4,11 @@
     <string name="settings_title">Settings</string>
     <string name="action_back">Back</string>
     <string name="action_open_settings">Open settings</string>
-    <string name="action_import_maps">Import map files</string>
+    <string name="action_import_maps">Import a map or GPX file</string>
     <string name="import_busy">Importing map file…</string>
     <string name="import_progress">Importing map file… %1$d%%</string>
     <string name="import_done">Map imported: %1$s</string>
-    <string name="import_not_pmtiles">This is not a map file (.pmtiles).</string>
+    <string name="import_not_pmtiles">This is not a map file (.pmtiles) or GPX file (.gpx).</string>
     <string name="import_no_space">Not enough free storage on the phone.</string>
     <string name="import_failed">Import failed: %1$s</string>
     <string name="map_empty_hint">No map yet. Import a map file (.pmtiles) with the button at the top left.</string>
@@ -46,8 +46,6 @@
     <string name="interrupted_text">The recording of %1$s was interrupted, for example because the phone closed the app. Do you want to keep recording or save the hike as it is?</string>
     <string name="interrupted_save">Save</string>
     <string name="gpx_share">Share hike as GPX</string>
-    <string name="stopped_title">Hike saved</string>
-    <string name="stopped_text">%1$s in %2$s.</string>
     <string name="action_ok">OK</string>
     <string name="help_title">Recording stops by itself?</string>
     <string name="help_battery_ok">✓ Android does not limit wtracker to save battery.</string>
@@ -99,4 +97,218 @@
     <string name="gps_satellites">%1$d of %2$d satellites</string>
     <string name="gps_dual_frequency">L1+L5</string>
     <string name="legend_heritage">Heritage: castle, fort, ruin, monument</string>
+    <string name="stat_ascent">↑ Ascent</string>
+    <string name="stat_descent">↓ Descent</string>
+    <string name="stat_highest">Highest point</string>
+    <string name="stat_lowest">Lowest point</string>
+    <string name="settings_body_title">Calorie estimate</string>
+    <string name="settings_weight">Body weight</string>
+    <string name="settings_backpack">Backpack (optional)</string>
+    <string name="settings_body_note">Only kept on this phone. Without a body weight no calories are shown.</string>
+    <string name="stat_kcal">Energy (estimate)</string>
+    <string name="stat_kcal_value">%1$d kcal</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="hikes_title">My hikes</string>
+    <string name="hikes_empty">No hikes yet. Record one with the button at the bottom of the map.</string>
+    <string name="hike_rename">Rename</string>
+    <string name="hike_delete">Delete</string>
+    <string name="hike_delete_title">Delete hike?</string>
+    <string name="hike_delete_text">%1$s is deleted for good. This cannot be undone.</string>
+    <string name="hike_ignored">%1$s not counted (vehicle or GPS jumps), grey dashed on the map.</string>
+    <string name="action_share">Share</string>
+    <string name="share_image">Picture (map and numbers)</string>
+    <string name="share_gpx">GPX file</string>
+    <string name="section_pace">Pace</string>
+    <string name="section_elevation">Elevation</string>
+    <string name="section_energy">Energy</string>
+    <string name="hikes_month">%1$s · %2$s · %3$s</string>
+    <string name="hikes_default_name">Hike at %1$s</string>
+    <plurals name="hikes_count">
+        <item quantity="one">%d hike</item>
+        <item quantity="other">%d hikes</item>
+    </plurals>
+    <string name="hikes_label">hikes</string>
+    <string name="layer_gr">GR paths and regional routes</string>
+    <string name="layer_nodes">Hiking node numbers</string>
+    <string name="layer_mtb">Mountain bike paths</string>
+    <string name="legend_gr">GR path or regional route (tap for the name)</string>
+    <string name="legend_nodes">Hiking node with its number</string>
+    <string name="legend_mtb">Path meant for mountain bikes</string>
+    <string name="route_iwn">International hiking route</string>
+    <string name="route_nwn">National hiking route (GR, LAW)</string>
+    <string name="route_rwn">Regional hiking route (streek-GR)</string>
+    <string name="route_hide">Hide route</string>
+    <string name="route_summary">%1$s · ↑ %2$d m · ± %3$s</string>
+    <string name="route_progress">Done %1$s · To go %2$s</string>
+    <string name="route_off">Off the route (%1$s away)</string>
+    <string name="route_imported">Route imported: %1$s</string>
+    <string name="route_not_gpx">This GPX file contains no track or route.</string>
+    <string name="tab_hikes">Hikes</string>
+    <string name="tab_routes">Routes</string>
+    <string name="routes_empty">No routes yet. Import a GPX file with the button at the top left of the map, or open one from another app.</string>
+    <string name="route_show">Show on map</string>
+    <string name="route_on_map">On the map</string>
+    <string name="route_delete_title">Delete route?</string>
+    <string name="action_more">More</string>
+    <string name="action_search">Search</string>
+    <string name="search_hint">Place, peak or route</string>
+    <string name="search_missing">The search file (search.db) is not imported yet.</string>
+    <string name="search_nothing">Nothing found.</string>
+    <string name="search_near">near %1$s</string>
+    <string name="kind_city">City</string>
+    <string name="kind_town">Place</string>
+    <string name="kind_municipality">Municipality</string>
+    <string name="kind_village">Village</string>
+    <string name="kind_suburb">District</string>
+    <string name="kind_hamlet">Hamlet</string>
+    <string name="kind_locality">Place name</string>
+    <string name="kind_peak">Peak</string>
+    <string name="kind_viewpoint">Viewpoint</string>
+    <string name="kind_nature">Wood or nature area</string>
+    <string name="kind_route">Hiking route</string>
+    <string name="kind_place">Place</string>
+    <string name="settings_general">General</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">Same as the phone</string>
+    <string name="settings_start_orientation">Map when the app starts</string>
+    <string name="settings_orientation_last">As last time</string>
+    <string name="settings_orientation_north">North up</string>
+    <string name="settings_orientation_heading">Turns with your walking direction</string>
+    <string name="settings_show_on_screen">Show on screen</string>
+    <string name="settings_show_elevation">Current height</string>
+    <string name="settings_show_gps">GPS quality</string>
+    <string name="settings_show_scale">Scale bar</string>
+    <string name="settings_recording">Recording</string>
+    <string name="settings_gps_interval">GPS position every</string>
+    <plurals name="settings_seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+    <string name="settings_gps_interval_note">Every second is the most accurate. Less often saves some battery. Applies from the next recording.</string>
+    <string name="settings_keep_screen_on">Keep the screen on while recording</string>
+    <string name="settings_keep_screen_on_note">Handy to keep looking at the map, but uses much more battery.</string>
+    <string name="about_title">About</string>
+    <string name="about_intro">A hiking app for offline maps, recording hikes and following GPX routes. Everything stays on this phone.</string>
+    <string name="about_data_title">Map data</string>
+    <string name="about_osm">© OpenStreetMap contributors (ODbL): roads, paths, places, hiking routes, search</string>
+    <string name="about_protomaps">Protomaps: base map</string>
+    <string name="about_terrain">Mapterhorn, with Copernicus DEM and other elevation data: relief, contour lines, heights</string>
+    <string name="about_natural_earth">Natural Earth: country borders for cutting the maps</string>
+    <string name="about_fonts">Noto Sans (SIL Open Font License)</string>
+    <string name="about_code_title">Software</string>
+    <string name="about_maplibre">MapLibre Native (BSD license)</string>
+    <string name="about_privacy">wtracker has no internet access: your hikes, routes and position never leave the phone, unless you share them yourself.</string>
+    <string name="gps_quality_good">GPS good</string>
+    <string name="gps_quality_fair">GPS fair</string>
+    <string name="gps_quality_weak">GPS weak</string>
+    <string name="gps_quality_searching">GPS searching</string>
+    <string name="settings_gps">GPS</string>
+    <string name="settings_gps_accuracy">Accuracy</string>
+    <string name="settings_gps_used">Satellites used</string>
+    <string name="settings_gps_visible">Satellites visible</string>
+    <string name="settings_gps_dual">Second frequency (L5)</string>
+    <string name="settings_gps_note">Green: accurate to %1$d m or better. Orange: up to %2$d m. Red: less accurate. Grey: still searching. Under the open sky the GPS is usually green within a minute.</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="route_link_website">Website</string>
+    <string name="route_link_waymarked">Map and profile (Waymarked Trails)</string>
+    <string name="route_link_no_browser">No browser found to open the link</string>
+    <string name="fullscreen_close">Close full screen</string>
+    <string name="place_save_title">Save this place</string>
+    <string name="place_edit_title">Edit place</string>
+    <string name="place_name">Name</string>
+    <string name="place_note">Note</string>
+    <string name="place_save">Save</string>
+    <string name="place_cancel">Cancel</string>
+    <string name="place_saved">Place saved</string>
+    <string name="location_long_press">Long press: save this place</string>
+    <string name="place_photo_camera">Camera</string>
+    <string name="place_photo_gallery">Gallery</string>
+    <string name="place_photo_remove">Remove photo</string>
+    <string name="place_photo_failed">Could not read the photo</string>
+    <string name="place_tags">Tags</string>
+    <string name="place_tag_add">Add a tag</string>
+    <string name="place_tag_remove">Remove tag %1$s</string>
+    <string name="place_tag_hide">Stop suggesting %1$s</string>
+    <string name="place_unnamed">Point of %1$s</string>
+    <string name="place_height">%1$d m</string>
+    <string name="place_edit">Edit</string>
+    <string name="place_delete">Delete</string>
+    <string name="place_delete_title">Delete this place?</string>
+    <string name="place_delete_text">The place and its photo in wtracker are deleted. A copy in your gallery stays.</string>
+    <string name="layer_places">My places</string>
+    <string name="tab_places">Places</string>
+    <string name="places_empty">No saved places yet. Long press the my-location button on the map to save one.</string>
+    <string name="places_filter_all">All</string>
+    <string name="route_already_there">This route is already in your list: %1$s</string>
+    <string name="routes_search">Search by name</string>
+    <string name="routes_sort_newest">Newest</string>
+    <string name="routes_sort_name">Name</string>
+    <string name="routes_sort_distance">Distance</string>
+    <plurals name="routes_duplicates">
+        <item quantity="one">%1$d route is a copy</item>
+        <item quantity="other">%1$d routes are copies</item>
+    </plurals>
+    <string name="routes_cleanup">Clean up</string>
+    <string name="routes_cleanup_title">Remove copies?</string>
+    <plurals name="routes_cleanup_text">
+        <item quantity="one">%1$d copy of a route that was imported more than once is deleted. The first import stays.</item>
+        <item quantity="other">%1$d copies of routes that were imported more than once are deleted. The first import of each stays.</item>
+    </plurals>
+    <string name="places_share_photos">Share photos (%1$d)</string>
+    <string name="places_share_title">Photos of my places</string>
+    <string name="coverage_title">Map missing for part of this route</string>
+    <string name="coverage_text">There is no map on this phone for: %1$s. Downloading regions comes later; until then you see the route there without a map.</string>
+    <string name="coverage_list">No map: %1$s</string>
+    <string name="coverage_unknown_region">outside the known regions</string>
+    <string name="routes_sort_nearby">Nearby</string>
+    <string name="country_belgium">Belgium</string>
+    <string name="country_netherlands">Netherlands</string>
+    <string name="country_luxembourg">Luxembourg</string>
+    <string name="country_france">France</string>
+    <string name="places_select">Select</string>
+    <string name="places_select_all">Select all</string>
+    <string name="places_select_none">Select none</string>
+    <plurals name="places_selected">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <plurals name="places_delete_title">
+        <item quantity="one">Delete %1$d place?</item>
+        <item quantity="other">Delete %1$d places?</item>
+    </plurals>
+    <string name="places_export">Export to folder (%1$d)</string>
+    <string name="places_exporting">Exporting…</string>
+    <string name="places_export_no_tag">no tag</string>
+    <string name="places_export_done_title">Export done</string>
+    <plurals name="places_export_added">
+        <item quantity="one">%1$d new photo in %2$s, one folder per tag.</item>
+        <item quantity="other">%1$d new photos in %2$s, one folder per tag.</item>
+    </plurals>
+    <plurals name="places_export_skipped">
+        <item quantity="one">%1$d photo was already there.</item>
+        <item quantity="other">%1$d photos were already there.</item>
+    </plurals>
+    <plurals name="places_export_failed">
+        <item quantity="one">%1$d photo could not be written.</item>
+        <item quantity="other">%1$d photos could not be written.</item>
+    </plurals>
+    <string name="places_export_other_folder">Choose another folder</string>
+    <string name="places_open_folder">Open folder</string>
+    <string name="places_open_folder_failed">No app found that can open this folder</string>
+    <!-- Tags suggested before any tag was used. Lower case. -->
+    <string-array name="place_tag_starters">
+        <item>church</item>
+        <item>chapel</item>
+        <item>view</item>
+        <item>bench</item>
+        <item>picnic</item>
+        <item>hammock spot</item>
+        <item>castle</item>
+        <item>mill</item>
+        <item>spring</item>
+        <item>mushroom</item>
+        <item>animals</item>
+        <item>flowers</item>
+    </string-array>
 </resources>

@@ -1,5 +1,8 @@
 package be.jellepauwels.wtracker.ui.map
 
+import androidx.compose.runtime.collectAsState
+import be.jellepauwels.wtracker.recording.RecordingState
+import kotlin.math.roundToInt
 import android.os.SystemClock
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,6 +37,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import be.jellepauwels.wtracker.R
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import be.jellepauwels.wtracker.recording.Recording
 import be.jellepauwels.wtracker.ui.formatDistance
 import be.jellepauwels.wtracker.ui.formatDuration
@@ -102,6 +111,8 @@ fun RecordingControls(
                     StatCell(stringResource(R.string.stat_speed), formatSpeed(context, stats.currentKmh), Modifier.weight(1f))
                 }
                 if (expanded) {
+                    val profile by RecordingState.profile.collectAsState()
+                    ElevationProfile(profile, Modifier.padding(vertical = 4.dp))
                     Row {
                         StatCell(stringResource(R.string.stat_moving_time), formatDuration(stats.movingMs), Modifier.weight(1f), small = true)
                         StatCell(
@@ -114,6 +125,25 @@ fun RecordingControls(
                     Row {
                         StatCell(stringResource(R.string.stat_average), formatSpeed(context, stats.averageKmh), Modifier.weight(1f), small = true)
                         StatCell(stringResource(R.string.stat_walking_average), formatSpeed(context, stats.walkingAverageKmh), Modifier.weight(1f), small = true)
+                    }
+                    val elevation = stats.elevation
+                    Row {
+                        StatCell(stringResource(R.string.stat_ascent), formatMeters(elevation.ascentM), Modifier.weight(1f), small = true)
+                        StatCell(stringResource(R.string.stat_descent), formatMeters(elevation.descentM), Modifier.weight(1f), small = true)
+                    }
+                    stats.kcal?.let { kcal ->
+                        Row {
+                            StatCell(
+                                stringResource(R.string.stat_kcal),
+                                stringResource(R.string.stat_kcal_value, kcal.roundToInt()),
+                                Modifier.weight(1f),
+                                small = true,
+                            )
+                        }
+                    }
+                    Row {
+                        StatCell(stringResource(R.string.stat_highest), elevation.maxM?.let(::formatMeters) ?: "–", Modifier.weight(1f), small = true)
+                        StatCell(stringResource(R.string.stat_lowest), elevation.minM?.let(::formatMeters) ?: "–", Modifier.weight(1f), small = true)
                     }
                 }
             }
@@ -164,11 +194,41 @@ fun RecordingControls(
     }
 }
 
+internal fun formatMeters(m: Double) = "${m.roundToInt()} m"
+
 /** One statistic: a small label above a big, easy to read value. */
 @Composable
-private fun StatCell(label: String, value: String, modifier: Modifier = Modifier, small: Boolean = false) {
+internal fun StatCell(label: String, value: String, modifier: Modifier = Modifier, small: Boolean = false) {
     Column(modifier = modifier) {
         Text(text = label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(text = value, fontSize = if (small) 20.sp else 28.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+    }
+}
+
+/** Narrow bar for full screen: recording time and distance, ticking every second. */
+@Composable
+fun RecordingStrip(recording: Recording, modifier: Modifier = Modifier) {
+    var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    LaunchedEffect(recording.runningSince) {
+        while (true) {
+            now = SystemClock.elapsedRealtime()
+            delay(1000)
+        }
+    }
+    val context = LocalContext.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .background(Color(0xE6FFFFFF), RoundedCornerShape(16.dp))
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+    ) {
+        Box(Modifier.size(8.dp).background(if (recording.paused) Color.Gray else TrackColors.recorded, CircleShape))
+        Spacer(Modifier.width(8.dp))
+        Text(
+            formatDuration(recording.elapsedMs(now)) + "  ·  " + formatDistance(context, recording.distanceM),
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color(0xFF333333),
+        )
     }
 }

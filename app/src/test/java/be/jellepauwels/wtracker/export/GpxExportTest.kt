@@ -13,7 +13,7 @@ class GpxExportTest {
     fun toGpx_escapesXmlSplitsSegmentsAndFiltersValidPoints() {
         val hike = Hike(id = 1, name = """A & B <"Trail"> '1'""", startTime = 1_700_000_000_000L)
         val points = listOf(
-            TrackPoint(hikeId = 1, time = 1_700_000_001_000L, lat = 50.5, lon = 5.5, altitude = 312.46, accuracy = 4f, speed = 1.2f, flag = PointFlag.Valid, segment = 0),
+            TrackPoint(hikeId = 1, time = 1_700_000_001_000L, lat = 50.5, lon = 5.5, altitude = 357.0, elevation = 312.46, accuracy = 4f, speed = 1.2f, flag = PointFlag.Valid, segment = 0),
             TrackPoint(hikeId = 1, time = 1_700_000_002_000L, lat = 50.6, lon = 5.6, altitude = null, accuracy = 50f, speed = 1.2f, flag = PointFlag.Outlier, segment = 0),
             TrackPoint(hikeId = 1, time = 1_700_000_003_000L, lat = 50.7, lon = 5.7, altitude = null, accuracy = 4f, speed = 20f, flag = PointFlag.Vehicle, segment = 0),
             TrackPoint(hikeId = 1, time = 1_700_000_010_000L, lat = 0.00001, lon = -0.00002, altitude = null, accuracy = 5f, speed = 1.3f, flag = PointFlag.Valid, segment = 2),

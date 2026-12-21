@@ -1,11 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Temporary icon: a simple mountain silhouette. -->
+<!-- App icon: two mountains with a pink walked path winding up. Content stays in the 66 dp safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- back mountain -->
+    <path android:fillColor="#7FA88A" android:pathData="M50,74 L66,44 L84,74 Z" />
+    <!-- front mountain -->
+    <path android:fillColor="#2E6B45" android:pathData="M24,74 L46,34 L68,74 Z" />
+    <!-- snow cap -->
+    <path android:fillColor="#FFFFFF" android:pathData="M46,34 L52.6,46 L49,44 L46,47 L43,44 L39.4,46 Z" />
+    <!-- ground -->
+    <path android:fillColor="#2E6B45" android:pathData="M22,74 L86,74 L86,78 L22,78 Z" />
+    <!-- pink path -->
     <path
-        android:fillColor="#9A6A04"
-        android:pathData="M30,72 L48,42 L58,56 L64,48 L78,72 Z" />
+        android:strokeColor="#EC407A"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M34,76 C44,72 56,70 50,64 C44,58 38,58 46,53 C52,50 50,48 47,46" />
+    <!-- start and end dots -->
+    <path android:fillColor="#EC407A" android:pathData="M34,76 m-2.6,0 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0" />
 </vector>

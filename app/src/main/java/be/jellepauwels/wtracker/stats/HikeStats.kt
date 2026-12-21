@@ -3,7 +3,14 @@ package be.jellepauwels.wtracker.stats
 import kotlin.math.cos
 
 /** A point that passed the GPS filters, with the distance it added (0 if it added none). */
-data class StatsPoint(val time: Long, val lat: Double, val lon: Double, val distanceM: Double)
+data class StatsPoint(
+    val time: Long,
+    val lat: Double,
+    val lon: Double,
+    val distanceM: Double,
+    /** Height above sea level (m): from the elevation data, else GPS. Null if unknown. */
+    val elevation: Double? = null,
+)
 
 /** Why a run (stretch between Start/Resume and Pause/Stop) ended. */
 enum class RunEnd { Manual, Vehicle }
@@ -25,6 +32,9 @@ data class HikeStats(
     val walkingAverageKmh: Double = 0.0,
     /** Over the last [StatsConfig.currentSpeedWindowMs]. */
     val currentKmh: Double = 0.0,
+    val elevation: ElevationStats = ElevationStats(),
+    /** Estimated energy use; null without a body weight in the settings. */
+    val kcal: Double? = null,
 )
 
 /** Thresholds of the statistics, in one place. */
@@ -44,7 +54,13 @@ data class StatsConfig(
  */
 object StatsCalculator {
 
-    fun compute(runs: List<Run>, points: List<StatsPoint>, now: Long, config: StatsConfig = StatsConfig()): HikeStats {
+    fun compute(
+        runs: List<Run>,
+        points: List<StatsPoint>,
+        now: Long,
+        body: Body? = null,
+        config: StatsConfig = StatsConfig(),
+    ): HikeStats {
         if (runs.isEmpty()) return HikeStats()
         val distance = points.sumOf { it.distanceM }
 
@@ -80,6 +96,7 @@ object StatsCalculator {
         }
         val currentKmh = if (current.end == null && now > windowStart) kmh(recent, now - windowStart) else 0.0
 
+        val elevation = ElevationCalculator.stats(runs, points)
         return HikeStats(
             distanceM = distance,
             totalMs = total,
@@ -89,6 +106,8 @@ object StatsCalculator {
             averageKmh = kmh(distance, total),
             walkingAverageKmh = kmh(distance, moving),
             currentKmh = currentKmh,
+            elevation = elevation,
+            kcal = body?.let { CaloriesCalculator.compute(runs, points, now, it, elevation.ascentM, config) },
         )
     }
 

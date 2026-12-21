@@ -1,0 +1,473 @@
+[
+ {
+  "id": "belgium-antwerp",
+  "country": "Belgium",
+  "parts": [
+   "Antwerp"
+  ],
+  "bbox": [
+   4.171966,
+   50.99013,
+   5.261623,
+   51.50511
+  ]
+ },
+ {
+  "id": "belgium-east-flanders",
+  "country": "Belgium",
+  "parts": [
+   "East Flanders"
+  ],
+  "bbox": [
+   3.331287,
+   50.72105,
+   4.330132,
+   51.35397
+  ]
+ },
+ {
+  "id": "belgium-flemish-brabant",
+  "country": "Belgium",
+  "parts": [
+   "Flemish Brabant"
+  ],
+  "bbox": [
+   3.88932,
+   50.68733,
+   5.186758,
+   51.05026
+  ]
+ },
+ {
+  "id": "belgium-hainaut",
+  "country": "Belgium",
+  "parts": [
+   "Hainaut"
+  ],
+  "bbox": [
+   3.179524,
+   49.94174,
+   4.617211,
+   50.78175
+  ]
+ },
+ {
+  "id": "belgium-liege",
+  "country": "Belgium",
+  "parts": [
+   "Liege"
+  ],
+  "bbox": [
+   4.979431,
+   50.12949,
+   6.408041,
+   50.81212
+  ]
+ },
+ {
+  "id": "belgium-limburg",
+  "country": "Belgium",
+  "parts": [
+   "Limburg"
+  ],
+  "bbox": [
+   4.980182,
+   50.6955,
+   5.911202,
+   51.30016
+  ]
+ },
+ {
+  "id": "belgium-luxembourg",
+  "country": "Belgium",
+  "parts": [
+   "Luxembourg"
+  ],
+  "bbox": [
+   4.969991,
+   49.49698,
+   6.034425,
+   50.43038
+  ]
+ },
+ {
+  "id": "belgium-namur",
+  "country": "Belgium",
+  "parts": [
+   "Namur"
+  ],
+  "bbox": [
+   4.285932,
+   49.78555,
+   5.402671,
+   50.64833
+  ]
+ },
+ {
+  "id": "belgium-walloon-brabant",
+  "country": "Belgium",
+  "parts": [
+   "Walloon Brabant"
+  ],
+  "bbox": [
+   4.091781,
+   50.52547,
+   5.020487,
+   50.80739
+  ]
+ },
+ {
+  "id": "belgium-west-flanders",
+  "country": "Belgium",
+  "parts": [
+   "West Flanders"
+  ],
+  "bbox": [
+   2.005986,
+   50.69235,
+   3.523402,
+   52.72434
+  ]
+ },
+ {
+  "id": "luxembourg",
+  "country": "Luxembourg",
+  "parts": [],
+  "bbox": [
+   5.735701,
+   49.44785,
+   6.530995,
+   50.18373
+  ]
+ },
+ {
+  "id": "netherlands-drenthe",
+  "country": "Netherlands",
+  "parts": [
+   "Drenthe"
+  ],
+  "bbox": [
+   6.11982,
+   52.6122,
+   7.09274,
+   53.20383
+  ]
+ },
+ {
+  "id": "netherlands-flevoland",
+  "country": "Netherlands",
+  "parts": [
+   "Flevoland"
+  ],
+  "bbox": [
+   5.060428,
+   52.24953,
+   6.017301,
+   52.84398
+  ]
+ },
+ {
+  "id": "netherlands-friesland",
+  "country": "Netherlands",
+  "parts": [
+   "Friesland"
+  ],
+  "bbox": [
+   4.818376,
+   52.76481,
+   6.427615,
+   53.53971
+  ]
+ },
+ {
+  "id": "netherlands-gelderland-nijmegen",
+  "country": "Netherlands",
+  "parts": [
+   "Gelderland",
+   "Nijmegen"
+  ],
+  "bbox": [
+   4.993855,
+   51.73358,
+   6.063486,
+   51.98595
+  ]
+ },
+ {
+  "id": "netherlands-gelderland-north",
+  "country": "Netherlands",
+  "parts": [
+   "Gelderland",
+   "North"
+  ],
+  "bbox": [
+   5.39321,
+   51.84072,
+   6.218613,
+   52.52228
+  ]
+ },
+ {
+  "id": "netherlands-gelderland-zutphen",
+  "country": "Netherlands",
+  "parts": [
+   "Gelderland",
+   "Zutphen"
+  ],
+  "bbox": [
+   6.156008,
+   51.82726,
+   6.832802,
+   52.24611
+  ]
+ },
+ {
+  "id": "netherlands-groningen",
+  "country": "Netherlands",
+  "parts": [
+   "Groningen"
+  ],
+  "bbox": [
+   6.167432,
+   52.8382,
+   7.227499,
+   53.57642
+  ]
+ },
+ {
+  "id": "netherlands-limburg",
+  "country": "Netherlands",
+  "parts": [
+   "Limburg"
+  ],
+  "bbox": [
+   5.566045,
+   50.75037,
+   6.226769,
+   51.77863
+  ]
+ },
+ {
+  "id": "netherlands-north-brabant-eindhoven",
+  "country": "Netherlands",
+  "parts": [
+   "North Brabant",
+   "Eindhoven"
+  ],
+  "bbox": [
+   5.071182,
+   51.22091,
+   5.863494,
+   51.76486
+  ]
+ },
+ {
+  "id": "netherlands-north-brabant-roosendaal",
+  "country": "Netherlands",
+  "parts": [
+   "North Brabant",
+   "Roosendaal"
+  ],
+  "bbox": [
+   4.190124,
+   51.35435,
+   4.731582,
+   51.71658
+  ]
+ },
+ {
+  "id": "netherlands-north-brabant-tiburg",
+  "country": "Netherlands",
+  "parts": [
+   "North Brabant",
+   "Tiburg"
+  ],
+  "bbox": [
+   4.632581,
+   51.39369,
+   5.267812,
+   51.82853
+  ]
+ },
+ {
+  "id": "netherlands-north-brabant-uden",
+  "country": "Netherlands",
+  "parts": [
+   "North Brabant",
+   "Uden"
+  ],
+  "bbox": [
+   5.353514,
+   51.35124,
+   6.048121,
+   51.83075
+  ]
+ },
+ {
+  "id": "netherlands-north-holland-alkmaar",
+  "country": "Netherlands",
+  "parts": [
+   "North Holland",
+   "Alkmaar"
+  ],
+  "bbox": [
+   4.607147,
+   52.57894,
+   5.37726,
+   53.21427
+  ]
+ },
+ {
+  "id": "netherlands-north-holland-amsterdam",
+  "country": "Netherlands",
+  "parts": [
+   "North Holland",
+   "Amsterdam"
+  ],
+  "bbox": [
+   4.47765,
+   52.16593,
+   5.335462,
+   52.4709
+  ]
+ },
+ {
+  "id": "netherlands-north-holland-zaandam",
+  "country": "Netherlands",
+  "parts": [
+   "North Holland",
+   "Zaandam"
+  ],
+  "bbox": [
+   4.520667,
+   52.38865,
+   5.18549,
+   52.63791
+  ]
+ },
+ {
+  "id": "netherlands-overijssel-enschede",
+  "country": "Netherlands",
+  "parts": [
+   "Overijssel",
+   "Enschede"
+  ],
+  "bbox": [
+   6.32653,
+   52.11807,
+   7.072763,
+   52.50854
+  ]
+ },
+ {
+  "id": "netherlands-overijssel-zwolle",
+  "country": "Netherlands",
+  "parts": [
+   "Overijssel",
+   "Zwolle"
+  ],
+  "bbox": [
+   5.77775,
+   52.21744,
+   6.766694,
+   52.85422
+  ]
+ },
+ {
+  "id": "netherlands-south-holland-brielle",
+  "country": "Netherlands",
+  "parts": [
+   "South Holland",
+   "Brielle"
+  ],
+  "bbox": [
+   3.773675,
+   51.64378,
+   4.631098,
+   51.99945
+  ]
+ },
+ {
+  "id": "netherlands-south-holland-den-haag",
+  "country": "Netherlands",
+  "parts": [
+   "South Holland",
+   "Den Haag"
+  ],
+  "bbox": [
+   4.010004,
+   51.90515,
+   4.873201,
+   52.19268
+  ]
+ },
+ {
+  "id": "netherlands-south-holland-leiden",
+  "country": "Netherlands",
+  "parts": [
+   "South Holland",
+   "Leiden"
+  ],
+  "bbox": [
+   4.360002,
+   52.09575,
+   4.892273,
+   52.33251
+  ]
+ },
+ {
+  "id": "netherlands-south-holland-rotterdam",
+  "country": "Netherlands",
+  "parts": [
+   "South Holland",
+   "Rotterdam"
+  ],
+  "bbox": [
+   4.266516,
+   51.71412,
+   5.149438,
+   52.00586
+  ]
+ },
+ {
+  "id": "netherlands-utrecht-amersfoort",
+  "country": "Netherlands",
+  "parts": [
+   "Utrecht",
+   "Amersfoort"
+  ],
+  "bbox": [
+   5.165068,
+   51.94312,
+   5.627314,
+   52.29022
+  ]
+ },
+ {
+  "id": "netherlands-utrecht-utrecht",
+  "country": "Netherlands",
+  "parts": [
+   "Utrecht",
+   "Utrecht"
+  ],
+  "bbox": [
+   4.79204,
+   51.93332,
+   5.235043,
+   52.30368
+  ]
+ },
+ {
+  "id": "netherlands-zeeland",
+  "country": "Netherlands",
+  "parts": [
+   "Zeeland"
+  ],
+  "bbox": [
+   3.307953,
+   51.20016,
+   4.277423,
+   51.78152
+  ]
+ }
+]
