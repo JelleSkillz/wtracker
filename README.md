@@ -360,8 +360,8 @@ De selectie staat op één plek (kaartstijl in versie 1, Planetiler-profiel in v
 - `06_basemap_v2.sh`: basiskaart BE + NL + LU = 515 MB (Protomaps: 2,1 GB). België alleen: 233 MB in plaats van 825 MB. Bouwen duurt een paar minuten.
 - `07_regions_v2.sh`: 35 regio's van Organic Maps (BE 10 provincies, NL 24, LU 1). De grensbestanden zijn OpenStreetMap-data (ODbL), volgens `.reuse/dep5` in hun repository.
 - `08_packages_v2.sh` en `09_publish_v2.sh`: per regio een pakket met regioprefix (`basemap-<id>.pmtiles`, `search-<id>.db`, …), `output/v2/catalog.json` met grootte en sha256, en publiceren naar GitHub Releases (`maps-v2`).
-- In de app gebouwd: scherm **Kaarten** (boom land → regio, hervatbaar downloaden via HTTP Range, controle op vrije opslag, "Alleen via wifi", SHA-256-controle, bijwerken en verwijderen), meerdere zoekindexen tegelijk (`search-*.db`), start-/eindgemeente bij opgenomen wandelingen ("Brasschaat → Kapellen" / "Lus Brasschaat"), en na GPX-import direct ontbrekende regio's downloaden.
-- Nog te doen: regiopakketten één keer bouwen en publiceren naar GitHub Releases (`maps-v2`), testen op de telefoon (inclusief grensweergave tussen aangrenzende regio's in MapLibre), en optioneel "Regio downloaden?" bij inzoomen op een gebied zonder kaart.
+- In de app gebouwd: scherm **Kaarten** (boom land → regio, hervatbaar downloaden via HTTP Range, controle op vrije opslag, "Alleen via wifi", SHA-256-controle, bijwerken en verwijderen), meerdere zoekindexen tegelijk (`search-*.db`), start-/eindgemeente bij opgenomen wandelingen ("Brasschaat → Kapellen" / "Lus Brasschaat"), na GPX-import direct ontbrekende regio's downloaden, en de banner **"Regio downloaden?"** bij inzoomen op een gebied zonder kaart.
+- Nog te doen: regiopakketten één keer bouwen en publiceren naar GitHub Releases (`maps-v2`), en testen op de telefoon (inclusief grensweergave tussen aangrenzende regio's in MapLibre).
 
 ## Versie 3 – Play Store (optioneel)
 

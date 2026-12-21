@@ -133,6 +133,8 @@ import org.maplibre.android.style.sources.GeoJsonSource
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
+private const val MIN_DOWNLOAD_PROMPT_ZOOM = 9.0
+
 /**
  * Full-screen offline map with temporary buttons (import map files, settings).
  * The final controls and layout are still to be decided (README "Open punten").
@@ -163,6 +165,11 @@ fun MapScreen(
     var newPlace by remember { mutableStateOf<NewPlace?>(null) }
     // After a GPX import: the regions on the route without map (null = nothing to say).
     var coverageWarning by remember { mutableStateOf<CoverageWarning?>(null) }
+    // When zoomed in on an area without base map: offer to download that region.
+    var cameraIdleTarget by remember { mutableStateOf<Triple<Double, Double, Double>?>(null) }
+    var missingRegionPrompt by remember { mutableStateOf<be.jellepauwels.wtracker.route.Region?>(null) }
+    var dismissedRegionIds by remember { mutableStateOf(emptySet<String>()) }
+    val downloadStates by be.jellepauwels.wtracker.map.RegionDownloader.states.collectAsState()
     // Saved places on the map; the tapped one (details) and the one being edited.
     val places by remember { PlaceRepository.all(context) }.collectAsState(initial = emptyList())
     var tappedPlaceId by remember { mutableStateOf<Long?>(null) }
@@ -320,7 +327,12 @@ fun MapScreen(
             }
             onCamera()
             map.addOnCameraMoveListener { onCamera() }
-            map.addOnCameraIdleListener { onCamera() }
+            map.addOnCameraIdleListener {
+                onCamera()
+                val cam = map.cameraPosition
+                val t = cam.target
+                if (t != null) cameraIdleTarget = Triple(t.latitude, t.longitude, cam.zoom)
+            }
             // Turning the map by hand stops following the compass.
             map.addOnRotateListener(object : MapLibreMap.OnRotateListener {
                 override fun onRotateBegin(detector: RotateGestureDetector) {
@@ -330,6 +342,16 @@ fun MapScreen(
                 override fun onRotateEnd(detector: RotateGestureDetector) = Unit
             })
         }
+    }
+
+    LaunchedEffect(cameraIdleTarget, mapFiles, downloadStates, dismissedRegionIds) {
+        val target = cameraIdleTarget
+        if (target == null || target.third < MIN_DOWNLOAD_PROMPT_ZOOM) {
+            missingRegionPrompt = null
+            return@LaunchedEffect
+        }
+        val missing = runCatching { RouteCoverage.missingRegionAt(context, target.first, target.second) }.getOrNull()
+        missingRegionPrompt = missing?.takeIf { it.id !in dismissedRegionIds && !downloadStates.containsKey(it.id) }
     }
 
     // Sensors and GPS only run while the app is visible.
@@ -625,6 +647,60 @@ fun MapScreen(
 
         LaunchedEffect(importFileTrigger) {
             if (importFileTrigger > 0 && importProgress == null) picker.launch(arrayOf("*/*"))
+        }
+
+        missingRegionPrompt?.let { region ->
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                shadowElevation = 4.dp,
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .safeDrawingPadding()
+                    .padding(top = 12.dp, start = 64.dp, end = 64.dp),
+            ) {
+                Row(
+                    modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        stringResource(R.string.map_missing_region, RouteCoverage.regionDisplayName(context, region)),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    TextButton(
+                        onClick = {
+                            missingRegionPrompt = null
+                            scope.launch {
+                                val catalog = be.jellepauwels.wtracker.map.RegionCatalog.loadCached(context)
+                                    ?: be.jellepauwels.wtracker.map.RegionCatalog.fetch(context).getOrNull()
+                                if (catalog != null) {
+                                    val match = RouteCoverage.matchCatalogRegions(listOf(region.id), catalog).firstOrNull()
+                                    if (match != null) {
+                                        be.jellepauwels.wtracker.map.RegionDownloader.start(context, match, catalog.version)
+                                    }
+                                }
+                            }
+                            onOpenMaps()
+                        },
+                    ) {
+                        Text(stringResource(R.string.maps_download))
+                    }
+                    IconButton(
+                        onClick = {
+                            dismissedRegionIds = dismissedRegionIds + region.id
+                            missingRegionPrompt = null
+                        },
+                        modifier = Modifier.size(32.dp),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_close),
+                            contentDescription = stringResource(R.string.action_cancel),
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+            }
         }
 
         SmallFloatingActionButton(

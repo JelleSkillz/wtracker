@@ -51,6 +51,27 @@ object RouteCoverage {
         return missingRegionIds.distinct().mapNotNull { byId[it] }
     }
 
+    /**
+     * Returns the known region at (lat, lon) when no imported base map covers that tile,
+     * or null when the point is already covered or outside the known regions.
+     */
+    suspend fun missingRegionAt(context: Context, lat: Double, lon: Double): Region? = withContext(Dispatchers.IO) {
+        val region = regions(context).firstOrNull { it.contains(lat, lon) } ?: return@withContext null
+        val (x, y) = MapCoverage.tile(lat, lon, MapCoverage.ZOOM)
+        val readers = MapFiles.basemaps(context).mapNotNull { runCatching { PmtilesReader(it) }.getOrNull() }
+        val covered = try {
+            readers.any { r -> MapCoverage.ZOOM in r.minZoom..r.maxZoom && r.tile(MapCoverage.ZOOM, x, y) != null }
+        } finally {
+            readers.forEach { it.close() }
+        }
+        if (covered) null else region
+    }
+
+    fun regionDisplayName(context: Context, region: Region): String {
+        val dutch = context.resources.configuration.locales[0].language == "nl"
+        return if (dutch) region.nameNl else region.nameEn
+    }
+
     private fun regions(context: Context): List<Region> = regions ?: synchronized(this) {
         regions ?: parse(context.assets.open("regions.geojson").bufferedReader().use { it.readText() }).also { regions = it }
     }

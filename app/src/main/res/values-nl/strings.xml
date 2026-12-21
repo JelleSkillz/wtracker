@@ -333,4 +333,5 @@
     <string name="maps_error_network">Download mislukt. Tik op Opnieuw proberen om te hervatten.</string>
     <string name="maps_import_file">Lokaal bestand importeren</string>
     <string name="coverage_download_maps">Kaarten downloaden</string>
+    <string name="map_missing_region">Geen kaart voor %1$s</string>
 </resources>

@@ -337,4 +337,5 @@
     <string name="maps_error_network">Download failed. Tap Try again to resume.</string>
     <string name="maps_import_file">Import local file</string>
     <string name="coverage_download_maps">Download maps</string>
+    <string name="map_missing_region">No map for %1$s</string>
 </resources>
