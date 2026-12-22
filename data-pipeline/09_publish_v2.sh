@@ -31,9 +31,19 @@ if (( ${#ASSETS[@]} <= 1 )); then
   exit 1
 fi
 
+NOTES="Regional offline map packages for wtracker v2 (catalog version $(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$CATALOG" | head -n1)).
+
+Data sources and licences:
+- Base map, hiking routes and search index: © OpenStreetMap contributors, Open Database License (ODbL) 1.0, https://www.openstreetmap.org/copyright
+- Elevation data (relief and contour lines): © Mapterhorn, https://mapterhorn.com/attribution
+- Region borders: Organic Maps (data/borders), OpenStreetMap data under the ODbL, https://github.com/organicmaps/organicmaps
+- Land polygons: osmdata.openstreetmap.de, © OpenStreetMap contributors, ODbL"
+
 if ! gh release view "$TAG" >/dev/null 2>&1; then
   echo "Creating GitHub Release '$TAG'..."
-  gh release create "$TAG" --title "Offline maps ($TAG)" --notes "Regional offline map packages for wtracker v2."
+  gh release create "$TAG" --title "Offline maps ($TAG)" --notes "$NOTES"
+else
+  gh release edit "$TAG" --notes "$NOTES"
 fi
 
 echo "Uploading ${#ASSETS[@]} assets to release '$TAG'..."

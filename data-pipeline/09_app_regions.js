@@ -1,13 +1,13 @@
-// Small region outlines for the app (assets/regions.geojson): the v2 regions (BE/NL/LU) plus France
-// as one area, simplified. The app uses them to name the regions a GPX route needs but has no map for.
+// Small region outlines for the app (assets/regions.geojson): the v2 regions (BE, NL, LU, FR, DE, BA),
+// simplified. The app uses them to name the regions a GPX route needs but has no map for.
 // Run: node data-pipeline/09_app_regions.js   (repeatable; overwrites the output)
 const fs = require("fs");
 const path = require("path");
 
 const here = __dirname;
 const out = path.join(here, "..", "app", "src", "main", "assets", "regions.geojson");
-const TOLERANCE = 0.002; // degrees, about 150-200 m
-const extra = [{ file: "regions/fr.geojson", id: "france", nl: "Frankrijk", en: "France" }];
+const TOLERANCE = 0.004; // degrees, about 300-400 m
+const extra = []; // outlines outside regions/v2: { file, id, nl, en }
 
 function simplify(points, tol) {
   if (points.length < 4) return points;

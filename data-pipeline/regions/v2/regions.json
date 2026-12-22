@@ -130,6 +130,1974 @@
   ]
  },
  {
+  "id": "bosnia-and-herzegovina-brcko-district-of-bosnia-and-herzegowina",
+  "country": "Bosnia and Herzegovina",
+  "parts": [
+   "Brcko district of Bosnia and Herzegowina"
+  ],
+  "bbox": [
+   18.5128,
+   44.71977,
+   19.0235,
+   44.96272
+  ]
+ },
+ {
+  "id": "bosnia-and-herzegovina-entity-federation-of-bosnia-and-herzegovina",
+  "country": "Bosnia and Herzegovina",
+  "parts": [
+   "Entity Federation of Bosnia and Herzegovina"
+  ],
+  "bbox": [
+   15.72874,
+   42.60352,
+   19.04953,
+   45.23058
+  ]
+ },
+ {
+  "id": "bosnia-and-herzegovina-republic-of-srpska",
+  "country": "Bosnia and Herzegovina",
+  "parts": [
+   "Republic of Srpska"
+  ],
+  "bbox": [
+   16.19066,
+   42.55432,
+   19.62171,
+   45.27648
+  ]
+ },
+ {
+  "id": "france-alsace-bas-rhin",
+  "country": "France",
+  "parts": [
+   "Alsace",
+   "Bas-Rhin"
+  ],
+  "bbox": [
+   6.940627,
+   48.12043,
+   8.232522,
+   49.07779
+  ]
+ },
+ {
+  "id": "france-alsace-haut-rhin",
+  "country": "France",
+  "parts": [
+   "Alsace",
+   "Haut-Rhin"
+  ],
+  "bbox": [
+   6.841318,
+   47.42034,
+   7.622006,
+   48.31134
+  ]
+ },
+ {
+  "id": "france-aquitaine-dordogne",
+  "country": "France",
+  "parts": [
+   "Aquitaine",
+   "Dordogne"
+  ],
+  "bbox": [
+   -0.041911,
+   44.57105,
+   1.461669,
+   45.7167
+  ]
+ },
+ {
+  "id": "france-aquitaine-gironde",
+  "country": "France",
+  "parts": [
+   "Aquitaine",
+   "Gironde"
+  ],
+  "bbox": [
+   -1.924347,
+   44.19389,
+   0.315007,
+   45.70215
+  ]
+ },
+ {
+  "id": "france-aquitaine-landes",
+  "country": "France",
+  "parts": [
+   "Aquitaine",
+   "Landes"
+  ],
+  "bbox": [
+   -1.905331,
+   43.48745,
+   0.136621,
+   44.53238
+  ]
+ },
+ {
+  "id": "france-aquitaine-lot-et-garonne",
+  "country": "France",
+  "parts": [
+   "Aquitaine",
+   "Lot-et-Garonne"
+  ],
+  "bbox": [
+   -0.140584,
+   43.97267,
+   1.078482,
+   44.76275
+  ]
+ },
+ {
+  "id": "france-aquitaine-pyrenees-atlantiques",
+  "country": "France",
+  "parts": [
+   "Aquitaine",
+   "Pyrenees-Atlantiques"
+  ],
+  "bbox": [
+   -1.892652,
+   42.77768,
+   0.030275,
+   43.66187
+  ]
+ },
+ {
+  "id": "france-auvergne-allier",
+  "country": "France",
+  "parts": [
+   "Auvergne",
+   "Allier"
+  ],
+  "bbox": [
+   2.276726,
+   45.93071,
+   4.005579,
+   46.80415
+  ]
+ },
+ {
+  "id": "france-auvergne-cantal",
+  "country": "France",
+  "parts": [
+   "Auvergne",
+   "Cantal"
+  ],
+  "bbox": [
+   2.062903,
+   44.6172,
+   3.371287,
+   45.48356
+  ]
+ },
+ {
+  "id": "france-auvergne-haute-loire",
+  "country": "France",
+  "parts": [
+   "Auvergne",
+   "Haute-Loire"
+  ],
+  "bbox": [
+   3.08206,
+   44.74385,
+   4.490459,
+   45.42763
+  ]
+ },
+ {
+  "id": "france-auvergne-puy-de-dome",
+  "country": "France",
+  "parts": [
+   "Auvergne",
+   "Puy-de-Dome"
+  ],
+  "bbox": [
+   2.388015,
+   45.28705,
+   3.985634,
+   46.25629
+  ]
+ },
+ {
+  "id": "france-brittany-cotes-darmor",
+  "country": "France",
+  "parts": [
+   "Brittany",
+   "Cotes-dArmor"
+  ],
+  "bbox": [
+   -4.05876,
+   48.03238,
+   -1.909137,
+   49.93623
+  ]
+ },
+ {
+  "id": "france-brittany-finistere",
+  "country": "France",
+  "parts": [
+   "Brittany",
+   "Finistere"
+  ],
+  "bbox": [
+   -6.487841,
+   47.43479,
+   -3.386655,
+   49.93623
+  ]
+ },
+ {
+  "id": "france-brittany-ille-et-vilaine",
+  "country": "France",
+  "parts": [
+   "Brittany",
+   "Ille-et-Vilaine"
+  ],
+  "bbox": [
+   -2.288984,
+   47.63139,
+   -1.014375,
+   48.97248
+  ]
+ },
+ {
+  "id": "france-brittany-morbihan",
+  "country": "France",
+  "parts": [
+   "Brittany",
+   "Morbihan"
+  ],
+  "bbox": [
+   -3.790107,
+   47.01997,
+   -2.035432,
+   48.21079
+  ]
+ },
+ {
+  "id": "france-burgundy-cote-dor",
+  "country": "France",
+  "parts": [
+   "Burgundy",
+   "Cote-dOr"
+  ],
+  "bbox": [
+   4.065402,
+   46.89986,
+   5.518865,
+   48.03118
+  ]
+ },
+ {
+  "id": "france-burgundy-nievre",
+  "country": "France",
+  "parts": [
+   "Burgundy",
+   "Nievre"
+  ],
+  "bbox": [
+   2.844482,
+   46.65102,
+   4.231794,
+   47.58834
+  ]
+ },
+ {
+  "id": "france-burgundy-saone-et-loire",
+  "country": "France",
+  "parts": [
+   "Burgundy",
+   "Saone-et-Loire"
+  ],
+  "bbox": [
+   3.622294,
+   46.15601,
+   5.465422,
+   47.1554
+  ]
+ },
+ {
+  "id": "france-burgundy-yonne",
+  "country": "France",
+  "parts": [
+   "Burgundy",
+   "Yonne"
+  ],
+  "bbox": [
+   2.84849,
+   47.30958,
+   4.340074,
+   48.40006
+  ]
+ },
+ {
+  "id": "france-centre-val-de-loire-cher",
+  "country": "France",
+  "parts": [
+   "Centre-Val de Loire",
+   "Cher"
+  ],
+  "bbox": [
+   1.773897,
+   46.42046,
+   3.079205,
+   47.6291
+  ]
+ },
+ {
+  "id": "france-centre-val-de-loire-eure-et-loir",
+  "country": "France",
+  "parts": [
+   "Centre-Val de Loire",
+   "Eure-et-Loir"
+  ],
+  "bbox": [
+   0.755654,
+   47.95402,
+   1.994539,
+   48.94103
+  ]
+ },
+ {
+  "id": "france-centre-val-de-loire-indre-et-loire",
+  "country": "France",
+  "parts": [
+   "Centre-Val de Loire",
+   "Indre-et-Loire"
+  ],
+  "bbox": [
+   0.053291,
+   46.73275,
+   1.365944,
+   47.71874
+  ]
+ },
+ {
+  "id": "france-centre-val-de-loire-indre",
+  "country": "France",
+  "parts": [
+   "Centre-Val de Loire",
+   "Indre"
+  ],
+  "bbox": [
+   0.867113,
+   46.34716,
+   2.204534,
+   47.2773
+  ]
+ },
+ {
+  "id": "france-centre-val-de-loire-loir-et-cher",
+  "country": "France",
+  "parts": [
+   "Centre-Val de Loire",
+   "Loir-et-Cher"
+  ],
+  "bbox": [
+   0.575084,
+   47.18624,
+   2.248033,
+   48.13339
+  ]
+ },
+ {
+  "id": "france-centre-val-de-loire-loiret",
+  "country": "France",
+  "parts": [
+   "Centre-Val de Loire",
+   "Loiret"
+  ],
+  "bbox": [
+   1.505888,
+   47.4807,
+   3.126893,
+   48.34495
+  ]
+ },
+ {
+  "id": "france-champagne-ardenne",
+  "country": "France",
+  "parts": [
+   "Champagne-Ardenne"
+  ],
+  "bbox": [
+   3.383639,
+   47.57671,
+   5.890994,
+   50.16932
+  ]
+ },
+ {
+  "id": "france-corsica",
+  "country": "France",
+  "parts": [
+   "Corsica"
+  ],
+  "bbox": [
+   6.446554,
+   41.12342,
+   10.06137,
+   43.68128
+  ]
+ },
+ {
+  "id": "france-free-county-north",
+  "country": "France",
+  "parts": [
+   "Free County",
+   "North"
+  ],
+  "bbox": [
+   5.252016,
+   46.66341,
+   7.143275,
+   48.02415
+  ]
+ },
+ {
+  "id": "france-free-county-south",
+  "country": "France",
+  "parts": [
+   "Free County",
+   "South"
+  ],
+  "bbox": [
+   5.298829,
+   46.26102,
+   7.062371,
+   47.37291
+  ]
+ },
+ {
+  "id": "france-ile-de-france-essonne",
+  "country": "France",
+  "parts": [
+   "Ile-de-France",
+   "Essonne"
+  ],
+  "bbox": [
+   1.914458,
+   48.28459,
+   2.585303,
+   48.77573
+  ]
+ },
+ {
+  "id": "france-ile-de-france-hauts-de-seine",
+  "country": "France",
+  "parts": [
+   "Ile-de-France",
+   "Hauts-de-Seine"
+  ],
+  "bbox": [
+   2.141874,
+   48.7293,
+   2.336964,
+   48.95108
+  ]
+ },
+ {
+  "id": "france-ile-de-france-paris",
+  "country": "France",
+  "parts": [
+   "Ile-de-France",
+   "Paris"
+  ],
+  "bbox": [
+   2.224122,
+   48.81386,
+   2.46976,
+   48.904
+  ]
+ },
+ {
+  "id": "france-ile-de-france-seine-saint-denis",
+  "country": "France",
+  "parts": [
+   "Ile-de-France",
+   "Seine-Saint-Denis"
+  ],
+  "bbox": [
+   2.288278,
+   48.80723,
+   2.6033,
+   49.01398
+  ]
+ },
+ {
+  "id": "france-ile-de-france-seine-et-marne",
+  "country": "France",
+  "parts": [
+   "Ile-de-France",
+   "Seine-et-Marne"
+  ],
+  "bbox": [
+   2.391065,
+   48.12015,
+   3.559221,
+   49.11795
+  ]
+ },
+ {
+  "id": "france-ile-de-france-val-doise",
+  "country": "France",
+  "parts": [
+   "Ile-de-France",
+   "Val-dOise"
+  ],
+  "bbox": [
+   1.608998,
+   48.90873,
+   2.595037,
+   49.24143
+  ]
+ },
+ {
+  "id": "france-ile-de-france-val-de-marne",
+  "country": "France",
+  "parts": [
+   "Ile-de-France",
+   "Val-de-Marne"
+  ],
+  "bbox": [
+   2.308657,
+   48.68764,
+   2.615731,
+   48.8616
+  ]
+ },
+ {
+  "id": "france-ile-de-france-yvelines",
+  "country": "France",
+  "parts": [
+   "Ile-de-France",
+   "Yvelines"
+  ],
+  "bbox": [
+   1.446244,
+   48.4386,
+   2.229443,
+   49.0854
+  ]
+ },
+ {
+  "id": "france-languedoc-roussillon-aude",
+  "country": "France",
+  "parts": [
+   "Languedoc-Roussillon",
+   "Aude"
+  ],
+  "bbox": [
+   1.688221,
+   42.64855,
+   4.069686,
+   43.46004
+  ]
+ },
+ {
+  "id": "france-languedoc-roussillon-gard",
+  "country": "France",
+  "parts": [
+   "Languedoc-Roussillon",
+   "Gard"
+  ],
+  "bbox": [
+   3.262225,
+   43.2581,
+   4.845534,
+   44.45966
+  ]
+ },
+ {
+  "id": "france-languedoc-roussillon-herault",
+  "country": "France",
+  "parts": [
+   "Languedoc-Roussillon",
+   "Herault"
+  ],
+  "bbox": [
+   2.539554,
+   42.84963,
+   4.194629,
+   43.97275
+  ]
+ },
+ {
+  "id": "france-languedoc-roussillon-lozere",
+  "country": "France",
+  "parts": [
+   "Languedoc-Roussillon",
+   "Lozere"
+  ],
+  "bbox": [
+   2.982262,
+   44.10934,
+   3.998362,
+   44.97578
+  ]
+ },
+ {
+  "id": "france-languedoc-roussillon-pyrenees-orientales",
+  "country": "France",
+  "parts": [
+   "Languedoc-Roussillon",
+   "Pyrenees-Orientales"
+  ],
+  "bbox": [
+   1.722475,
+   42.33276,
+   4.069686,
+   42.91852
+  ]
+ },
+ {
+  "id": "france-limousin",
+  "country": "France",
+  "parts": [
+   "Limousin"
+  ],
+  "bbox": [
+   0.630827,
+   44.92049,
+   2.611496,
+   46.45534
+  ]
+ },
+ {
+  "id": "france-lorraine-meurthe-et-moselle",
+  "country": "France",
+  "parts": [
+   "Lorraine",
+   "Meurthe-et-Moselle"
+  ],
+  "bbox": [
+   5.447257,
+   48.3489,
+   7.123221,
+   49.56334
+  ]
+ },
+ {
+  "id": "france-lorraine-meuse",
+  "country": "France",
+  "parts": [
+   "Lorraine",
+   "Meuse"
+  ],
+  "bbox": [
+   4.888456,
+   48.4091,
+   5.854219,
+   49.61691
+  ]
+ },
+ {
+  "id": "france-lorraine-moselle",
+  "country": "France",
+  "parts": [
+   "Lorraine",
+   "Moselle"
+  ],
+  "bbox": [
+   5.891848,
+   48.52656,
+   7.63882,
+   49.51494
+  ]
+ },
+ {
+  "id": "france-lorraine-vosges",
+  "country": "France",
+  "parts": [
+   "Lorraine",
+   "Vosges"
+  ],
+  "bbox": [
+   5.39361,
+   47.81369,
+   7.198366,
+   48.51369
+  ]
+ },
+ {
+  "id": "france-lower-normandy-calvados",
+  "country": "France",
+  "parts": [
+   "Lower Normandy",
+   "Calvados"
+  ],
+  "bbox": [
+   -1.159771,
+   48.75354,
+   0.446633,
+   50.42683
+  ]
+ },
+ {
+  "id": "france-lower-normandy-manche",
+  "country": "France",
+  "parts": [
+   "Lower Normandy",
+   "Manche"
+  ],
+  "bbox": [
+   -2.0975,
+   48.4558,
+   -0.734836,
+   50.42683
+  ]
+ },
+ {
+  "id": "france-lower-normandy-orne",
+  "country": "France",
+  "parts": [
+   "Lower Normandy",
+   "Orne"
+  ],
+  "bbox": [
+   -0.860552,
+   48.18188,
+   0.986536,
+   48.97197
+  ]
+ },
+ {
+  "id": "france-midi-pyrenees-ariege",
+  "country": "France",
+  "parts": [
+   "Midi-Pyrenees",
+   "Ariege"
+  ],
+  "bbox": [
+   0.826751,
+   42.57324,
+   2.175813,
+   43.31625
+  ]
+ },
+ {
+  "id": "france-midi-pyrenees-aveyron",
+  "country": "France",
+  "parts": [
+   "Midi-Pyrenees",
+   "Aveyron"
+  ],
+  "bbox": [
+   1.839658,
+   43.69074,
+   3.452049,
+   44.9412
+  ]
+ },
+ {
+  "id": "france-midi-pyrenees-gers",
+  "country": "France",
+  "parts": [
+   "Midi-Pyrenees",
+   "Gers"
+  ],
+  "bbox": [
+   -0.282429,
+   43.31084,
+   1.203268,
+   44.08001
+  ]
+ },
+ {
+  "id": "france-midi-pyrenees-haute-garonne",
+  "country": "France",
+  "parts": [
+   "Midi-Pyrenees",
+   "Haute-Garonne"
+  ],
+  "bbox": [
+   0.439122,
+   42.68959,
+   2.048285,
+   43.92164
+  ]
+ },
+ {
+  "id": "france-midi-pyrenees-hautes-pyrenees",
+  "country": "France",
+  "parts": [
+   "Midi-Pyrenees",
+   "Hautes-Pyrenees"
+  ],
+  "bbox": [
+   -0.327653,
+   42.67338,
+   0.646144,
+   43.61336
+  ]
+ },
+ {
+  "id": "france-midi-pyrenees-lot",
+  "country": "France",
+  "parts": [
+   "Midi-Pyrenees",
+   "Lot"
+  ],
+  "bbox": [
+   0.981233,
+   44.20335,
+   2.211289,
+   45.04664
+  ]
+ },
+ {
+  "id": "france-midi-pyrenees-tarn-et-garonne",
+  "country": "France",
+  "parts": [
+   "Midi-Pyrenees",
+   "Tarn-et-Garonne"
+  ],
+  "bbox": [
+   0.737811,
+   43.76988,
+   1.997991,
+   44.39253
+  ]
+ },
+ {
+  "id": "france-midi-pyrenees-tarn",
+  "country": "France",
+  "parts": [
+   "Midi-Pyrenees",
+   "Tarn"
+  ],
+  "bbox": [
+   1.535297,
+   43.38282,
+   2.937263,
+   44.20148
+  ]
+ },
+ {
+  "id": "france-nord-pas-de-calais-lille",
+  "country": "France",
+  "parts": [
+   "Nord-Pas-de-Calais",
+   "Lille"
+  ],
+  "bbox": [
+   2.005986,
+   50.48935,
+   3.282029,
+   51.46094
+  ]
+ },
+ {
+  "id": "france-nord-pas-de-calais-nord",
+  "country": "France",
+  "parts": [
+   "Nord-Pas-de-Calais",
+   "Nord"
+  ],
+  "bbox": [
+   2.989638,
+   49.96892,
+   4.231193,
+   50.57613
+  ]
+ },
+ {
+  "id": "france-nord-pas-de-calais-pas-de-calais",
+  "country": "France",
+  "parts": [
+   "Nord-Pas-de-Calais",
+   "Pas-de-Calais"
+  ],
+  "bbox": [
+   0.638025,
+   50.01985,
+   3.188133,
+   51.46094
+  ]
+ },
+ {
+  "id": "france-pays-de-la-loire-loire-atlantique-nantes",
+  "country": "France",
+  "parts": [
+   "Pays de la Loire",
+   "Loire-Atlantique",
+   "Nantes"
+  ],
+  "bbox": [
+   -2.321917,
+   46.86034,
+   -0.920867,
+   47.50555
+  ]
+ },
+ {
+  "id": "france-pays-de-la-loire-loire-atlantique-saint-nazaire",
+  "country": "France",
+  "parts": [
+   "Pays de la Loire",
+   "Loire-Atlantique",
+   "Saint-Nazaire"
+  ],
+  "bbox": [
+   -2.954218,
+   46.91302,
+   -1.006798,
+   47.83594
+  ]
+ },
+ {
+  "id": "france-pays-de-la-loire-maine-et-loire",
+  "country": "France",
+  "parts": [
+   "Pays de la Loire",
+   "Maine-et-Loire"
+  ],
+  "bbox": [
+   -1.354224,
+   46.96891,
+   0.234438,
+   47.80972
+  ]
+ },
+ {
+  "id": "france-pays-de-la-loire-mayenne",
+  "country": "France",
+  "parts": [
+   "Pays de la Loire",
+   "Mayenne"
+  ],
+  "bbox": [
+   -1.23885,
+   47.73382,
+   -0.049017,
+   48.56829
+  ]
+ },
+ {
+  "id": "france-pays-de-la-loire-sarthe",
+  "country": "France",
+  "parts": [
+   "Pays de la Loire",
+   "Sarthe"
+  ],
+  "bbox": [
+   -0.44807,
+   47.56839,
+   0.916599,
+   48.48499
+  ]
+ },
+ {
+  "id": "france-pays-de-la-loire-vendee",
+  "country": "France",
+  "parts": [
+   "Pays de la Loire",
+   "Vendee"
+  ],
+  "bbox": [
+   -2.813762,
+   46.23737,
+   -0.538549,
+   47.10881
+  ]
+ },
+ {
+  "id": "france-picardy-aisne",
+  "country": "France",
+  "parts": [
+   "Picardy",
+   "Aisne"
+  ],
+  "bbox": [
+   2.957951,
+   48.83721,
+   4.25575,
+   50.06939
+  ]
+ },
+ {
+  "id": "france-picardy-oise",
+  "country": "France",
+  "parts": [
+   "Picardy",
+   "Oise"
+  ],
+  "bbox": [
+   1.688867,
+   49.06052,
+   3.16583,
+   49.76281
+  ]
+ },
+ {
+  "id": "france-picardy-somme",
+  "country": "France",
+  "parts": [
+   "Picardy",
+   "Somme"
+  ],
+  "bbox": [
+   0.930902,
+   49.57178,
+   3.202771,
+   50.41747
+  ]
+ },
+ {
+  "id": "france-poitou-charentes-charente-maritime",
+  "country": "France",
+  "parts": [
+   "Poitou-Charentes",
+   "Charente-Maritime"
+  ],
+  "bbox": [
+   -1.932851,
+   45.08903,
+   0.005995,
+   46.3715
+  ]
+ },
+ {
+  "id": "france-poitou-charentes-charente",
+  "country": "France",
+  "parts": [
+   "Poitou-Charentes",
+   "Charente"
+  ],
+  "bbox": [
+   -0.46314,
+   45.19255,
+   0.942349,
+   46.1409
+  ]
+ },
+ {
+  "id": "france-poitou-charentes-deux-sevres",
+  "country": "France",
+  "parts": [
+   "Poitou-Charentes",
+   "Deux-Sevres"
+  ],
+  "bbox": [
+   -0.903493,
+   45.96958,
+   0.218497,
+   47.11024
+  ]
+ },
+ {
+  "id": "france-poitou-charentes-vienne",
+  "country": "France",
+  "parts": [
+   "Poitou-Charentes",
+   "Vienne"
+  ],
+  "bbox": [
+   -0.11157,
+   46.04829,
+   1.213191,
+   47.17592
+  ]
+ },
+ {
+  "id": "france-provence-alpes-cote-dazur-alpes-de-haute-provence",
+  "country": "France",
+  "parts": [
+   "Provence-Alpes-Cote dAzur",
+   "Alpes-de-Haute-Provence"
+  ],
+  "bbox": [
+   5.496423,
+   43.66823,
+   6.969677,
+   44.65991
+  ]
+ },
+ {
+  "id": "france-provence-alpes-cote-dazur-bouches-du-rhone",
+  "country": "France",
+  "parts": [
+   "Provence-Alpes-Cote dAzur",
+   "Bouches-du-Rhone"
+  ],
+  "bbox": [
+   4.069686,
+   42.84963,
+   5.813521,
+   43.9241
+  ]
+ },
+ {
+  "id": "france-provence-alpes-cote-dazur-hautes-alpes",
+  "country": "France",
+  "parts": [
+   "Provence-Alpes-Cote dAzur",
+   "Hautes-Alpes"
+  ],
+  "bbox": [
+   5.41839,
+   44.18638,
+   7.077144,
+   45.1266
+  ]
+ },
+ {
+  "id": "france-provence-alpes-cote-dazur-maritime-alps",
+  "country": "France",
+  "parts": [
+   "Provence-Alpes-Cote dAzur",
+   "Maritime Alps"
+  ],
+  "bbox": [
+   6.628048,
+   43.3644,
+   7.718478,
+   44.36251
+  ]
+ },
+ {
+  "id": "france-provence-alpes-cote-dazur-var",
+  "country": "France",
+  "parts": [
+   "Provence-Alpes-Cote dAzur",
+   "Var"
+  ],
+  "bbox": [
+   5.606755,
+   42.32931,
+   7.297053,
+   43.80874
+  ]
+ },
+ {
+  "id": "france-provence-alpes-cote-dazur-vaucluse",
+  "country": "France",
+  "parts": [
+   "Provence-Alpes-Cote dAzur",
+   "Vaucluse"
+  ],
+  "bbox": [
+   4.648568,
+   43.65867,
+   5.758353,
+   44.3291
+  ]
+ },
+ {
+  "id": "france-rhone-alpes-ain",
+  "country": "France",
+  "parts": [
+   "Rhone-Alpes",
+   "Ain"
+  ],
+  "bbox": [
+   4.727864,
+   45.61076,
+   6.170051,
+   46.5199
+  ]
+ },
+ {
+  "id": "france-rhone-alpes-ardeche",
+  "country": "France",
+  "parts": [
+   "Rhone-Alpes",
+   "Ardeche"
+  ],
+  "bbox": [
+   3.861096,
+   44.26434,
+   4.886237,
+   45.36622
+  ]
+ },
+ {
+  "id": "france-rhone-alpes-drome",
+  "country": "France",
+  "parts": [
+   "Rhone-Alpes",
+   "Drome"
+  ],
+  "bbox": [
+   4.646908,
+   44.11518,
+   5.830437,
+   45.34395
+  ]
+ },
+ {
+  "id": "france-rhone-alpes-haute-savoie",
+  "country": "France",
+  "parts": [
+   "Rhone-Alpes",
+   "Haute-Savoie"
+  ],
+  "bbox": [
+   5.805135,
+   45.68167,
+   7.044382,
+   46.45637
+  ]
+ },
+ {
+  "id": "france-rhone-alpes-isere",
+  "country": "France",
+  "parts": [
+   "Rhone-Alpes",
+   "Isere"
+  ],
+  "bbox": [
+   4.741573,
+   44.69589,
+   6.358083,
+   45.88363
+  ]
+ },
+ {
+  "id": "france-rhone-alpes-loire",
+  "country": "France",
+  "parts": [
+   "Rhone-Alpes",
+   "Loire"
+  ],
+  "bbox": [
+   3.688443,
+   45.23106,
+   4.760759,
+   46.27653
+  ]
+ },
+ {
+  "id": "france-rhone-alpes-rhone",
+  "country": "France",
+  "parts": [
+   "Rhone-Alpes",
+   "Rhone"
+  ],
+  "bbox": [
+   4.243642,
+   45.45403,
+   5.160321,
+   46.3065
+  ]
+ },
+ {
+  "id": "france-rhone-alpes-savoie",
+  "country": "France",
+  "parts": [
+   "Rhone-Alpes",
+   "Savoie"
+  ],
+  "bbox": [
+   5.621827,
+   45.05162,
+   7.185934,
+   45.93852
+  ]
+ },
+ {
+  "id": "france-upper-normandy",
+  "country": "France",
+  "parts": [
+   "Upper Normandy"
+  ],
+  "bbox": [
+   -0.875978,
+   48.66642,
+   1.801853,
+   50.64585
+  ]
+ },
+ {
+  "id": "germany-baden-wurttemberg-regierungsbezirk-freiburg",
+  "country": "Germany",
+  "parts": [
+   "Baden-Wurttemberg",
+   "Regierungsbezirk Freiburg"
+  ],
+  "bbox": [
+   7.511746,
+   47.53248,
+   9.267701,
+   48.71849
+  ]
+ },
+ {
+  "id": "germany-baden-wurttemberg-regierungsbezirk-karlsruhe",
+  "country": "Germany",
+  "parts": [
+   "Baden-Wurttemberg",
+   "Regierungsbezirk Karlsruhe"
+  ],
+  "bbox": [
+   7.959205,
+   48.30051,
+   9.603786,
+   49.66376
+  ]
+ },
+ {
+  "id": "germany-baden-wurttemberg-regierungsbezirk-stuttgart-heilbronn",
+  "country": "Germany",
+  "parts": [
+   "Baden-Wurttemberg",
+   "Regierungsbezirk Stuttgart",
+   "Heilbronn"
+  ],
+  "bbox": [
+   8.81614,
+   49.04263,
+   10.25713,
+   49.79133
+  ]
+ },
+ {
+  "id": "germany-baden-wurttemberg-regierungsbezirk-stuttgart-stuttgart",
+  "country": "Germany",
+  "parts": [
+   "Baden-Wurttemberg",
+   "Regierungsbezirk Stuttgart",
+   "Stuttgart"
+  ],
+  "bbox": [
+   8.746412,
+   48.49989,
+   10.49557,
+   49.1278
+  ]
+ },
+ {
+  "id": "germany-baden-wurttemberg-regierungsbezirk-tubingen",
+  "country": "Germany",
+  "parts": [
+   "Baden-Wurttemberg",
+   "Regierungsbezirk Tubingen"
+  ],
+  "bbox": [
+   8.648738,
+   47.53572,
+   10.24162,
+   48.63193
+  ]
+ },
+ {
+  "id": "germany-berlin",
+  "country": "Germany",
+  "parts": [
+   "Berlin"
+  ],
+  "bbox": [
+   13.08838,
+   52.33824,
+   13.76115,
+   52.67548
+  ]
+ },
+ {
+  "id": "germany-brandenburg-north",
+  "country": "Germany",
+  "parts": [
+   "Brandenburg",
+   "North"
+  ],
+  "bbox": [
+   11.26872,
+   51.97943,
+   14.44999,
+   53.55912
+  ]
+ },
+ {
+  "id": "germany-brandenburg-south",
+  "country": "Germany",
+  "parts": [
+   "Brandenburg",
+   "South"
+  ],
+  "bbox": [
+   12.76992,
+   51.35906,
+   14.76575,
+   52.88035
+  ]
+ },
+ {
+  "id": "germany-free-state-of-bavaria-lower-bavaria",
+  "country": "Germany",
+  "parts": [
+   "Free State of Bavaria",
+   "Lower Bavaria"
+  ],
+  "bbox": [
+   11.59486,
+   48.20666,
+   13.83964,
+   49.17362
+  ]
+ },
+ {
+  "id": "germany-free-state-of-bavaria-lower-franconia",
+  "country": "Germany",
+  "parts": [
+   "Free State of Bavaria",
+   "Lower Franconia"
+  ],
+  "bbox": [
+   8.97635,
+   49.48046,
+   10.8806,
+   50.56471
+  ]
+ },
+ {
+  "id": "germany-free-state-of-bavaria-middle-franconia",
+  "country": "Germany",
+  "parts": [
+   "Free State of Bavaria",
+   "Middle Franconia"
+  ],
+  "bbox": [
+   10.06955,
+   48.85929,
+   11.60163,
+   49.78825
+  ]
+ },
+ {
+  "id": "germany-free-state-of-bavaria-swabia",
+  "country": "Germany",
+  "parts": [
+   "Free State of Bavaria",
+   "Swabia"
+  ],
+  "bbox": [
+   9.550566,
+   47.27011,
+   11.31157,
+   49.03604
+  ]
+ },
+ {
+  "id": "germany-free-state-of-bavaria-upper-bavaria-east",
+  "country": "Germany",
+  "parts": [
+   "Free State of Bavaria",
+   "Upper Bavaria",
+   "East"
+  ],
+  "bbox": [
+   11.59798,
+   47.4634,
+   13.09894,
+   48.45294
+  ]
+ },
+ {
+  "id": "germany-free-state-of-bavaria-upper-bavaria-ingolstadt",
+  "country": "Germany",
+  "parts": [
+   "Free State of Bavaria",
+   "Upper Bavaria",
+   "Ingolstadt"
+  ],
+  "bbox": [
+   10.93719,
+   48.26572,
+   12.01035,
+   49.0877
+  ]
+ },
+ {
+  "id": "germany-free-state-of-bavaria-upper-bavaria-munchen",
+  "country": "Germany",
+  "parts": [
+   "Free State of Bavaria",
+   "Upper Bavaria",
+   "Munchen"
+  ],
+  "bbox": [
+   10.75603,
+   47.91593,
+   11.85209,
+   48.45538
+  ]
+ },
+ {
+  "id": "germany-free-state-of-bavaria-upper-bavaria-south",
+  "country": "Germany",
+  "parts": [
+   "Free State of Bavaria",
+   "Upper Bavaria",
+   "South"
+  ],
+  "bbox": [
+   10.71568,
+   47.39335,
+   11.68018,
+   48.06707
+  ]
+ },
+ {
+  "id": "germany-free-state-of-bavaria-upper-franconia",
+  "country": "Germany",
+  "parts": [
+   "Free State of Bavaria",
+   "Upper Franconia"
+  ],
+  "bbox": [
+   10.44011,
+   49.58735,
+   12.27541,
+   50.5232
+  ]
+ },
+ {
+  "id": "germany-free-state-of-bavaria-upper-palatinate",
+  "country": "Germany",
+  "parts": [
+   "Free State of Bavaria",
+   "Upper Palatinate"
+  ],
+  "bbox": [
+   11.18592,
+   48.76491,
+   13.1709,
+   50.06136
+  ]
+ },
+ {
+  "id": "germany-hamburg-main",
+  "country": "Germany",
+  "parts": [
+   "Hamburg",
+   "main"
+  ],
+  "bbox": [
+   9.730474,
+   53.39511,
+   10.3252,
+   53.73944
+  ]
+ },
+ {
+  "id": "germany-hesse-regierungsbezirk-darmstadt",
+  "country": "Germany",
+  "parts": [
+   "Hesse",
+   "Regierungsbezirk Darmstadt"
+  ],
+  "bbox": [
+   7.772406,
+   49.39526,
+   9.748861,
+   50.49992
+  ]
+ },
+ {
+  "id": "germany-hesse-regierungsbezirk-giessen",
+  "country": "Germany",
+  "parts": [
+   "Hesse",
+   "Regierungsbezirk Giessen"
+  ],
+  "bbox": [
+   7.963806,
+   50.26358,
+   9.650202,
+   50.99671
+  ]
+ },
+ {
+  "id": "germany-hesse-regierungsbezirk-kassel",
+  "country": "Germany",
+  "parts": [
+   "Hesse",
+   "Regierungsbezirk Kassel"
+  ],
+  "bbox": [
+   8.473297,
+   50.35616,
+   10.23649,
+   51.65782
+  ]
+ },
+ {
+  "id": "germany-lower-saxony-braunschweig",
+  "country": "Germany",
+  "parts": [
+   "Lower Saxony",
+   "Braunschweig"
+  ],
+  "bbox": [
+   9.546558,
+   51.29242,
+   11.08616,
+   52.83259
+  ]
+ },
+ {
+  "id": "germany-lower-saxony-bremen-bremen",
+  "country": "Germany",
+  "parts": [
+   "Lower Saxony",
+   "Bremen",
+   "Bremen"
+  ],
+  "bbox": [
+   8.105328,
+   52.38776,
+   9.533929,
+   54.02949
+  ]
+ },
+ {
+  "id": "germany-lower-saxony-bremen-munster",
+  "country": "Germany",
+  "parts": [
+   "Lower Saxony",
+   "Bremen",
+   "Munster"
+  ],
+  "bbox": [
+   8.895014,
+   52.4953,
+   11.59812,
+   53.8813
+  ]
+ },
+ {
+  "id": "germany-lower-saxony-hannover",
+  "country": "Germany",
+  "parts": [
+   "Lower Saxony",
+   "Hannover"
+  ],
+  "bbox": [
+   8.966517,
+   51.52861,
+   10.22896,
+   52.67595
+  ]
+ },
+ {
+  "id": "germany-lower-saxony-oldenburg",
+  "country": "Germany",
+  "parts": [
+   "Lower Saxony",
+   "Oldenburg"
+  ],
+  "bbox": [
+   6.346001,
+   52.03594,
+   8.693453,
+   54.02499
+  ]
+ },
+ {
+  "id": "germany-mecklenburg-vorpommern",
+  "country": "Germany",
+  "parts": [
+   "Mecklenburg-Vorpommern"
+  ],
+  "bbox": [
+   10.59383,
+   53.10984,
+   14.41252,
+   55.07801
+  ]
+ },
+ {
+  "id": "germany-north-rhine-westphalia-regierungsbezirk-arnsberg-arnsberg",
+  "country": "Germany",
+  "parts": [
+   "North Rhine-Westphalia",
+   "Regierungsbezirk Arnsberg",
+   "Arnsberg"
+  ],
+  "bbox": [
+   7.292863,
+   50.68521,
+   8.970205,
+   51.54932
+  ]
+ },
+ {
+  "id": "germany-north-rhine-westphalia-regierungsbezirk-arnsberg-dortmund",
+  "country": "Germany",
+  "parts": [
+   "North Rhine-Westphalia",
+   "Regierungsbezirk Arnsberg",
+   "Dortmund"
+  ],
+  "bbox": [
+   7.102106,
+   51.24958,
+   8.587122,
+   51.74459
+  ]
+ },
+ {
+  "id": "germany-north-rhine-westphalia-regierungsbezirk-detmold",
+  "country": "Germany",
+  "parts": [
+   "North Rhine-Westphalia",
+   "Regierungsbezirk Detmold"
+  ],
+  "bbox": [
+   8.075601,
+   51.44169,
+   9.461594,
+   52.53149
+  ]
+ },
+ {
+  "id": "germany-north-rhine-westphalia-regierungsbezirk-dusseldorf-dusseldorf",
+  "country": "Germany",
+  "parts": [
+   "North Rhine-Westphalia",
+   "Regierungsbezirk Dusseldorf",
+   "Dusseldorf"
+  ],
+  "bbox": [
+   6.067986,
+   51.01509,
+   7.31343,
+   51.35928
+  ]
+ },
+ {
+  "id": "germany-north-rhine-westphalia-regierungsbezirk-dusseldorf-mulheim",
+  "country": "Germany",
+  "parts": [
+   "North Rhine-Westphalia",
+   "Regierungsbezirk Dusseldorf",
+   "Mulheim"
+  ],
+  "bbox": [
+   6.205257,
+   51.24468,
+   7.177479,
+   51.67289
+  ]
+ },
+ {
+  "id": "germany-north-rhine-westphalia-regierungsbezirk-dusseldorf-wesel",
+  "country": "Germany",
+  "parts": [
+   "North Rhine-Westphalia",
+   "Regierungsbezirk Dusseldorf",
+   "Wesel"
+  ],
+  "bbox": [
+   5.945045,
+   51.48286,
+   6.940646,
+   51.90524
+  ]
+ },
+ {
+  "id": "germany-north-rhine-westphalia-regierungsbezirk-koln-aachen",
+  "country": "Germany",
+  "parts": [
+   "North Rhine-Westphalia",
+   "Regierungsbezirk Koln",
+   "Aachen"
+  ],
+  "bbox": [
+   5.866315,
+   50.32257,
+   7.037624,
+   51.19019
+  ]
+ },
+ {
+  "id": "germany-north-rhine-westphalia-regierungsbezirk-koln-koln",
+  "country": "Germany",
+  "parts": [
+   "North Rhine-Westphalia",
+   "Regierungsbezirk Koln",
+   "Koln"
+  ],
+  "bbox": [
+   6.684896,
+   50.58593,
+   7.791743,
+   51.25055
+  ]
+ },
+ {
+  "id": "germany-north-rhine-westphalia-regierungsbezirk-munster-munster",
+  "country": "Germany",
+  "parts": [
+   "North Rhine-Westphalia",
+   "Regierungsbezirk Munster",
+   "Munster"
+  ],
+  "bbox": [
+   6.952898,
+   51.6581,
+   8.320055,
+   52.47499
+  ]
+ },
+ {
+  "id": "germany-north-rhine-westphalia-regierungsbezirk-munster-recklinghausen",
+  "country": "Germany",
+  "parts": [
+   "North Rhine-Westphalia",
+   "Regierungsbezirk Munster",
+   "Recklinghausen"
+  ],
+  "bbox": [
+   6.38685,
+   51.4808,
+   7.612267,
+   52.18244
+  ]
+ },
+ {
+  "id": "germany-rhineland-palatinate-koblenz",
+  "country": "Germany",
+  "parts": [
+   "Rhineland-Palatinate",
+   "Koblenz"
+  ],
+  "bbox": [
+   6.112429,
+   49.5167,
+   8.152322,
+   50.94233
+  ]
+ },
+ {
+  "id": "germany-rhineland-palatinate-south",
+  "country": "Germany",
+  "parts": [
+   "Rhineland-Palatinate",
+   "South"
+  ],
+  "bbox": [
+   7.246022,
+   48.96645,
+   8.508313,
+   50.08267
+  ]
+ },
+ {
+  "id": "germany-saarland",
+  "country": "Germany",
+  "parts": [
+   "Saarland"
+  ],
+  "bbox": [
+   6.356483,
+   49.11196,
+   7.404831,
+   49.63943
+  ]
+ },
+ {
+  "id": "germany-saxony-anhalt-halle",
+  "country": "Germany",
+  "parts": [
+   "Saxony-Anhalt",
+   "Halle"
+  ],
+  "bbox": [
+   10.88225,
+   50.93785,
+   13.18593,
+   52.20691
+  ]
+ },
+ {
+  "id": "germany-saxony-anhalt-magdeburg",
+  "country": "Germany",
+  "parts": [
+   "Saxony-Anhalt",
+   "Magdeburg"
+  ],
+  "bbox": [
+   10.56081,
+   51.57963,
+   12.33079,
+   53.04169
+  ]
+ },
+ {
+  "id": "germany-saxony-dresden",
+  "country": "Germany",
+  "parts": [
+   "Saxony",
+   "Dresden"
+  ],
+  "bbox": [
+   13.51753,
+   50.72412,
+   15.04193,
+   51.5973
+  ]
+ },
+ {
+  "id": "germany-saxony-leipzig",
+  "country": "Germany",
+  "parts": [
+   "Saxony",
+   "Leipzig"
+  ],
+  "bbox": [
+   11.87225,
+   50.17132,
+   13.72534,
+   51.68476
+  ]
+ },
+ {
+  "id": "germany-schleswig-holstein-flensburg",
+  "country": "Germany",
+  "parts": [
+   "Schleswig-Holstein",
+   "Flensburg"
+  ],
+  "bbox": [
+   7.521161,
+   53.55759,
+   10.38874,
+   55.09916
+  ]
+ },
+ {
+  "id": "germany-schleswig-holstein-kiel",
+  "country": "Germany",
+  "parts": [
+   "Schleswig-Holstein",
+   "Kiel"
+  ],
+  "bbox": [
+   9.751053,
+   53.35981,
+   11.87654,
+   54.69739
+  ]
+ },
+ {
+  "id": "germany-thuringia",
+  "country": "Germany",
+  "parts": [
+   "Thuringia"
+  ],
+  "bbox": [
+   9.876719,
+   50.20435,
+   12.65392,
+   51.64894
+  ]
+ },
+ {
   "id": "luxembourg",
   "country": "Luxembourg",
   "parts": [],

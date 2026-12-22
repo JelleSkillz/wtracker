@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Version 2 regions: the download areas of Organic Maps (provinces, busy provinces split further).
+# Version 2 regions: the download areas of Organic Maps (provinces or departments, busy ones split further).
 # Their border files (data/borders/*.poly) are OpenStreetMap data (ODbL, see .reuse/dep5 in the
 # Organic Maps repository). They are converted to GeoJSON for "pmtiles extract --region".
 #
@@ -8,15 +8,18 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-COUNTRIES="Belgium Netherlands Luxembourg"
+COUNTRIES=(Belgium Netherlands Luxembourg France Germany "Bosnia and Herzegovina")
 BASE=https://raw.githubusercontent.com/organicmaps/organicmaps/master/data/borders
 OUT=regions/v2
 mkdir -p "$OUT/poly"
 
 names=$(curl -s https://api.github.com/repos/organicmaps/organicmaps/git/trees/master:data/borders \
   | grep -o '"path": *"[^"]*\.poly"' | sed -E 's/.*"([^"]*)\.poly"/\1/')
-for c in $COUNTRIES; do
-  echo "$names" | grep -E "^$c(_|$)" | while read -r n; do
+# Only Europe: France overseas is left out.
+OVERSEAS="_(French Guiana|New Caledonia|Southern Islands)$"
+rm -f "$OUT"/poly/*.poly
+for c in "${COUNTRIES[@]}"; do
+  echo "$names" | grep -E "^$c(_|$)" | grep -vE "$OVERSEAS" | while read -r n; do
     curl -sf -o "$OUT/poly/$n.poly" "$BASE/$(echo "$n" | sed 's/ /%20/g').poly"
   done
 done

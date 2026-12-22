@@ -1,40 +1,67 @@
 #!/usr/bin/env bash
 # Version 2: one download package per region (regions/v2, made by 07_regions_v2.sh).
 #
-# Each package is cut from the files for all countries along the region border:
-#   basemap.pmtiles   own base map (06_basemap_v2.sh)
-#   terrain.pmtiles   relief and heights (02_terrain.sh)
-#   contours.pmtiles  contour lines (03_contours.sh)
-#   routes.pmtiles    GR paths, node numbers, MTB (04_gr_routes.sh)
-#   search.db         search index (05_search_index.py): places inside the region,
-#                     and routes and areas that reach into it
+# Each package is cut from the country files along the region border:
+#   basemap-<id>.pmtiles   own base map (06_basemap_v2.sh)
+#   terrain-<id>.pmtiles   relief and heights (02_terrain.sh)
+#   contours-<id>.pmtiles  contour lines (03_contours.sh)
+#   routes-<id>.pmtiles    GR paths, node numbers, MTB (04_gr_routes.sh)
+#   search-<id>.db         search index (05_search_index.py): places inside the region,
+#                          and routes and areas that reach into it
 # plus output/v2/catalog.json with per region: id, names, size and sha256 of every file.
+# The file names carry the region id: a GitHub Release keeps all files in one flat list.
 #
 # Usage (WSL): ./08_packages_v2.sh                 -> all regions
 #              ./08_packages_v2.sh belgium-antwerp  -> one region
+#              ./08_packages_v2.sh germany          -> all regions of one country (id prefix)
 set -euo pipefail
 cd "$(dirname "$0")"
 
 OUT=output/v2/packages
 VERSION=$(date +%Y%m%d)
 if [[ -x tools/pmtiles ]]; then PMTILES=tools/pmtiles; else PMTILES=tools/pmtiles.exe; fi
-for f in output/v2/basemap.pmtiles output/terrain.pmtiles output/contours.pmtiles output/routes.pmtiles output/search.db; do
-  [[ -f "$f" ]] || { echo "Missing $f" >&2; exit 1; }
+
+# Source files per country: base map, terrain, contours, routes, search index.
+sources() {
+  case "$1" in
+    Belgium|Netherlands|Luxembourg)
+      echo output/v2/basemap.pmtiles output/terrain.pmtiles output/contours.pmtiles output/routes.pmtiles output/search.db ;;
+    France)
+      echo output/v2/basemap-france.pmtiles output/terrain-fr.pmtiles output/contours-fr.pmtiles output/routes-france.pmtiles output/search-france.db ;;
+    Germany)
+      echo output/v2/basemap-germany.pmtiles output/terrain-de.pmtiles output/contours-de.pmtiles output/routes-germany.pmtiles output/search-germany.db ;;
+    "Bosnia and Herzegovina")
+      echo output/v2/basemap-bosnia-herzegovina.pmtiles output/terrain-ba.pmtiles output/contours-ba.pmtiles output/routes-bosnia-herzegovina.pmtiles output/search-bosnia-herzegovina.db ;;
+    *) echo "No source files for country '$1'" >&2; return 1 ;;
+  esac
+}
+
+# "id<TAB>country" for the chosen regions (all, or ids and id prefixes from the command line).
+mapfile -t ROWS < <(python3 - "$@" <<'PY'
+import json, sys
+wanted = sys.argv[1:]
+for r in json.load(open("regions/v2/regions.json")):
+    if not wanted or any(r["id"] == w or r["id"].startswith(w + "-") for w in wanted):
+        print(r["id"] + "\t" + r["country"])
+PY
+)
+[[ ${#ROWS[@]} -gt 0 ]] || { echo "No regions match: $*" >&2; exit 1; }
+for row in "${ROWS[@]}"; do
+  read -r -a src <<< "$(sources "${row#*$'\t'}")"
+  for f in "${src[@]}"; do [[ -f "$f" ]] || { echo "Missing $f" >&2; exit 1; }; done
 done
 
-if [[ $# -gt 0 ]]; then IDS=("$@")
-else mapfile -t IDS < <(python3 -c "import json; [print(r['id']) for r in json.load(open('regions/v2/regions.json'))]")
-fi
-
-for id in "${IDS[@]}"; do
+for row in "${ROWS[@]}"; do
+  id="${row%%$'\t'*}"
+  read -r basemap terrain contours routes search <<< "$(sources "${row#*$'\t'}")"
   echo "== $id"
-  dir="$OUT/$id"; mkdir -p "$dir"
+  dir="$OUT/$id"; rm -rf "$dir"; mkdir -p "$dir"
   region="regions/v2/$id.geojson"
-  "$PMTILES" extract output/v2/basemap.pmtiles "$dir/basemap-$id.pmtiles" --region="$region" >/dev/null
-  "$PMTILES" extract output/terrain.pmtiles    "$dir/terrain-$id.pmtiles"  --region="$region" >/dev/null
-  "$PMTILES" extract output/contours.pmtiles   "$dir/contours-$id.pmtiles" --region="$region" >/dev/null
-  "$PMTILES" extract output/routes.pmtiles     "$dir/routes-$id.pmtiles"   --region="$region" >/dev/null
-  python3 - "$region" output/search.db "$dir/search-$id.db" <<'PY'
+  "$PMTILES" extract "$basemap"  "$dir/basemap-$id.pmtiles"  --region="$region" >/dev/null
+  "$PMTILES" extract "$terrain"  "$dir/terrain-$id.pmtiles"  --region="$region" >/dev/null
+  "$PMTILES" extract "$contours" "$dir/contours-$id.pmtiles" --region="$region" >/dev/null
+  "$PMTILES" extract "$routes"   "$dir/routes-$id.pmtiles"   --region="$region" >/dev/null
+  python3 - "$region" "$search" "$dir/search-$id.db" <<'PY'
 import os, sqlite3, sys
 from osgeo import ogr
 region, src, dst = sys.argv[1:]
@@ -60,7 +87,10 @@ def inside(lat, lon, b):
     box = ogr.Geometry(ogr.wkbPolygon); box.AddGeometry(ring)
     return area.Intersects(box)
 n = 0
-for row in s.execute("SELECT * FROM places"):
+minx, maxx, miny, maxy = area.GetEnvelope()
+near = """SELECT * FROM places WHERE (lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?)
+  OR (min_lat IS NOT NULL AND max_lat >= ? AND min_lat <= ? AND max_lon >= ? AND min_lon <= ?)"""
+for row in s.execute(near, (miny, maxy, minx, maxx, miny, maxy, minx, maxx)).fetchall():
     if inside(row[4], row[5], row[6:10]):
         d.execute("INSERT INTO places VALUES (" + ",".join("?" * len(row)) + ")", row)
         name, alt = s.execute("SELECT name, alt FROM search WHERE docid = ?", (row[0],)).fetchone()

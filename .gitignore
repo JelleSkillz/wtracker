@@ -28,3 +28,6 @@ Thumbs.db
 # Downloaded pipeline tools (pmtiles CLI, ...)
 data-pipeline/tools/
 data-pipeline/tools/planetiler.jar
+
+# Raw Organic Maps border files (07_regions_v2.sh downloads them again)
+data-pipeline/regions/v2/poly/

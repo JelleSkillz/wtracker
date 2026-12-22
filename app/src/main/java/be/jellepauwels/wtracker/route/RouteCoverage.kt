@@ -31,7 +31,7 @@ object RouteCoverage {
         }
     }
 
-    /** Country key of a point ("belgium", "netherlands", "luxembourg", "france"), or null outside the known regions. */
+    /** Country key of a point ("belgium", "netherlands", "luxembourg", "france", "germany", "bosnia"), or null outside the known regions. */
     fun countryOf(context: Context, lat: Double, lon: Double): String? =
         regions(context).firstOrNull { it.contains(lat, lon) }?.id?.substringBefore('-')
 
