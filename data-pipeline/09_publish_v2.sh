@@ -46,6 +46,20 @@ else
   gh release edit "$TAG" --notes "$NOTES"
 fi
 
-echo "Uploading ${#ASSETS[@]} assets to release '$TAG'..."
-gh release upload "$TAG" "${ASSETS[@]}" --clobber
+# Resumable: files already on the release with the same size are skipped. Uploads go in small
+# batches, and catalog.json goes last so the app never sees regions whose files are missing.
+declare -A HAVE=()
+while read -r name size; do
+  [[ -n "$name" ]] && HAVE["$name"]=$size
+done < <(gh release view "$TAG" --json assets -q '.assets[] | "\(.name) \(.size)"')
+TODO=()
+for f in "${ASSETS[@]:1}"; do
+  [[ "${HAVE[$(basename "$f")]:-}" == "$(stat -c%s "$f")" ]] || TODO+=("$f")
+done
+echo "Uploading ${#TODO[@]} of $(( ${#ASSETS[@]} - 1 )) package files to release '$TAG'..."
+for (( i = 0; i < ${#TODO[@]}; i += 10 )); do
+  gh release upload "$TAG" "${TODO[@]:i:10}" --clobber
+  echo "  $(( i + 10 < ${#TODO[@]} ? i + 10 : ${#TODO[@]} ))/${#TODO[@]}"
+done
+gh release upload "$TAG" "$CATALOG" --clobber
 echo "Done."

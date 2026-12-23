@@ -47,8 +47,10 @@ def run(*cmd, env=None):
 
 
 # 1. Download (if newer) and keep only what we search for.
+# KEEP=1 reuses the extracts of an interrupted run (step 2 takes hours for Germany).
+KEEP = bool(os.environ.get("KEEP"))
 filtered = []
-for c in COUNTRIES:
+for c in ([] if KEEP and os.path.exists(f"{WORK}/all.osm.pbf") else COUNTRIES):
     print("==", c, flush=True)
     # NO_DOWNLOAD=1 uses the file in cache/osm as it is (Geofabrik can be slow).
     if not (os.environ.get("NO_DOWNLOAD") and os.path.exists(f"{CACHE}/{c}-latest.osm.pbf")):
@@ -61,7 +63,8 @@ for c in COUNTRIES:
         "w/leisure=nature_reserve", "r/leisure=nature_reserve", "r/boundary=protected_area",
         "r/route=hiking,foot", "r/boundary=administrative")
     filtered.append(f)
-run("osmium", "merge", "--overwrite", "-o", f"{WORK}/all.osm.pbf", *filtered)
+if filtered:
+    run("osmium", "merge", "--overwrite", "-o", f"{WORK}/all.osm.pbf", *filtered)
 
 # 2. OSM -> GeoJSON with the tags we need as columns.
 conf = f"{WORK}/osmconf.ini"
@@ -73,6 +76,8 @@ with open("/usr/share/gdal/osmconf.ini") as src, open(conf, "w") as dst:
 env = dict(os.environ, OSM_CONFIG_FILE=conf, OSM_MAX_TMPFILE_SIZE="2000", OGR_INTERLEAVED_READING="YES")
 for layer in ["points", "multipolygons", "multilinestrings"]:
     out = f"{WORK}/{layer}.geojsonl"
+    if KEEP and os.path.exists(out) and os.path.getsize(out) > 0:
+        continue
     if os.path.exists(out):
         os.remove(out)
     run("ogr2ogr", "-f", "GeoJSONSeq", out, f"{WORK}/all.osm.pbf", layer,
