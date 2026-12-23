@@ -270,6 +270,12 @@
     <string name="country_germany">Germany</string>
     <string name="country_bosnia">Bosnia and Herzegovina</string>
     <string name="country_spain">Spain</string>
+    <string name="country_switzerland">Switzerland</string>
+    <string name="country_austria">Austria</string>
+    <string name="country_italy">Italy</string>
+    <string name="country_slovenia">Slovenia</string>
+    <string name="country_croatia">Croatia</string>
+    <string name="country_montenegro">Montenegro</string>
     <string name="places_select">Select</string>
     <string name="places_select_all">Select all</string>
     <string name="places_select_none">Select none</string>

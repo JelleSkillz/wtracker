@@ -34,6 +34,18 @@ sources() {
       echo output/v2/basemap-bosnia-herzegovina.pmtiles output/terrain-ba.pmtiles output/contours-ba.pmtiles output/routes-bosnia-herzegovina.pmtiles output/search-bosnia-herzegovina.db ;;
     Spain)
       echo output/v2/basemap-spain.pmtiles output/terrain-es.pmtiles output/contours-es.pmtiles output/routes-spain.pmtiles output/search-spain.db ;;
+    Switzerland)
+      echo output/v2/basemap-switzerland.pmtiles output/terrain-ch.pmtiles output/contours-ch.pmtiles output/routes-switzerland.pmtiles output/search-switzerland.db ;;
+    Austria)
+      echo output/v2/basemap-austria.pmtiles output/terrain-at.pmtiles output/contours-at.pmtiles output/routes-austria.pmtiles output/search-austria.db ;;
+    Italy)
+      echo output/v2/basemap-italy.pmtiles output/terrain-it.pmtiles output/contours-it.pmtiles output/routes-italy.pmtiles output/search-italy.db ;;
+    Slovenia)
+      echo output/v2/basemap-slovenia.pmtiles output/terrain-si.pmtiles output/contours-si.pmtiles output/routes-slovenia.pmtiles output/search-slovenia.db ;;
+    Croatia)
+      echo output/v2/basemap-croatia.pmtiles output/terrain-hr.pmtiles output/contours-hr.pmtiles output/routes-croatia.pmtiles output/search-croatia.db ;;
+    Montenegro)
+      echo output/v2/basemap-montenegro.pmtiles output/terrain-me.pmtiles output/contours-me.pmtiles output/routes-montenegro.pmtiles output/search-montenegro.db ;;
     *) echo "No source files for country '$1'" >&2; return 1 ;;
   esac
 }
@@ -127,6 +139,14 @@ for r in json.load(open("regions/v2/regions.json")):
         "name": {"nl": n.get("nl", r["id"]), "en": n.get("en", r["id"])},
         "bbox": r["bbox"], "size": sum(f["size"] for f in files), "files": files,
     })
+# A GitHub release holds at most 1000 files: the countries after Spain go to a second release.
+# catalog.json stays in maps-v2; files elsewhere get a full "url" (the app supports that).
+FIRST = {"Belgium", "Netherlands", "Luxembourg", "France", "Germany", "Bosnia and Herzegovina", "Spain"}
+BASE = "https://github.com/JelleSkillz/wtracker/releases/download"
+for r in catalog["regions"]:
+    if r["country"] not in FIRST:
+        for f in r["files"]:
+            f["url"] = f"{BASE}/maps-v2-b/{f['name']}"
 json.dump(catalog, open("output/v2/catalog.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 total = sum(r["size"] for r in catalog["regions"])
 print(len(catalog["regions"]), "regions,", total // 1_000_000, "MB")

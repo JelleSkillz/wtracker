@@ -266,6 +266,12 @@
     <string name="country_germany">Duitsland</string>
     <string name="country_bosnia">Bosnië en Herzegovina</string>
     <string name="country_spain">Spanje</string>
+    <string name="country_switzerland">Zwitserland</string>
+    <string name="country_austria">Oostenrijk</string>
+    <string name="country_italy">Italië</string>
+    <string name="country_slovenia">Slovenië</string>
+    <string name="country_croatia">Kroatië</string>
+    <string name="country_montenegro">Montenegro</string>
     <string name="places_select">Selecteren</string>
     <string name="places_select_all">Alles selecteren</string>
     <string name="places_select_none">Niets selecteren</string>

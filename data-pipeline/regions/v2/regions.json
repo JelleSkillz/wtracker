@@ -1,5 +1,154 @@
 [
  {
+  "id": "austria-burgenland",
+  "country": "Austria",
+  "parts": [
+   "Burgenland"
+  ],
+  "bbox": [
+   15.9963,
+   46.83064,
+   17.16078,
+   48.11866
+  ]
+ },
+ {
+  "id": "austria-carinthia",
+  "country": "Austria",
+  "parts": [
+   "Carinthia"
+  ],
+  "bbox": [
+   12.65684,
+   46.37228,
+   15.06515,
+   47.1313
+  ]
+ },
+ {
+  "id": "austria-lower-austria-west",
+  "country": "Austria",
+  "parts": [
+   "Lower Austria",
+   "West"
+  ],
+  "bbox": [
+   14.45266,
+   47.70899,
+   16.30427,
+   49.02053
+  ]
+ },
+ {
+  "id": "austria-lower-austria-wien",
+  "country": "Austria",
+  "parts": [
+   "Lower Austria",
+   "Wien"
+  ],
+  "bbox": [
+   15.60068,
+   47.42221,
+   17.06884,
+   48.81429
+  ]
+ },
+ {
+  "id": "austria-salzburg",
+  "country": "Austria",
+  "parts": [
+   "Salzburg"
+  ],
+  "bbox": [
+   12.0761,
+   46.94386,
+   13.99612,
+   48.04509
+  ]
+ },
+ {
+  "id": "austria-styria-graz",
+  "country": "Austria",
+  "parts": [
+   "Styria",
+   "Graz"
+  ],
+  "bbox": [
+   14.84011,
+   46.61199,
+   16.17175,
+   47.57637
+  ]
+ },
+ {
+  "id": "austria-styria-leoben",
+  "country": "Austria",
+  "parts": [
+   "Styria",
+   "Leoben"
+  ],
+  "bbox": [
+   13.56335,
+   46.90928,
+   15.86234,
+   47.82789
+  ]
+ },
+ {
+  "id": "austria-tyrol",
+  "country": "Austria",
+  "parts": [
+   "Tyrol"
+  ],
+  "bbox": [
+   10.09783,
+   46.65124,
+   12.966,
+   47.74303
+  ]
+ },
+ {
+  "id": "austria-upper-austria-linz",
+  "country": "Austria",
+  "parts": [
+   "Upper Austria",
+   "Linz"
+  ],
+  "bbox": [
+   13.72709,
+   47.70483,
+   14.99217,
+   48.77265
+  ]
+ },
+ {
+  "id": "austria-upper-austria-wels",
+  "country": "Austria",
+  "parts": [
+   "Upper Austria",
+   "Wels"
+  ],
+  "bbox": [
+   12.74924,
+   47.46111,
+   14.5278,
+   48.59113
+  ]
+ },
+ {
+  "id": "austria-vorarlberg",
+  "country": "Austria",
+  "parts": [
+   "Vorarlberg"
+  ],
+  "bbox": [
+   9.530727,
+   46.84086,
+   10.23716,
+   47.5961
+  ]
+ },
+ {
   "id": "belgium-antwerp",
   "country": "Belgium",
   "parts": [
@@ -166,6 +315,32 @@
    42.55432,
    19.62171,
    45.27648
+  ]
+ },
+ {
+  "id": "croatia-central",
+  "country": "Croatia",
+  "parts": [
+   "Central"
+  ],
+  "bbox": [
+   15.16356,
+   44.8498,
+   19.44931,
+   46.55503
+  ]
+ },
+ {
+  "id": "croatia-west",
+  "country": "Croatia",
+  "parts": [
+   "West"
+  ],
+  "bbox": [
+   12.57406,
+   41.39393,
+   18.54006,
+   45.67294
   ]
  },
  {
@@ -2098,6 +2273,776 @@
   ]
  },
  {
+  "id": "italy-abruzzo",
+  "country": "Italy",
+  "parts": [
+   "Abruzzo"
+  ],
+  "bbox": [
+   13.01941,
+   41.68204,
+   15.63684,
+   43.13684
+  ]
+ },
+ {
+  "id": "italy-aosta-valley",
+  "country": "Italy",
+  "parts": [
+   "Aosta Valley"
+  ],
+  "bbox": [
+   6.802445,
+   45.46695,
+   7.939504,
+   45.98768
+  ]
+ },
+ {
+  "id": "italy-apulia",
+  "country": "Italy",
+  "parts": [
+   "Apulia"
+  ],
+  "bbox": [
+   14.93497,
+   39.19847,
+   19.09575,
+   42.42575
+  ]
+ },
+ {
+  "id": "italy-basilicata",
+  "country": "Italy",
+  "parts": [
+   "Basilicata"
+  ],
+  "bbox": [
+   15.30974,
+   39.55639,
+   17.0408,
+   41.1409
+  ]
+ },
+ {
+  "id": "italy-calabria",
+  "country": "Italy",
+  "parts": [
+   "Calabria"
+  ],
+  "bbox": [
+   15.30974,
+   37.66451,
+   18.22903,
+   40.14492
+  ]
+ },
+ {
+  "id": "italy-campania",
+  "country": "Italy",
+  "parts": [
+   "Campania"
+  ],
+  "bbox": [
+   11.06893,
+   38.89124,
+   15.80645,
+   41.50835
+  ]
+ },
+ {
+  "id": "italy-emilia-romagna-bologna",
+  "country": "Italy",
+  "parts": [
+   "Emilia-Romagna",
+   "Bologna"
+  ],
+  "bbox": [
+   10.8066,
+   44.06312,
+   11.84141,
+   44.80754
+  ]
+ },
+ {
+  "id": "italy-emilia-romagna-ferrara",
+  "country": "Italy",
+  "parts": [
+   "Emilia-Romagna",
+   "Ferrara"
+  ],
+  "bbox": [
+   11.23575,
+   44.54634,
+   12.64606,
+   44.98694
+  ]
+ },
+ {
+  "id": "italy-emilia-romagna-forli-cesena",
+  "country": "Italy",
+  "parts": [
+   "Emilia-Romagna",
+   "Forli-Cesena"
+  ],
+  "bbox": [
+   11.64555,
+   43.74055,
+   12.81322,
+   44.39423
+  ]
+ },
+ {
+  "id": "italy-emilia-romagna-modena",
+  "country": "Italy",
+  "parts": [
+   "Emilia-Romagna",
+   "Modena"
+  ],
+  "bbox": [
+   10.46983,
+   44.11415,
+   11.36959,
+   44.96212
+  ]
+ },
+ {
+  "id": "italy-emilia-romagna-parma",
+  "country": "Italy",
+  "parts": [
+   "Emilia-Romagna",
+   "Parma"
+  ],
+  "bbox": [
+   9.438172,
+   44.34545,
+   10.50854,
+   45.04535
+  ]
+ },
+ {
+  "id": "italy-emilia-romagna-piacenza",
+  "country": "Italy",
+  "parts": [
+   "Emilia-Romagna",
+   "Piacenza"
+  ],
+  "bbox": [
+   9.197912,
+   44.55588,
+   10.0845,
+   45.14007
+  ]
+ },
+ {
+  "id": "italy-emilia-romagna-ravenna",
+  "country": "Italy",
+  "parts": [
+   "Emilia-Romagna",
+   "Ravenna"
+  ],
+  "bbox": [
+   11.52494,
+   44.0991,
+   12.81322,
+   44.7026
+  ]
+ },
+ {
+  "id": "italy-emilia-romagna-reggio-emilia",
+  "country": "Italy",
+  "parts": [
+   "Emilia-Romagna",
+   "Reggio Emilia"
+  ],
+  "bbox": [
+   10.14238,
+   44.22567,
+   10.89715,
+   44.99189
+  ]
+ },
+ {
+  "id": "italy-emilia-romagna-rimini",
+  "country": "Italy",
+  "parts": [
+   "Emilia-Romagna",
+   "Rimini"
+  ],
+  "bbox": [
+   12.09617,
+   43.7319,
+   12.9613,
+   44.39423
+  ]
+ },
+ {
+  "id": "italy-friuli-venezia-giulia-gorizia",
+  "country": "Italy",
+  "parts": [
+   "Friuli-Venezia Giulia",
+   "Gorizia"
+  ],
+  "bbox": [
+   13.23976,
+   45.59171,
+   13.64308,
+   46.05134
+  ]
+ },
+ {
+  "id": "italy-friuli-venezia-giulia-pordenone",
+  "country": "Italy",
+  "parts": [
+   "Friuli-Venezia Giulia",
+   "Pordenone"
+  ],
+  "bbox": [
+   12.32138,
+   45.78994,
+   12.98604,
+   46.41251
+  ]
+ },
+ {
+  "id": "italy-friuli-venezia-giulia-trieste",
+  "country": "Italy",
+  "parts": [
+   "Friuli-Venezia Giulia",
+   "Trieste"
+  ],
+  "bbox": [
+   13.57583,
+   45.58089,
+   13.91866,
+   45.80818
+  ]
+ },
+ {
+  "id": "italy-friuli-venezia-giulia-udine",
+  "country": "Italy",
+  "parts": [
+   "Friuli-Venezia Giulia",
+   "Udine"
+  ],
+  "bbox": [
+   12.49304,
+   45.59171,
+   13.7173,
+   46.64795
+  ]
+ },
+ {
+  "id": "italy-lazio",
+  "country": "Italy",
+  "parts": [
+   "Lazio"
+  ],
+  "bbox": [
+   10.06137,
+   39.75213,
+   14.02764,
+   42.83875
+  ]
+ },
+ {
+  "id": "italy-liguria",
+  "country": "Italy",
+  "parts": [
+   "Liguria"
+  ],
+  "bbox": [
+   7.495161,
+   43.67477,
+   10.07204,
+   44.67644
+  ]
+ },
+ {
+  "id": "italy-lombardy-bergamo",
+  "country": "Italy",
+  "parts": [
+   "Lombardy",
+   "Bergamo"
+  ],
+  "bbox": [
+   9.444792,
+   45.42216,
+   10.26275,
+   46.0912
+  ]
+ },
+ {
+  "id": "italy-lombardy-brescia",
+  "country": "Italy",
+  "parts": [
+   "Lombardy",
+   "Brescia"
+  ],
+  "bbox": [
+   9.836293,
+   45.19366,
+   10.84152,
+   46.35485
+  ]
+ },
+ {
+  "id": "italy-lombardy-como",
+  "country": "Italy",
+  "parts": [
+   "Lombardy",
+   "Como"
+  ],
+  "bbox": [
+   8.894242,
+   45.63939,
+   9.440628,
+   46.23957
+  ]
+ },
+ {
+  "id": "italy-lombardy-cremona",
+  "country": "Italy",
+  "parts": [
+   "Lombardy",
+   "Cremona"
+  ],
+  "bbox": [
+   9.452853,
+   44.93767,
+   10.59671,
+   45.5042
+  ]
+ },
+ {
+  "id": "italy-lombardy-lecco",
+  "country": "Italy",
+  "parts": [
+   "Lombardy",
+   "Lecco"
+  ],
+  "bbox": [
+   9.243734,
+   45.64938,
+   9.541106,
+   46.15172
+  ]
+ },
+ {
+  "id": "italy-lombardy-lodi",
+  "country": "Italy",
+  "parts": [
+   "Lombardy",
+   "Lodi"
+  ],
+  "bbox": [
+   9.30999,
+   45.05353,
+   9.902142,
+   45.46993
+  ]
+ },
+ {
+  "id": "italy-lombardy-mantua",
+  "country": "Italy",
+  "parts": [
+   "Lombardy",
+   "Mantua"
+  ],
+  "bbox": [
+   10.30906,
+   44.90925,
+   11.42965,
+   45.42598
+  ]
+ },
+ {
+  "id": "italy-lombardy-milan",
+  "country": "Italy",
+  "parts": [
+   "Lombardy",
+   "Milan"
+  ],
+  "bbox": [
+   8.706096,
+   45.26479,
+   9.551457,
+   45.6436
+  ]
+ },
+ {
+  "id": "italy-lombardy-monza-and-brianza",
+  "country": "Italy",
+  "parts": [
+   "Lombardy",
+   "Monza and Brianza"
+  ],
+  "bbox": [
+   9.050627,
+   45.53924,
+   9.497464,
+   45.74244
+  ]
+ },
+ {
+  "id": "italy-lombardy-pavia",
+  "country": "Italy",
+  "parts": [
+   "Lombardy",
+   "Pavia"
+  ],
+  "bbox": [
+   8.497852,
+   44.67991,
+   9.550543,
+   45.39384
+  ]
+ },
+ {
+  "id": "italy-lombardy-sondrio",
+  "country": "Italy",
+  "parts": [
+   "Lombardy",
+   "Sondrio"
+  ],
+  "bbox": [
+   9.246983,
+   46.01138,
+   10.63276,
+   46.63535
+  ]
+ },
+ {
+  "id": "italy-lombardy-varese",
+  "country": "Italy",
+  "parts": [
+   "Lombardy",
+   "Varese"
+  ],
+  "bbox": [
+   8.552275,
+   45.55831,
+   9.066319,
+   46.12226
+  ]
+ },
+ {
+  "id": "italy-marche",
+  "country": "Italy",
+  "parts": [
+   "Marche"
+  ],
+  "bbox": [
+   12.18545,
+   42.68716,
+   14.34684,
+   44.1197
+  ]
+ },
+ {
+  "id": "italy-molise",
+  "country": "Italy",
+  "parts": [
+   "Molise"
+  ],
+  "bbox": [
+   13.94102,
+   41.36396,
+   15.63684,
+   42.42575
+  ]
+ },
+ {
+  "id": "italy-piemont-alessandria",
+  "country": "Italy",
+  "parts": [
+   "Piemont",
+   "Alessandria"
+  ],
+  "bbox": [
+   8.10933,
+   44.46494,
+   9.21424,
+   45.20546
+  ]
+ },
+ {
+  "id": "italy-piemont-asti",
+  "country": "Italy",
+  "parts": [
+   "Piemont",
+   "Asti"
+  ],
+  "bbox": [
+   7.883432,
+   44.51899,
+   8.513625,
+   45.13729
+  ]
+ },
+ {
+  "id": "italy-piemont-biella",
+  "country": "Italy",
+  "parts": [
+   "Piemont",
+   "Biella"
+  ],
+  "bbox": [
+   7.881457,
+   45.37609,
+   8.327908,
+   45.75764
+  ]
+ },
+ {
+  "id": "italy-piemont-cuneo",
+  "country": "Italy",
+  "parts": [
+   "Piemont",
+   "Cuneo"
+  ],
+  "bbox": [
+   6.854507,
+   44.05972,
+   8.268726,
+   44.85661
+  ]
+ },
+ {
+  "id": "italy-piemont-novara",
+  "country": "Italy",
+  "parts": [
+   "Piemont",
+   "Novara"
+  ],
+  "bbox": [
+   8.310568,
+   45.29215,
+   8.842896,
+   45.87679
+  ]
+ },
+ {
+  "id": "italy-piemont-torino",
+  "country": "Italy",
+  "parts": [
+   "Piemont",
+   "Torino"
+  ],
+  "bbox": [
+   6.627266,
+   44.71375,
+   8.151866,
+   45.60232
+  ]
+ },
+ {
+  "id": "italy-piemont-verbano-cusio-ossola",
+  "country": "Italy",
+  "parts": [
+   "Piemont",
+   "Verbano-Cusio-Ossola"
+  ],
+  "bbox": [
+   7.868496,
+   45.76693,
+   8.729062,
+   46.46422
+  ]
+ },
+ {
+  "id": "italy-piemont-vercelli",
+  "country": "Italy",
+  "parts": [
+   "Piemont",
+   "Vercelli"
+  ],
+  "bbox": [
+   7.861373,
+   45.15952,
+   8.578145,
+   45.95046
+  ]
+ },
+ {
+  "id": "italy-sardinia",
+  "country": "Italy",
+  "parts": [
+   "Sardinia"
+  ],
+  "bbox": [
+   7.73435,
+   38.42102,
+   11.17724,
+   41.66743
+  ]
+ },
+ {
+  "id": "italy-sicily",
+  "country": "Italy",
+  "parts": [
+   "Sicily"
+  ],
+  "bbox": [
+   10.90556,
+   34.97206,
+   15.75047,
+   39.55639
+  ]
+ },
+ {
+  "id": "italy-trentino-alto-adige-sudtirol",
+  "country": "Italy",
+  "parts": [
+   "Trentino-Alto Adige Sudtirol"
+  ],
+  "bbox": [
+   10.3818,
+   45.67297,
+   12.47794,
+   47.09215
+  ]
+ },
+ {
+  "id": "italy-tuscany-grosseto",
+  "country": "Italy",
+  "parts": [
+   "Tuscany",
+   "Grosseto"
+  ],
+  "bbox": [
+   10.06137,
+   41.66743,
+   12.37135,
+   43.87799
+  ]
+ },
+ {
+  "id": "italy-tuscany-massa-e-carrara",
+  "country": "Italy",
+  "parts": [
+   "Tuscany",
+   "Massa e Carrara"
+  ],
+  "bbox": [
+   9.555364,
+   41.66743,
+   11.75294,
+   44.4726
+  ]
+ },
+ {
+  "id": "italy-umbria",
+  "country": "Italy",
+  "parts": [
+   "Umbria"
+  ],
+  "bbox": [
+   11.89189,
+   42.36445,
+   13.26419,
+   43.61734
+  ]
+ },
+ {
+  "id": "italy-veneto-belluno",
+  "country": "Italy",
+  "parts": [
+   "Veneto",
+   "Belluno"
+  ],
+  "bbox": [
+   11.66596,
+   45.88044,
+   12.74964,
+   46.68052
+  ]
+ },
+ {
+  "id": "italy-veneto-padova",
+  "country": "Italy",
+  "parts": [
+   "Veneto",
+   "Padova"
+  ],
+  "bbox": [
+   11.39094,
+   45.09559,
+   12.20641,
+   45.68831
+  ]
+ },
+ {
+  "id": "italy-veneto-rovigo",
+  "country": "Italy",
+  "parts": [
+   "Veneto",
+   "Rovigo"
+  ],
+  "bbox": [
+   11.1745,
+   44.7026,
+   12.64606,
+   45.16324
+  ]
+ },
+ {
+  "id": "italy-veneto-treviso",
+  "country": "Italy",
+  "parts": [
+   "Veneto",
+   "Treviso"
+  ],
+  "bbox": [
+   11.74307,
+   45.5306,
+   12.68532,
+   46.0829
+  ]
+ },
+ {
+  "id": "italy-veneto-venezia",
+  "country": "Italy",
+  "parts": [
+   "Veneto",
+   "Venezia"
+  ],
+  "bbox": [
+   11.96198,
+   45.04487,
+   13.27314,
+   45.8546
+  ]
+ },
+ {
+  "id": "italy-veneto-verona",
+  "country": "Italy",
+  "parts": [
+   "Veneto",
+   "Verona"
+  ],
+  "bbox": [
+   10.62315,
+   45.05307,
+   11.49211,
+   45.83378
+  ]
+ },
+ {
+  "id": "italy-veneto-vicenza",
+  "country": "Italy",
+  "parts": [
+   "Veneto",
+   "Vicenza"
+  ],
+  "bbox": [
+   11.13585,
+   45.2552,
+   11.8363,
+   46.01442
+  ]
+ },
+ {
   "id": "luxembourg",
   "country": "Luxembourg",
   "parts": [],
@@ -2106,6 +3051,17 @@
    49.44785,
    6.530995,
    50.18373
+  ]
+ },
+ {
+  "id": "montenegro",
+  "country": "Montenegro",
+  "parts": [],
+  "bbox": [
+   18.33275,
+   41.7496,
+   20.3638,
+   43.55884
   ]
  },
  {
@@ -2439,6 +3395,32 @@
   ]
  },
  {
+  "id": "slovenia-east",
+  "country": "Slovenia",
+  "parts": [
+   "East"
+  ],
+  "bbox": [
+   14.0495,
+   45.42142,
+   16.59677,
+   46.87668
+  ]
+ },
+ {
+  "id": "slovenia-west",
+  "country": "Slovenia",
+  "parts": [
+   "West"
+  ],
+  "bbox": [
+   13.37547,
+   45.42513,
+   15.09957,
+   46.52346
+  ]
+ },
+ {
   "id": "spain-andalusia-granada",
   "country": "Spain",
   "parts": [
@@ -2745,6 +3727,112 @@
    37.83961,
    1.763941,
    40.78863
+  ]
+ },
+ {
+  "id": "switzerland-central",
+  "country": "Switzerland",
+  "parts": [
+   "Central"
+  ],
+  "bbox": [
+   7.836413,
+   46.52763,
+   9.004715,
+   47.28719
+  ]
+ },
+ {
+  "id": "switzerland-eastern",
+  "country": "Switzerland",
+  "parts": [
+   "Eastern"
+  ],
+  "bbox": [
+   8.404628,
+   46.16918,
+   10.49229,
+   47.80846
+  ]
+ },
+ {
+  "id": "switzerland-espace-mittelland-bern",
+  "country": "Switzerland",
+  "parts": [
+   "Espace Mittelland",
+   "Bern"
+  ],
+  "bbox": [
+   6.432655,
+   46.43791,
+   8.031367,
+   47.50446
+  ]
+ },
+ {
+  "id": "switzerland-espace-mittelland-east",
+  "country": "Switzerland",
+  "parts": [
+   "Espace Mittelland",
+   "East"
+  ],
+  "bbox": [
+   7.192547,
+   46.32652,
+   8.455157,
+   47.26833
+  ]
+ },
+ {
+  "id": "switzerland-lake-geneva-region",
+  "country": "Switzerland",
+  "parts": [
+   "Lake Geneva region"
+  ],
+  "bbox": [
+   5.955911,
+   45.85831,
+   8.478562,
+   46.93609
+  ]
+ },
+ {
+  "id": "switzerland-northwestern",
+  "country": "Switzerland",
+  "parts": [
+   "Northwestern"
+  ],
+  "bbox": [
+   7.375946,
+   47.13748,
+   8.4551,
+   47.62111
+  ]
+ },
+ {
+  "id": "switzerland-ticino",
+  "country": "Switzerland",
+  "parts": [
+   "Ticino"
+  ],
+  "bbox": [
+   8.382041,
+   45.818,
+   9.159702,
+   46.63249
+  ]
+ },
+ {
+  "id": "switzerland-zurich",
+  "country": "Switzerland",
+  "parts": [
+   "Zurich"
+  ],
+  "bbox": [
+   8.35768,
+   47.15944,
+   8.984941,
+   47.69447
   ]
  }
 ]
