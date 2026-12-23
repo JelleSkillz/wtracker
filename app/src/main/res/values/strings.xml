@@ -269,6 +269,7 @@
     <string name="country_france">France</string>
     <string name="country_germany">Germany</string>
     <string name="country_bosnia">Bosnia and Herzegovina</string>
+    <string name="country_spain">Spain</string>
     <string name="places_select">Select</string>
     <string name="places_select_all">Select all</string>
     <string name="places_select_none">Select none</string>

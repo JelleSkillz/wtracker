@@ -2437,5 +2437,314 @@
    4.277423,
    51.78152
   ]
+ },
+ {
+  "id": "spain-andalusia-granada",
+  "country": "Spain",
+  "parts": [
+   "Andalusia",
+   "Granada"
+  ],
+  "bbox": [
+   -5.285855,
+   35.58893,
+   -1.068902,
+   38.6131
+  ]
+ },
+ {
+  "id": "spain-andalusia-sevilla",
+  "country": "Spain",
+  "parts": [
+   "Andalusia",
+   "Sevilla"
+  ],
+  "bbox": [
+   -7.522685,
+   35.93305,
+   -4.20948,
+   38.72909
+  ]
+ },
+ {
+  "id": "spain-aragon",
+  "country": "Spain",
+  "parts": [
+   "Aragon"
+  ],
+  "bbox": [
+   -2.173671,
+   39.84678,
+   0.771307,
+   42.9245
+  ]
+ },
+ {
+  "id": "spain-balearic-islands",
+  "country": "Spain",
+  "parts": [
+   "Balearic Islands"
+  ],
+  "bbox": [
+   0.156711,
+   38.06381,
+   4.49994,
+   41.15323
+  ]
+ },
+ {
+  "id": "spain-basque-country",
+  "country": "Spain",
+  "parts": [
+   "Basque Country"
+  ],
+  "bbox": [
+   -3.447742,
+   42.47226,
+   -1.728338,
+   43.70126
+  ]
+ },
+ {
+  "id": "spain-canary-islands",
+  "country": "Spain",
+  "parts": [
+   "Canary Islands"
+  ],
+  "bbox": [
+   -18.61835,
+   27.2971,
+   -12.39979,
+   30.07918
+  ]
+ },
+ {
+  "id": "spain-cantabria",
+  "country": "Spain",
+  "parts": [
+   "Cantabria"
+  ],
+  "bbox": [
+   -4.851835,
+   42.75805,
+   -3.114481,
+   43.74729
+  ]
+ },
+ {
+  "id": "spain-castile-and-leon-east",
+  "country": "Spain",
+  "parts": [
+   "Castile and Leon",
+   "East"
+  ],
+  "bbox": [
+   -4.835358,
+   40.69273,
+   -1.775372,
+   43.19858
+  ]
+ },
+ {
+  "id": "spain-castile-and-leon-west",
+  "country": "Spain",
+  "parts": [
+   "Castile and Leon",
+   "West"
+  ],
+  "bbox": [
+   -7.077053,
+   40.08245,
+   -4.150698,
+   43.23863
+  ]
+ },
+ {
+  "id": "spain-castile-la-mancha",
+  "country": "Spain",
+  "parts": [
+   "Castile-La Mancha"
+  ],
+  "bbox": [
+   -5.406184,
+   38.02244,
+   -0.912446,
+   41.32763
+  ]
+ },
+ {
+  "id": "spain-catalonia-provincia-de-barcelona",
+  "country": "Spain",
+  "parts": [
+   "Catalonia",
+   "Provincia de Barcelona"
+  ],
+  "bbox": [
+   1.10641,
+   39.61645,
+   3.48349,
+   42.3233
+  ]
+ },
+ {
+  "id": "spain-catalonia-provincia-de-girona",
+  "country": "Spain",
+  "parts": [
+   "Catalonia",
+   "Provincia de Girona"
+  ],
+  "bbox": [
+   1.724267,
+   41.15323,
+   4.069686,
+   42.49539
+  ]
+ },
+ {
+  "id": "spain-catalonia-provincia-de-lleida",
+  "country": "Spain",
+  "parts": [
+   "Catalonia",
+   "Provincia de Lleida"
+  ],
+  "bbox": [
+   0.319988,
+   41.27413,
+   1.855058,
+   42.86152
+  ]
+ },
+ {
+  "id": "spain-catalonia-provincia-de-tarragona",
+  "country": "Spain",
+  "parts": [
+   "Catalonia",
+   "Provincia de Tarragona"
+  ],
+  "bbox": [
+   0.159181,
+   40.3242,
+   1.77072,
+   41.58261
+  ]
+ },
+ {
+  "id": "spain-community-of-madrid",
+  "country": "Spain",
+  "parts": [
+   "Community of Madrid"
+  ],
+  "bbox": [
+   -4.579006,
+   39.88458,
+   -3.052985,
+   41.16574
+  ]
+ },
+ {
+  "id": "spain-comunidad-foral-de-navarra",
+  "country": "Spain",
+  "parts": [
+   "Comunidad Foral de Navarra"
+  ],
+  "bbox": [
+   -2.500083,
+   41.90989,
+   -0.718073,
+   43.31496
+  ]
+ },
+ {
+  "id": "spain-extremadura",
+  "country": "Spain",
+  "parts": [
+   "Extremadura"
+  ],
+  "bbox": [
+   -7.540439,
+   37.94103,
+   -4.647577,
+   40.48665
+  ]
+ },
+ {
+  "id": "spain-galicia-north",
+  "country": "Spain",
+  "parts": [
+   "Galicia",
+   "North"
+  ],
+  "bbox": [
+   -9.669364,
+   42.31521,
+   -6.821553,
+   44.04371
+  ]
+ },
+ {
+  "id": "spain-galicia-south",
+  "country": "Spain",
+  "parts": [
+   "Galicia",
+   "South"
+  ],
+  "bbox": [
+   -9.303999,
+   41.80703,
+   -6.733953,
+   42.92213
+  ]
+ },
+ {
+  "id": "spain-la-rioja",
+  "country": "Spain",
+  "parts": [
+   "La Rioja"
+  ],
+  "bbox": [
+   -3.134271,
+   41.91903,
+   -1.678701,
+   42.64426
+  ]
+ },
+ {
+  "id": "spain-principado-de-asturias",
+  "country": "Spain",
+  "parts": [
+   "Principado de Asturias"
+  ],
+  "bbox": [
+   -7.183169,
+   42.88254,
+   -4.510594,
+   43.9778
+  ]
+ },
+ {
+  "id": "spain-region-de-murcia",
+  "country": "Spain",
+  "parts": [
+   "Region de Murcia"
+  ],
+  "bbox": [
+   -2.344411,
+   36.94329,
+   -0.370919,
+   38.75509
+  ]
+ },
+ {
+  "id": "spain-valencian-community",
+  "country": "Spain",
+  "parts": [
+   "Valencian Community"
+  ],
+  "bbox": [
+   -1.528945,
+   37.83961,
+   1.763941,
+   40.78863
+  ]
  }
 ]

@@ -265,6 +265,7 @@
     <string name="country_france">Frankrijk</string>
     <string name="country_germany">Duitsland</string>
     <string name="country_bosnia">Bosnië en Herzegovina</string>
+    <string name="country_spain">Spanje</string>
     <string name="places_select">Selecteren</string>
     <string name="places_select_all">Alles selecteren</string>
     <string name="places_select_none">Niets selecteren</string>

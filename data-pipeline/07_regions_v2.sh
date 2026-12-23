@@ -8,15 +8,15 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-COUNTRIES=(Belgium Netherlands Luxembourg France Germany "Bosnia and Herzegovina")
+COUNTRIES=(Belgium Netherlands Luxembourg France Germany "Bosnia and Herzegovina" Spain)
 BASE=https://raw.githubusercontent.com/organicmaps/organicmaps/master/data/borders
 OUT=regions/v2
 mkdir -p "$OUT/poly"
 
 names=$(curl -s https://api.github.com/repos/organicmaps/organicmaps/git/trees/master:data/borders \
   | grep -o '"path": *"[^"]*\.poly"' | sed -E 's/.*"([^"]*)\.poly"/\1/')
-# Only Europe: France overseas is left out.
-OVERSEAS="_(French Guiana|New Caledonia|Southern Islands)$"
+# Only Europe: France overseas and Ceuta/Melilla are left out.
+OVERSEAS="_(French Guiana|New Caledonia|Southern Islands|Ceuta|Melilla)$"
 rm -f "$OUT"/poly/*.poly
 for c in "${COUNTRIES[@]}"; do
   echo "$names" | grep -E "^$c(_|$)" | grep -vE "$OVERSEAS" | while read -r n; do

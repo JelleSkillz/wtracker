@@ -47,6 +47,7 @@ object RouteFactsRepository {
         "france" -> context.getString(R.string.country_france)
         "germany" -> context.getString(R.string.country_germany)
         "bosnia", "bosnia and herzegovina" -> context.getString(R.string.country_bosnia)
+        "spain" -> context.getString(R.string.country_spain)
         else -> key
     }
 }

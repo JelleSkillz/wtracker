@@ -32,6 +32,8 @@ sources() {
       echo output/v2/basemap-germany.pmtiles output/terrain-de.pmtiles output/contours-de.pmtiles output/routes-germany.pmtiles output/search-germany.db ;;
     "Bosnia and Herzegovina")
       echo output/v2/basemap-bosnia-herzegovina.pmtiles output/terrain-ba.pmtiles output/contours-ba.pmtiles output/routes-bosnia-herzegovina.pmtiles output/search-bosnia-herzegovina.db ;;
+    Spain)
+      echo output/v2/basemap-spain.pmtiles output/terrain-es.pmtiles output/contours-es.pmtiles output/routes-spain.pmtiles output/search-spain.db ;;
     *) echo "No source files for country '$1'" >&2; return 1 ;;
   esac
 }
