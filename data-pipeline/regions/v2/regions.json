@@ -1,5 +1,16 @@
 [
  {
+  "id": "andorra",
+  "country": "Andorra",
+  "parts": [],
+  "bbox": [
+   1.413585,
+   42.42882,
+   1.786384,
+   42.65594
+  ]
+ },
+ {
   "id": "austria-burgenland",
   "country": "Austria",
   "parts": [
@@ -341,6 +352,71 @@
    41.39393,
    18.54006,
    45.67294
+  ]
+ },
+ {
+  "id": "denmark-capital-region-of-denmark",
+  "country": "Denmark",
+  "parts": [
+   "Capital Region of Denmark"
+  ],
+  "bbox": [
+   11.80438,
+   54.75319,
+   15.51311,
+   56.30392
+  ]
+ },
+ {
+  "id": "denmark-central-denmark-region",
+  "country": "Denmark",
+  "parts": [
+   "Central Denmark Region"
+  ],
+  "bbox": [
+   7.77988,
+   55.65279,
+   11.73228,
+   56.88664
+  ]
+ },
+ {
+  "id": "denmark-north-denmark-region",
+  "country": "Denmark",
+  "parts": [
+   "North Denmark Region"
+  ],
+  "bbox": [
+   6.037828,
+   56.55047,
+   11.66161,
+   58.77441
+  ]
+ },
+ {
+  "id": "denmark-region-zealand",
+  "country": "Denmark",
+  "parts": [
+   "Region Zealand"
+  ],
+  "bbox": [
+   10.67173,
+   54.44618,
+   12.82315,
+   56.30392
+  ]
+ },
+ {
+  "id": "denmark-region-of-southern-denmark",
+  "country": "Denmark",
+  "parts": [
+   "Region of Southern Denmark"
+  ],
+  "bbox": [
+   7.77988,
+   54.6357,
+   11.06257,
+   55.95661
   ]
  },
  {
@@ -2273,6 +2349,58 @@
   ]
  },
  {
+  "id": "ireland-connacht",
+  "country": "Ireland",
+  "parts": [
+   "Connacht"
+  ],
+  "bbox": [
+   -11.00126,
+   52.96818,
+   -7.583801,
+   54.84574
+  ]
+ },
+ {
+  "id": "ireland-leinster",
+  "country": "Ireland",
+  "parts": [
+   "Leinster"
+  ],
+  "bbox": [
+   -8.083716,
+   51.26321,
+   -5.544749,
+   54.11395
+  ]
+ },
+ {
+  "id": "ireland-munster",
+  "country": "Ireland",
+  "parts": [
+   "Munster"
+  ],
+  "bbox": [
+   -11.54925,
+   51.05237,
+   -6.503234,
+   53.20728
+  ]
+ },
+ {
+  "id": "ireland-northern-counties",
+  "country": "Ireland",
+  "parts": [
+   "Northern Counties"
+  ],
+  "bbox": [
+   -10.72744,
+   53.76555,
+   -6.557601,
+   55.84705
+  ]
+ },
+ {
   "id": "italy-abruzzo",
   "country": "Italy",
   "parts": [
@@ -3043,6 +3171,17 @@
   ]
  },
  {
+  "id": "liechtenstein",
+  "country": "Liechtenstein",
+  "parts": [],
+  "bbox": [
+   9.471674,
+   47.04843,
+   9.635643,
+   47.27058
+  ]
+ },
+ {
   "id": "luxembourg",
   "country": "Luxembourg",
   "parts": [],
@@ -3392,6 +3531,58 @@
    51.20016,
    4.277423,
    51.78152
+  ]
+ },
+ {
+  "id": "portugal-islands",
+  "country": "Portugal",
+  "parts": [
+   "Islands"
+  ],
+  "bbox": [
+   -32.29572,
+   29.48451,
+   -14.9667,
+   40.53085
+  ]
+ },
+ {
+  "id": "portugal-porto",
+  "country": "Portugal",
+  "parts": [
+   "Porto"
+  ],
+  "bbox": [
+   -9.817645,
+   39.3053,
+   -8.082668,
+   42.15504
+  ]
+ },
+ {
+  "id": "portugal-south",
+  "country": "Portugal",
+  "parts": [
+   "South"
+  ],
+  "bbox": [
+   -10.59132,
+   36.69797,
+   -6.931516,
+   39.66384
+  ]
+ },
+ {
+  "id": "portugal-viseu",
+  "country": "Portugal",
+  "parts": [
+   "Viseu"
+  ],
+  "bbox": [
+   -8.432007,
+   39.44894,
+   -6.189345,
+   41.99252
   ]
  },
  {
@@ -3833,6 +4024,250 @@
    47.15944,
    8.984941,
    47.69447
+  ]
+ },
+ {
+  "id": "uk-england-east-midlands",
+  "country": "UK",
+  "parts": [
+   "England",
+   "East Midlands"
+  ],
+  "bbox": [
+   -2.034097,
+   51.97727,
+   1.022611,
+   53.64994
+  ]
+ },
+ {
+  "id": "uk-england-east-of-england-essex",
+  "country": "UK",
+  "parts": [
+   "England",
+   "East of England",
+   "Essex"
+  ],
+  "bbox": [
+   -0.745789,
+   51.44828,
+   2.016204,
+   52.32296
+  ]
+ },
+ {
+  "id": "uk-england-east-of-england-norfolk",
+  "country": "UK",
+  "parts": [
+   "England",
+   "East of England",
+   "Norfolk"
+  ],
+  "bbox": [
+   -0.499896,
+   51.78805,
+   2.05428,
+   53.40105
+  ]
+ },
+ {
+  "id": "uk-england-greater-london",
+  "country": "UK",
+  "parts": [
+   "England",
+   "Greater London"
+  ],
+  "bbox": [
+   -0.510375,
+   51.28676,
+   0.334016,
+   51.69187
+  ]
+ },
+ {
+  "id": "uk-england-north-east-england",
+  "country": "UK",
+  "parts": [
+   "England",
+   "North East England"
+  ],
+  "bbox": [
+   -2.689785,
+   54.45111,
+   -0.349203,
+   56.0279
+  ]
+ },
+ {
+  "id": "uk-england-north-west-england-lancaster",
+  "country": "UK",
+  "parts": [
+   "England",
+   "North West England",
+   "Lancaster"
+  ],
+  "bbox": [
+   -4.050926,
+   53.637559,
+   -2.158994,
+   55.18898
+  ]
+ },
+ {
+  "id": "uk-england-north-west-england-manchester",
+  "country": "UK",
+  "parts": [
+   "England",
+   "North West England",
+   "Manchester"
+  ],
+  "bbox": [
+   -3.669397,
+   52.94721,
+   -1.909623,
+   53.98141
+  ]
+ },
+ {
+  "id": "uk-england-south-east-brighton",
+  "country": "UK",
+  "parts": [
+   "England",
+   "South East",
+   "Brighton"
+  ],
+  "bbox": [
+   -0.955466,
+   50.42683,
+   2.005986,
+   51.50402
+  ]
+ },
+ {
+  "id": "uk-england-south-east-oxford",
+  "country": "UK",
+  "parts": [
+   "England",
+   "South East",
+   "Oxford"
+  ],
+  "bbox": [
+   -1.95728,
+   50.31112,
+   -0.476616,
+   52.19632
+  ]
+ },
+ {
+  "id": "uk-england-south-west-england-bristol",
+  "country": "UK",
+  "parts": [
+   "England",
+   "South West England",
+   "Bristol"
+  ],
+  "bbox": [
+   -3.839803,
+   50.1347,
+   -1.485726,
+   52.11258
+  ]
+ },
+ {
+  "id": "uk-england-south-west-england-cornwall",
+  "country": "UK",
+  "parts": [
+   "England",
+   "South West England",
+   "Cornwall"
+  ],
+  "bbox": [
+   -7.80789,
+   49.55169,
+   -2.797496,
+   51.4178
+  ]
+ },
+ {
+  "id": "uk-england-west-midlands",
+  "country": "UK",
+  "parts": [
+   "England",
+   "West Midlands"
+  ],
+  "bbox": [
+   -3.235828,
+   51.82596,
+   -1.170644,
+   53.22622
+  ]
+ },
+ {
+  "id": "uk-england-yorkshire-and-the-humber",
+  "country": "UK",
+  "parts": [
+   "England",
+   "Yorkshire and the Humber"
+  ],
+  "bbox": [
+   -2.564023,
+   53.30155,
+   0.572223,
+   54.79983
+  ]
+ },
+ {
+  "id": "uk-northern-ireland",
+  "country": "UK",
+  "parts": [
+   "Northern Ireland"
+  ],
+  "bbox": [
+   -8.17751,
+   53.82128,
+   -5.125357,
+   55.54722
+  ]
+ },
+ {
+  "id": "uk-scotland-north",
+  "country": "UK",
+  "parts": [
+   "Scotland",
+   "North"
+  ],
+  "bbox": [
+   -15.01418,
+   55.07154,
+   0.717117,
+   61.38941
+  ]
+ },
+ {
+  "id": "uk-scotland-south",
+  "country": "UK",
+  "parts": [
+   "Scotland",
+   "South"
+  ],
+  "bbox": [
+   -5.563238,
+   54.46577,
+   -1.391201,
+   56.15223
+  ]
+ },
+ {
+  "id": "uk-wales",
+  "country": "UK",
+  "parts": [
+   "Wales"
+  ],
+  "bbox": [
+   -6.503234,
+   51.22903,
+   -2.649862,
+   53.87063
   ]
  }
 ]

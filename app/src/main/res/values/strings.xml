@@ -276,6 +276,12 @@
     <string name="country_slovenia">Slovenia</string>
     <string name="country_croatia">Croatia</string>
     <string name="country_montenegro">Montenegro</string>
+    <string name="country_uk">United Kingdom</string>
+    <string name="country_ireland">Ireland</string>
+    <string name="country_portugal">Portugal</string>
+    <string name="country_denmark">Denmark</string>
+    <string name="country_andorra">Andorra</string>
+    <string name="country_liechtenstein">Liechtenstein</string>
     <string name="places_select">Select</string>
     <string name="places_select_all">Select all</string>
     <string name="places_select_none">Select none</string>

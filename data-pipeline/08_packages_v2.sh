@@ -46,6 +46,20 @@ sources() {
       echo output/v2/basemap-croatia.pmtiles output/terrain-hr.pmtiles output/contours-hr.pmtiles output/routes-croatia.pmtiles output/search-croatia.db ;;
     Montenegro)
       echo output/v2/basemap-montenegro.pmtiles output/terrain-me.pmtiles output/contours-me.pmtiles output/routes-montenegro.pmtiles output/search-montenegro.db ;;
+    UK)
+      # Northern Ireland is in the Geofabrik extract of Ireland, not in that of Great Britain.
+      if [[ "${2:-}" == uk-northern-ireland* ]]; then echo output/v2/basemap-ireland-and-northern-ireland.pmtiles output/terrain-ie.pmtiles output/contours-ie.pmtiles output/routes-ireland-and-northern-ireland.pmtiles output/search-ireland-and-northern-ireland.db
+      else echo output/v2/basemap-great-britain.pmtiles output/terrain-gb.pmtiles output/contours-gb.pmtiles output/routes-great-britain.pmtiles output/search-great-britain.db; fi ;;
+    Ireland)
+      echo output/v2/basemap-ireland-and-northern-ireland.pmtiles output/terrain-ie.pmtiles output/contours-ie.pmtiles output/routes-ireland-and-northern-ireland.pmtiles output/search-ireland-and-northern-ireland.db ;;
+    Portugal)
+      echo output/v2/basemap-portugal.pmtiles output/terrain-pt.pmtiles output/contours-pt.pmtiles output/routes-portugal.pmtiles output/search-portugal.db ;;
+    Denmark)
+      echo output/v2/basemap-denmark.pmtiles output/terrain-dk.pmtiles output/contours-dk.pmtiles output/routes-denmark.pmtiles output/search-denmark.db ;;
+    Andorra)
+      echo output/v2/basemap-andorra.pmtiles output/terrain-ad.pmtiles output/contours-ad.pmtiles output/routes-andorra.pmtiles output/search-andorra.db ;;
+    Liechtenstein)
+      echo output/v2/basemap-liechtenstein.pmtiles output/terrain-li.pmtiles output/contours-li.pmtiles output/routes-liechtenstein.pmtiles output/search-liechtenstein.db ;;
     *) echo "No source files for country '$1'" >&2; return 1 ;;
   esac
 }
@@ -61,13 +75,13 @@ PY
 )
 [[ ${#ROWS[@]} -gt 0 ]] || { echo "No regions match: $*" >&2; exit 1; }
 for row in "${ROWS[@]}"; do
-  read -r -a src <<< "$(sources "${row#*$'\t'}")"
+  read -r -a src <<< "$(sources "${row#*$'\t'}" "${row%%$'\t'*}")"
   for f in "${src[@]}"; do [[ -f "$f" ]] || { echo "Missing $f" >&2; exit 1; }; done
 done
 
 for row in "${ROWS[@]}"; do
   id="${row%%$'\t'*}"
-  read -r basemap terrain contours routes search <<< "$(sources "${row#*$'\t'}")"
+  read -r basemap terrain contours routes search <<< "$(sources "${row#*$'\t'}" "${row%%$'\t'*}")"
   echo "== $id"
   dir="$OUT/$id"; rm -rf "$dir"; mkdir -p "$dir"
   region="regions/v2/$id.geojson"

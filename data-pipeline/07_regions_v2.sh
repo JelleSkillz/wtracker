@@ -8,7 +8,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-COUNTRIES=(Belgium Netherlands Luxembourg France Germany "Bosnia and Herzegovina" Spain Switzerland Austria Italy Slovenia Croatia Montenegro)
+COUNTRIES=(Belgium Netherlands Luxembourg France Germany "Bosnia and Herzegovina" Spain Switzerland Austria Italy Slovenia Croatia Montenegro UK Portugal Ireland Denmark Andorra Liechtenstein)
 BASE=https://raw.githubusercontent.com/organicmaps/organicmaps/master/data/borders
 OUT=regions/v2
 mkdir -p "$OUT/poly"
