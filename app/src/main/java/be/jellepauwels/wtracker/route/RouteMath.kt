@@ -235,6 +235,46 @@ object RouteMath {
         }
     }
 
+    /**
+     * Estimated remaining walking time (ms) from [doneM] to the end of the route.
+     * Uses the hiker's own [walkingAverageKmh] once they have walked at least [MIN_PACE_DISTANCE_M]
+     * at a plausible pace; before that, falls back to the default route pace plus remaining ascent.
+     */
+    fun remainingEstimateMs(
+        totalDistanceM: Double,
+        doneM: Double,
+        profile: List<ProfilePoint>,
+        walkedDistanceM: Double,
+        walkingAverageKmh: Double,
+    ): Long {
+        val remainingM = (totalDistanceM - doneM).coerceAtLeast(0.0)
+        if (remainingM <= 0.0) return 0L
+        if (walkedDistanceM >= MIN_PACE_DISTANCE_M && walkingAverageKmh >= MIN_WALK_KMH) {
+            val pace = walkingAverageKmh.coerceAtMost(MAX_WALK_KMH)
+            return ((remainingM / 1000.0 / pace) * 3_600_000.0).roundToLong()
+        }
+        return estimate(remainingM, remainingAscent(profile, doneM))
+    }
+
+    /** Remaining ascent (m) along a smoothed profile from [doneM] to the end (3 m hysteresis). */
+    internal fun remainingAscent(profile: List<ProfilePoint>, doneM: Double): Double {
+        var reference: Double? = null
+        var ascent = 0.0
+        for (p in profile) {
+            if (p.distanceM < doneM) continue
+            val ref = reference
+            if (ref == null) {
+                reference = p.elevationM
+            } else if (p.elevationM - ref >= REMAINING_ASCENT_THRESHOLD_M) {
+                ascent += p.elevationM - ref
+                reference = p.elevationM
+            } else if (ref - p.elevationM >= REMAINING_ASCENT_THRESHOLD_M) {
+                reference = p.elevationM
+            }
+        }
+        return ascent
+    }
+
     /** Walking direction at the start: towards the first point at least [aheadM] metres along. */
     fun startBearing(points: List<RoutePoint>, aheadM: Double = START_AHEAD_M): Double? {
         if (points.size < 2) return null
@@ -249,4 +289,8 @@ object RouteMath {
     private const val MAX_DIRECTION_STEP_M = 500.0
     private const val DIRECTION_WINDOW = 1000
     private const val MAX_DIRECTION_SAMPLES = 200
+    private const val MIN_PACE_DISTANCE_M = 500.0
+    private const val MIN_WALK_KMH = 1.5
+    private const val MAX_WALK_KMH = 10.0
+    private const val REMAINING_ASCENT_THRESHOLD_M = 3.0
 }

@@ -80,6 +80,14 @@
     <string name="stat_average">Avg. speed</string>
     <string name="stat_walking_average">Avg. walking speed</string>
     <string name="speed_kmh">%1$.1f km/h</string>
+    <string name="unit_m">m</string>
+    <string name="unit_km">km</string>
+    <string name="unit_kmh">km/h</string>
+    <string name="duration_hm">%1$d:%2$02d</string>
+    <string name="duration_min">%1$d min</string>
+    <string name="stat_avg_short">Avg.</string>
+    <string name="stat_eta">ETA</string>
+    <string name="stat_remaining_short">%1$s to go</string>
     <string name="current_elevation">Height: %1$d m</string>
     <string name="action_layers">Map layers</string>
     <string name="layers_title">Map layers</string>

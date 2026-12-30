@@ -846,6 +846,19 @@ fun MapScreen(
             )
         }
 
+        val remainingEstimateMs = remember(displayRoute, routeProgress, recording) {
+            val route = displayRoute
+            val progress = routeProgress
+            val rec = recording
+            if (route == null || progress == null || rec == null || progress.offRouteM > RouteMath.SHOW_POSITION_M) null
+            else RouteMath.remainingEstimateMs(
+                totalDistanceM = route.stats.distanceM,
+                doneM = progress.doneM,
+                profile = route.stats.profile,
+                walkedDistanceM = rec.distanceM,
+                walkingAverageKmh = rec.stats.walkingAverageKmh,
+            ).takeIf { it > 0L }
+        }
         if (recording != null) RecordingControls(
             recording = recording,
             onStart = startRecording,
@@ -857,6 +870,7 @@ fun MapScreen(
             onPauseResume = {
                 if (recording?.paused == true) RecordingService.resume(context) else RecordingService.pause(context)
             },
+            remainingEstimateMs = remainingEstimateMs,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .safeDrawingPadding()

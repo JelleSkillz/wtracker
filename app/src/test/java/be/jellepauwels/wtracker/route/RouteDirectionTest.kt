@@ -112,4 +112,37 @@ class RouteDirectionTest {
         )
         assertTrue(RouteMath.isReversed(straightRoute, walk))
     }
+
+    @Test
+    fun remainingEstimateUsesOwnWalkingPaceAfter500m() {
+        val profile = listOf(ProfilePoint(0.0, 100.0), ProfilePoint(10_000.0, 300.0))
+        // 5 km remaining at 4.0 km/h walking average = 1 h 15 min.
+        val ms = RouteMath.remainingEstimateMs(
+            totalDistanceM = 10_000.0,
+            doneM = 5_000.0,
+            profile = profile,
+            walkedDistanceM = 5_000.0,
+            walkingAverageKmh = 4.0,
+        )
+        assertEquals(75 * 60_000L, ms)
+    }
+
+    @Test
+    fun remainingEstimateFallsBackToRoutePaceAndClimbEarlyOn() {
+        val profile = listOf(
+            ProfilePoint(0.0, 100.0),
+            ProfilePoint(4_500.0, 200.0),
+            ProfilePoint(9_000.0, 400.0),
+        )
+        // Before 500 m walked: 9 km at 4.5 km/h (2 h) + 300 m climb (30 min) = 150 min.
+        val ms = RouteMath.remainingEstimateMs(
+            totalDistanceM = 9_000.0,
+            doneM = 0.0,
+            profile = profile,
+            walkedDistanceM = 100.0,
+            walkingAverageKmh = 0.0,
+        )
+        assertEquals(150 * 60_000L, ms)
+        assertEquals(0L, RouteMath.remainingEstimateMs(9_000.0, 9_100.0, profile, 9_000.0, 4.0))
+    }
 }
