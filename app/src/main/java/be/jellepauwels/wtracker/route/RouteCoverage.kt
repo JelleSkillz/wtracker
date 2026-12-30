@@ -51,6 +51,11 @@ object RouteCoverage {
         return missingRegionIds.distinct().mapNotNull { byId[it] }
     }
 
+    /** Returns the known region containing (lat, lon), or null outside the known regions. */
+    suspend fun regionAt(context: Context, lat: Double, lon: Double): Region? = withContext(Dispatchers.IO) {
+        regions(context).firstOrNull { it.contains(lat, lon) }
+    }
+
     /**
      * Returns the known region at (lat, lon) when no imported base map covers that tile,
      * or null when the point is already covered or outside the known regions.

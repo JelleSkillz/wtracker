@@ -358,4 +358,12 @@
     <string name="maps_import_file">Lokaal bestand importeren</string>
     <string name="coverage_download_maps">Kaarten downloaden</string>
     <string name="map_missing_region">Geen kaart voor %1$s</string>
+    <string name="maps_here_title">Jouw huidige locatie</string>
+    <string name="maps_queued">In wachtrij…</string>
+    <string name="maps_download_all_country">Alle %1$d kaarten downloaden (%2$s)</string>
+    <string name="maps_download_remaining_country">Resterende %1$d kaarten downloaden (%2$s)</string>
+    <string name="maps_cancel_all_country">Downloads annuleren (%1$d)</string>
+    <string name="map_empty_location_hint">Je bent in %1$s, maar die offline kaart is nog niet gedownload.</string>
+    <string name="map_empty_download_region">%1$s downloaden</string>
+    <string name="map_empty_open_maps">Alle kaarten</string>
 </resources>

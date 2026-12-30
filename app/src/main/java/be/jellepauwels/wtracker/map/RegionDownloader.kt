@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -34,6 +36,7 @@ sealed interface DownloadError {
 }
 
 sealed interface DownloadState {
+    data object Queued : DownloadState
     data class Downloading(val downloadedBytes: Long, val totalBytes: Long) : DownloadState {
         val progress: Float
             get() = if (totalBytes > 0L) (downloadedBytes.toFloat() / totalBytes).coerceIn(0f, 1f) else -1f
@@ -53,8 +56,10 @@ object RegionDownloader {
     private const val CONNECT_TIMEOUT_MS = 15_000
     private const val READ_TIMEOUT_MS = 30_000
     private const val MAX_REDIRECTS = 5
+    private const val MAX_CONCURRENT_DOWNLOADS = 2
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val downloadSemaphore = Semaphore(MAX_CONCURRENT_DOWNLOADS)
     private val jobs = ConcurrentHashMap<String, Job>()
     private val mutableStates = MutableStateFlow<Map<String, DownloadState>>(emptyMap())
 
@@ -70,9 +75,12 @@ object RegionDownloader {
     ) {
         if (jobs[region.id]?.isActive == true) return
         val appContext = context.applicationContext
+        mutableStates.update { it + (region.id to DownloadState.Queued) }
         val job = scope.launch {
             try {
-                downloadRegion(appContext, region, catalogVersion, baseUrl)
+                downloadSemaphore.withPermit {
+                    downloadRegion(appContext, region, catalogVersion, baseUrl)
+                }
                 mutableStates.update { it - region.id }
             } catch (e: CancellationException) {
                 mutableStates.update { it - region.id }
@@ -88,10 +96,25 @@ object RegionDownloader {
         jobs[region.id] = job
     }
 
-    /** Cancels an active download; partial .part files are kept so a later retry resumes. */
+    /** Queues multiple regions for download (at most [MAX_CONCURRENT_DOWNLOADS] run in parallel). */
+    fun startAll(
+        context: Context,
+        regions: List<CatalogRegion>,
+        catalogVersion: String,
+        baseUrl: String = RegionCatalog.DEFAULT_BASE_URL,
+    ) {
+        for (region in regions) start(context, region, catalogVersion, baseUrl)
+    }
+
+    /** Cancels an active or queued download; partial .part files are kept so a later retry resumes. */
     fun cancel(regionId: String) {
         jobs.remove(regionId)?.cancel()
         mutableStates.update { it - regionId }
+    }
+
+    /** Cancels multiple active or queued downloads. */
+    fun cancelAll(regionIds: Iterable<String>) {
+        for (id in regionIds) cancel(id)
     }
 
     fun clearError(regionId: String) {

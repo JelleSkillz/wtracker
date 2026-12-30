@@ -362,4 +362,12 @@
     <string name="maps_import_file">Import local file</string>
     <string name="coverage_download_maps">Download maps</string>
     <string name="map_missing_region">No map for %1$s</string>
+    <string name="maps_here_title">Your current location</string>
+    <string name="maps_queued">Waiting in queue…</string>
+    <string name="maps_download_all_country">Download all %1$d maps (%2$s)</string>
+    <string name="maps_download_remaining_country">Download remaining %1$d maps (%2$s)</string>
+    <string name="maps_cancel_all_country">Cancel downloads (%1$d)</string>
+    <string name="map_empty_location_hint">You are in %1$s, but its offline map is not downloaded yet.</string>
+    <string name="map_empty_download_region">Download %1$s</string>
+    <string name="map_empty_open_maps">All maps</string>
 </resources>

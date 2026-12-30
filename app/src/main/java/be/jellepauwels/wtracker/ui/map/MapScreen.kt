@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -167,6 +168,7 @@ fun MapScreen(
     var coverageWarning by remember { mutableStateOf<CoverageWarning?>(null) }
     // When zoomed in on an area without base map: offer to download that region.
     var cameraIdleTarget by remember { mutableStateOf<Triple<Double, Double, Double>?>(null) }
+    var locationMissingRegion by remember { mutableStateOf<be.jellepauwels.wtracker.route.Region?>(null) }
     var missingRegionPrompt by remember { mutableStateOf<be.jellepauwels.wtracker.route.Region?>(null) }
     var dismissedRegionIds by remember { mutableStateOf(emptySet<String>()) }
     val downloadStates by be.jellepauwels.wtracker.map.RegionDownloader.states.collectAsState()
@@ -344,7 +346,24 @@ fun MapScreen(
         }
     }
 
-    LaunchedEffect(cameraIdleTarget, mapFiles, downloadStates, dismissedRegionIds) {
+    LaunchedEffect(lastLocation, mapFiles, downloadStates) {
+        val loc = lastLocation
+        if (loc == null) {
+            locationMissingRegion = null
+            return@LaunchedEffect
+        }
+        val missing = runCatching { RouteCoverage.missingRegionAt(context, loc.latitude, loc.longitude) }.getOrNull()
+        locationMissingRegion = missing?.takeIf { !downloadStates.containsKey(it.id) }
+    }
+
+    LaunchedEffect(cameraIdleTarget, locationMissingRegion, mapFiles, downloadStates, dismissedRegionIds) {
+        // When no maps are installed at all, the center card already offers the current location's map.
+        val hasBasemaps = mapFiles?.basemaps?.isNotEmpty() == true
+        val fromLocation = locationMissingRegion?.takeIf { hasBasemaps && it.id !in dismissedRegionIds }
+        if (fromLocation != null) {
+            missingRegionPrompt = fromLocation
+            return@LaunchedEffect
+        }
         val target = cameraIdleTarget
         if (target == null || target.third < MIN_DOWNLOAD_PROMPT_ZOOM) {
             missingRegionPrompt = null
@@ -921,11 +940,44 @@ fun MapScreen(
         if (progress != null) {
             ImportProgressCard(progress, Modifier.align(Alignment.Center))
         } else if (mapFiles?.basemaps?.isEmpty() == true) {
+            val hereRegion = locationMissingRegion
             Card(modifier = Modifier.align(Alignment.Center).padding(32.dp)) {
-                Text(
-                    text = stringResource(R.string.map_empty_hint),
+                Column(
                     modifier = Modifier.padding(16.dp),
-                )
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    if (hereRegion != null) {
+                        val regionName = RouteCoverage.regionDisplayName(context, hereRegion)
+                        Text(text = stringResource(R.string.map_empty_location_hint, regionName))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilledTonalButton(
+                                onClick = {
+                                    scope.launch {
+                                        val catalog = be.jellepauwels.wtracker.map.RegionCatalog.loadCached(context)
+                                            ?: be.jellepauwels.wtracker.map.RegionCatalog.fetch(context).getOrNull()
+                                        if (catalog != null) {
+                                            val match = RouteCoverage.matchCatalogRegions(listOf(hereRegion.id), catalog).firstOrNull()
+                                            if (match != null) {
+                                                be.jellepauwels.wtracker.map.RegionDownloader.start(context, match, catalog.version)
+                                            }
+                                        }
+                                    }
+                                    onOpenMaps()
+                                },
+                            ) {
+                                Text(stringResource(R.string.map_empty_download_region, regionName))
+                            }
+                            TextButton(onClick = onOpenMaps) {
+                                Text(stringResource(R.string.map_empty_open_maps))
+                            }
+                        }
+                    } else {
+                        Text(text = stringResource(R.string.map_empty_hint))
+                        FilledTonalButton(onClick = onOpenMaps) {
+                            Text(stringResource(R.string.coverage_download_maps))
+                        }
+                    }
+                }
             }
         }
 
