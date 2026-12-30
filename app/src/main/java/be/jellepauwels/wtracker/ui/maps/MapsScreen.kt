@@ -252,64 +252,36 @@ fun MapsScreen(
                             val defaultExpanded = grouped.size <= 4 || installedCount > 0 ||
                                 (hereRegion != null && regions.any { it.id == hereRegion.id })
                             val isExpanded = expandedCountries[countryName] ?: defaultExpanded
+                            val activeIds = regions.map { it.id }.filter { id ->
+                                val st = downloadStates[id]
+                                st is DownloadState.Queued || st is DownloadState.Downloading || st is DownloadState.Verifying
+                            }
+                            val pendingRegions = regions.filter { r ->
+                                val st = regionStatus(r, currentCatalog.version, installed[r.id])
+                                (st == RegionStatus.NotInstalled || st == RegionStatus.UpdateAvailable) &&
+                                    r.id !in activeIds
+                            }
+                            val pendingBytes = pendingRegions.sumOf { it.size }
 
                             item(key = "country-$countryName") {
                                 CountryHeader(
                                     name = countryName,
                                     installedCount = installedCount,
                                     totalCount = regions.size,
+                                    pendingBytes = pendingBytes,
+                                    hasPending = pendingRegions.isNotEmpty(),
+                                    activeCount = activeIds.size,
                                     expanded = isExpanded,
                                     onToggle = { expandedCountries[countryName] = !isExpanded },
+                                    onDownloadAll = {
+                                        expandedCountries[countryName] = true
+                                        RegionDownloader.startAll(context, pendingRegions, currentCatalog.version)
+                                    },
+                                    onCancelAll = { RegionDownloader.cancelAll(activeIds) },
                                 )
                             }
 
                             if (isExpanded) {
-                                val activeIds = regions.map { it.id }.filter { id ->
-                                    val st = downloadStates[id]
-                                    st is DownloadState.Queued || st is DownloadState.Downloading || st is DownloadState.Verifying
-                                }
-                                val pendingRegions = regions.filter { r ->
-                                    val st = regionStatus(r, currentCatalog.version, installed[r.id])
-                                    (st == RegionStatus.NotInstalled || st == RegionStatus.UpdateAvailable) &&
-                                        r.id !in activeIds
-                                }
-                                if (regions.size > 1 && (activeIds.isNotEmpty() || pendingRegions.size > 1)) {
-                                    item(key = "country-actions-$countryName") {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                        ) {
-                                            if (pendingRegions.isNotEmpty()) {
-                                                val totalSize = Formatter.formatShortFileSize(
-                                                    context,
-                                                    pendingRegions.sumOf { it.size },
-                                                )
-                                                val label = if (installedCount == 0 && activeIds.isEmpty()) {
-                                                    stringResource(R.string.maps_download_all_country, pendingRegions.size, totalSize)
-                                                } else {
-                                                    stringResource(R.string.maps_download_remaining_country, pendingRegions.size, totalSize)
-                                                }
-                                                FilledTonalButton(
-                                                    onClick = {
-                                                        RegionDownloader.startAll(context, pendingRegions, currentCatalog.version)
-                                                    },
-                                                    modifier = Modifier.weight(1f),
-                                                ) {
-                                                    Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                                }
-                                            }
-                                            if (activeIds.isNotEmpty()) {
-                                                OutlinedButton(
-                                                    onClick = { RegionDownloader.cancelAll(activeIds) },
-                                                ) {
-                                                    Text(stringResource(R.string.maps_cancel_all_country, activeIds.size))
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-
                                 items(regions, key = { it.id }) { region ->
                                     RegionCard(
                                         region = region,
@@ -390,9 +362,15 @@ private fun CountryHeader(
     name: String,
     installedCount: Int,
     totalCount: Int,
+    pendingBytes: Long,
+    hasPending: Boolean,
+    activeCount: Int,
     expanded: Boolean,
     onToggle: () -> Unit,
+    onDownloadAll: () -> Unit,
+    onCancelAll: () -> Unit,
 ) {
+    val context = LocalContext.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -406,17 +384,50 @@ private fun CountryHeader(
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.width(20.dp),
         )
-        Text(
-            name,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.weight(1f),
-        )
-        Text(
-            stringResource(R.string.maps_country_count, installedCount, totalCount),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Column(Modifier.weight(1f)) {
+            Text(
+                name,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val subtitle = if (hasPending && pendingBytes > 0L) {
+                stringResource(
+                    R.string.maps_country_count_size,
+                    installedCount,
+                    totalCount,
+                    Formatter.formatShortFileSize(context, pendingBytes),
+                )
+            } else {
+                stringResource(R.string.maps_country_count, installedCount, totalCount)
+            }
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (activeCount > 0) {
+            Spacer(Modifier.width(8.dp))
+            OutlinedButton(
+                onClick = onCancelAll,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+            ) {
+                Text(stringResource(R.string.action_cancel), maxLines = 1)
+            }
+        } else if (hasPending) {
+            Spacer(Modifier.width(8.dp))
+            FilledTonalButton(
+                onClick = onDownloadAll,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+            ) {
+                Text(
+                    stringResource(if (totalCount > 1) R.string.maps_download_all_short else R.string.maps_download),
+                    maxLines = 1,
+                )
+            }
+        }
     }
 }
 

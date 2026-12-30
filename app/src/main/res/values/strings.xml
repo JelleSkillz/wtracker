@@ -366,6 +366,8 @@
     <string name="maps_queued">Waiting in queue…</string>
     <string name="maps_download_all_country">Download all %1$d maps (%2$s)</string>
     <string name="maps_download_remaining_country">Download remaining %1$d maps (%2$s)</string>
+    <string name="maps_download_all_short">Download all</string>
+    <string name="maps_country_count_size">%1$d / %2$d downloaded · %3$s</string>
     <string name="maps_cancel_all_country">Cancel downloads (%1$d)</string>
     <string name="map_empty_location_hint">You are in %1$s, but its offline map is not downloaded yet.</string>
     <string name="map_empty_download_region">Download %1$s</string>

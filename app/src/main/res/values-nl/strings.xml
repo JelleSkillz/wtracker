@@ -362,6 +362,8 @@
     <string name="maps_queued">In wachtrij…</string>
     <string name="maps_download_all_country">Alle %1$d kaarten downloaden (%2$s)</string>
     <string name="maps_download_remaining_country">Resterende %1$d kaarten downloaden (%2$s)</string>
+    <string name="maps_download_all_short">Alles</string>
+    <string name="maps_country_count_size">%1$d / %2$d gedownload · %3$s</string>
     <string name="maps_cancel_all_country">Downloads annuleren (%1$d)</string>
     <string name="map_empty_location_hint">Je bent in %1$s, maar die offline kaart is nog niet gedownload.</string>
     <string name="map_empty_download_region">%1$s downloaden</string>
