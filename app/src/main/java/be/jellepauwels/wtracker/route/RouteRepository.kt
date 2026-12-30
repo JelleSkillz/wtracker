@@ -15,7 +15,19 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 
 /** An imported route with its points and statistics, ready to show. */
-data class LoadedRoute(val route: ImportedRoute, val points: List<RoutePoint>, val stats: RouteStats)
+data class LoadedRoute(val route: ImportedRoute, val points: List<RoutePoint>, val stats: RouteStats) {
+    /** The same route walked in the opposite direction: flipped points, profile, and ascent/descent. */
+    fun reversed(): LoadedRoute {
+        val elev = stats.elevation
+        val flippedElev = elev.copy(ascentM = elev.descentM, descentM = elev.ascentM)
+        val flippedStats = stats.copy(
+            elevation = flippedElev,
+            profile = RouteMath.reverseProfile(stats.profile, stats.distanceM),
+            estimatedMs = RouteMath.estimate(stats.distanceM, flippedElev.ascentM),
+        )
+        return copy(points = RouteMath.reverse(points), stats = flippedStats)
+    }
+}
 
 /** Importing, loading and showing GPX routes. */
 object RouteRepository {

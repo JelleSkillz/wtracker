@@ -139,6 +139,7 @@
     <string name="route_nwn">National hiking route (GR, LAW)</string>
     <string name="route_rwn">Regional hiking route (streek-GR)</string>
     <string name="route_hide">Hide route</string>
+    <string name="route_reverse">Reverse direction</string>
     <string name="route_summary">%1$s · ↑ %2$d m · ± %3$s</string>
     <string name="route_progress">Done %1$s · To go %2$s</string>
     <string name="route_off">Off the route (%1$s away)</string>

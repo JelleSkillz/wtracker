@@ -3,6 +3,7 @@ package be.jellepauwels.wtracker.ui.map
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -39,7 +40,13 @@ import kotlin.math.roundToInt
  * Tap to show the elevation profile with my position; the cross hides the route.
  */
 @Composable
-fun RouteBar(route: LoadedRoute, progress: RouteProgress?, onHide: () -> Unit, modifier: Modifier = Modifier) {
+fun RouteBar(
+    route: LoadedRoute,
+    progress: RouteProgress?,
+    onHide: () -> Unit,
+    onReverse: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     var expanded by rememberSaveable { mutableStateOf(false) }
     val stats = route.stats
@@ -75,17 +82,29 @@ fun RouteBar(route: LoadedRoute, progress: RouteProgress?, onHide: () -> Unit, m
             }
             Text(line, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = 12.dp))
             if (expanded) {
-                if (progress != null) {
-                    Text(
-                        stringResource(
-                            R.string.route_summary,
-                            formatDistance(context, stats.distanceM),
-                            stats.elevation.ascentM.roundToInt(),
-                            formatDuration(stats.estimatedMs),
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (progress != null) {
+                        Text(
+                            stringResource(
+                                R.string.route_summary,
+                                formatDistance(context, stats.distanceM),
+                                stats.elevation.ascentM.roundToInt(),
+                                formatDuration(stats.estimatedMs),
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                    } else {
+                        Spacer(Modifier.weight(1f))
+                    }
+                    IconButton(onClick = onReverse, modifier = Modifier.size(32.dp)) {
+                        Icon(
+                            painterResource(R.drawable.ic_swap_horiz),
+                            stringResource(R.string.route_reverse),
+                            Modifier.size(18.dp),
+                        )
+                    }
                 }
                 ElevationProfile(
                     stats.profile,

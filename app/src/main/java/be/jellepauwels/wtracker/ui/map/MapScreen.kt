@@ -490,9 +490,36 @@ fun MapScreen(
     }
     // Imported route in dark blue, with start and end points.
     LaunchedEffect(Unit) { ShownRoute.restore(context) }
+    // Direction of the shown route: automatically flipped when walking it in reverse,
+    // with an optional manual override from the route bar.
+    val shownRouteId = shownRoute?.route?.id
+    var manualReversed by remember(shownRouteId) { mutableStateOf<Boolean?>(null) }
+    var autoReversed by remember(shownRouteId) { mutableStateOf(false) }
+    var liveTrail by remember(shownRouteId) { mutableStateOf<List<Pair<Double, Double>>>(emptyList()) }
+    LaunchedEffect(shownRouteId, lastLocation) {
+        val loc = lastLocation ?: return@LaunchedEffect
+        if (shownRouteId == null) return@LaunchedEffect
+        val prev = liveTrail.lastOrNull()
+        if (prev == null || RouteMath.distance(prev.first, prev.second, loc.latitude, loc.longitude) >= 15.0) {
+            liveTrail = (liveTrail + (loc.latitude to loc.longitude)).takeLast(200)
+        }
+    }
+    LaunchedEffect(shownRoute, track, liveTrail) {
+        val route = shownRoute ?: return@LaunchedEffect
+        val recorded = track.flatten().map { it.lat to it.lon }
+        val walked = if (recorded.size >= 2) recorded else liveTrail
+        if (walked.size < 2) return@LaunchedEffect
+        autoReversed = withContext(Dispatchers.Default) {
+            RouteMath.isReversed(route.points, walked, autoReversed)
+        }
+    }
+    val routeReversed = manualReversed ?: autoReversed
+    val displayRoute = remember(shownRoute, routeReversed) {
+        shownRoute?.let { if (routeReversed) it.reversed() else it }
+    }
     // Where I am on the shown route: a point on the route, and a dashed line to it when I am beside it.
-    val routeProgress = remember(shownRoute, lastLocation) {
-        val route = shownRoute
+    val routeProgress = remember(displayRoute, lastLocation) {
+        val route = displayRoute
         val location = lastLocation
         if (route == null || location == null) null
         else RouteMath.progress(route.points, location.latitude, location.longitude)
@@ -503,9 +530,9 @@ fun MapScreen(
         style.getSourceAs<GeoJsonSource>(MapStyle.ROUTE_POSITION_SOURCE)
             ?.setGeoJson(routePositionGeoJson(routeProgress, location))
     }
-    LaunchedEffect(shownRoute, styleVersion) {
+    LaunchedEffect(displayRoute, styleVersion) {
         val style = mapRef?.style?.takeIf { it.isFullyLoaded } ?: return@LaunchedEffect
-        style.getSourceAs<GeoJsonSource>(MapStyle.IMPORTED_ROUTE_SOURCE)?.setGeoJson(routeGeoJson(shownRoute))
+        style.getSourceAs<GeoJsonSource>(MapStyle.IMPORTED_ROUTE_SOURCE)?.setGeoJson(routeGeoJson(displayRoute))
     }
     // After choosing a route: show all of it.
     LaunchedEffect(routeFitRequests, mapRef) {
@@ -795,11 +822,12 @@ fun MapScreen(
             }
         }
 
-        shownRoute?.let { route ->
+        displayRoute?.let { route ->
             RouteBar(
                 route = route,
                 progress = routeProgress,
                 onHide = { ShownRoute.hide(context) },
+                onReverse = { manualReversed = !routeReversed },
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .safeDrawingPadding()

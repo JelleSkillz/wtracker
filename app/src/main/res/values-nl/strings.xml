@@ -135,6 +135,7 @@
     <string name="route_nwn">Nationale wandelroute (GR, LAW)</string>
     <string name="route_rwn">Regionale wandelroute (streek-GR)</string>
     <string name="route_hide">Route verbergen</string>
+    <string name="route_reverse">Richting omkeren</string>
     <string name="route_summary">%1$s · ↑ %2$d m · ± %3$s</string>
     <string name="route_progress">Gedaan %1$s · Nog %2$s</string>
     <string name="route_off">Naast de route (%1$s ervan)</string>

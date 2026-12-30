@@ -166,6 +166,75 @@ object RouteMath {
         return (Math.toDegrees(kotlin.math.atan2(y, x)) + 360) % 360
     }
 
+    /**
+     * The route in reverse order, with distances measured from the new start (old end).
+     * Gaps between unconnected lines stay gaps ([isGap] still holds).
+     */
+    fun reverse(points: List<RoutePoint>): List<RoutePoint> {
+        if (points.size < 2) return points
+        val total = points.last().distanceM
+        return points.asReversed().map { it.copy(distanceM = (total - it.distanceM).coerceAtLeast(0.0)) }
+    }
+
+    /** The elevation profile flipped so distance 0 is the end of the original route. */
+    fun reverseProfile(profile: List<ProfilePoint>, totalDistanceM: Double): List<ProfilePoint> {
+        if (profile.size < 2) return profile
+        val total = maxOf(totalDistanceM, profile.last().distanceM)
+        return profile.asReversed().map { ProfilePoint((total - it.distanceM).coerceAtLeast(0.0), it.elevationM) }
+    }
+
+    /**
+     * Detects whether a sequence of walked positions moves along [points] in reverse.
+     *
+     * Projects each position onto [points], keeps only positions on the route ([ON_ROUTE_M]), and
+     * sums the signed step changes along the route while ignoring big jumps (such as crossing the
+     * start/end of a loop, or leaving and rejoining the route). Requires at least
+     * [DIRECTION_THRESHOLD_M] of net movement before switching from [currentlyReversed].
+     */
+    fun isReversed(
+        points: List<RoutePoint>,
+        walked: List<Pair<Double, Double>>,
+        currentlyReversed: Boolean = false,
+    ): Boolean {
+        if (points.size < 2 || walked.size < 2) return currentlyReversed
+        val total = points.last().distanceM
+        if (total <= DIRECTION_THRESHOLD_M) return currentlyReversed
+        val maxStep = minOf(MAX_DIRECTION_STEP_M, total / 3.0)
+        // Inspect up to the most recent window, subsampled to stay fast on long hikes.
+        val window = if (walked.size > DIRECTION_WINDOW) walked.subList(walked.size - DIRECTION_WINDOW, walked.size) else walked
+        val step = (window.size / MAX_DIRECTION_SAMPLES).coerceAtLeast(1)
+        var previousAlong: Double? = null
+        var net = 0.0
+        var i = 0
+        while (i < window.size) {
+            val (lat, lon) = window[i]
+            val p = progress(points, lat, lon)
+            if (p != null && p.onRoute) {
+                previousAlong?.let { prev ->
+                    val delta = p.doneM - prev
+                    if (kotlin.math.abs(delta) <= maxStep) net += delta
+                }
+                previousAlong = p.doneM
+            }
+            i += step
+        }
+        if ((window.size - 1) % step != 0) {
+            val (lat, lon) = window.last()
+            val p = progress(points, lat, lon)
+            if (p != null && p.onRoute) {
+                previousAlong?.let { prev ->
+                    val delta = p.doneM - prev
+                    if (kotlin.math.abs(delta) <= maxStep) net += delta
+                }
+            }
+        }
+        return when {
+            net <= -DIRECTION_THRESHOLD_M -> true
+            net >= DIRECTION_THRESHOLD_M -> false
+            else -> currentlyReversed
+        }
+    }
+
     /** Walking direction at the start: towards the first point at least [aheadM] metres along. */
     fun startBearing(points: List<RoutePoint>, aheadM: Double = START_AHEAD_M): Double? {
         if (points.size < 2) return null
@@ -176,4 +245,8 @@ object RouteMath {
     }
 
     private const val START_AHEAD_M = 40.0
+    private const val DIRECTION_THRESHOLD_M = 80.0
+    private const val MAX_DIRECTION_STEP_M = 500.0
+    private const val DIRECTION_WINDOW = 1000
+    private const val MAX_DIRECTION_SAMPLES = 200
 }
