@@ -35,6 +35,9 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            ndk {
+                abiFilters += listOf("arm64-v8a")
+            }
             signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
